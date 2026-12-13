@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>人界篇 · 人物关系簿</title>
+<style>
+:root{color-scheme:light;--paper:#f6f0e3;--white:#fffcf4;--ink:#26342e;--deep:#192e29;--muted:#56665c;--line:#d9d1bd;--accent:#9b422f;--gold:#e3ba75;--serif:"Songti SC",STSong,"Noto Serif CJK SC","SimSun",serif;--sans:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;font-family:var(--sans);font-size:17px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.65}
+button,input{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid #b45539;outline-offset:3px}
+[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{line-height:1.2}
+h2,h3{font-family:var(--serif)}
+p + p{margin-top:.6em}
+.wrap{width:min(1160px,100% - 64px);margin-inline:auto}
+.hero{position:relative;isolation:isolate;overflow:hidden;background:var(--deep);color:#faf1da;border-bottom:4px solid #c99955}
+.hero::before,.hero::after{content:"";position:absolute;z-index:-1;pointer-events:none}
+.hero::before{width:600px;height:340px;right:-70px;bottom:-100px;opacity:.65;background:repeating-radial-gradient(ellipse at 70% 90%,transparent 0 20px,#78918445 21px 22px,transparent 23px 41px);transform:rotate(-14deg)}
+.hero::after{inset:0;background:linear-gradient(100deg,#172b25 5%,transparent 77%)}
+.hero-inner{position:relative;padding-block:35px 42px;display:grid;grid-template-columns:minmax(0,1fr) minmax(15rem,21rem);gap:35px;align-items:end}
+.volume{font-weight:700;letter-spacing:.17em;color:var(--gold);font-size:.85rem;margin-bottom:14px}
+.hero h1{font:700 clamp(2.6rem,6vw,5rem)/1.06 var(--serif);letter-spacing:.075em}
+.hero p{font-size:1rem;color:#dce4d7;margin-top:15px;max-width:39rem}
+.search label{display:block;font-size:.86rem;color:var(--gold);font-weight:700;margin-bottom:7px}
+.search input{display:block;width:100%;min-height:50px;background:#fffaf0;color:var(--ink);border:1px solid transparent;border-radius:5px;padding:.55rem .75rem}
+.topbar{background:var(--white);border-bottom:1px solid var(--line)}
+.nav{display:flex;gap:9px;padding-block:11px;flex-wrap:wrap}
+.tab,.switch,.plain,.person-link{border:1px solid var(--line);background:var(--white);color:var(--ink);border-radius:5px;padding:8px 15px;min-height:44px}
+.tab{border-color:transparent}
+.tab[aria-selected="true"]{background:var(--deep);color:#fff8e7;border-color:var(--deep)}
+.tab:hover:not([aria-selected="true"]),.switch:hover,.person-link:hover,.plain:hover{border-color:#948670;background:#f1e6d2}
+main{padding-block:27px 56px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:23px}
+.switch[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff8ec}
+.era{background:var(--white);border:1px solid var(--line);border-left:5px solid var(--accent);padding:24px 27px;margin-bottom:25px}
+.era-date{color:var(--accent);font-weight:750;letter-spacing:.08em;font-size:.85rem;margin-bottom:6px}
+.era h2, .section-title{font-size:clamp(1.7rem,3vw,2.65rem)}
+.era h2 + p,.section-title + p,.group h3 + p{margin-top:.4rem}
+.subtitle{font-weight:650}
+.muted{color:var(--muted)}
+.view{display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,340px);gap:27px;align-items:start}
+.flow{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;min-width:0}
+.sheets{min-width:0}
+.section-heading{display:flex;gap:13px;align-items:baseline;flex-wrap:wrap}
+.section-heading .muted{font-size:.88rem}
+.group{margin-top:16px}
+.group h3{font-size:1.24rem;margin-bottom:9px;color:var(--deep)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.card{position:relative;color:inherit;display:block;text-align:left;background:var(--white);border:1px solid var(--line);border-radius:5px;padding:13px 15px;width:100%;min-height:79px}
+.card:hover,.card[aria-current="true"]{border-color:var(--accent);background:#fff7e7}
+.card .name{display:flex;align-items:baseline;justify-content:space-between;gap:8px;color:#203a30;font-family:var(--serif);font-size:1.22rem;font-weight:750}
+.card .name span{font-family:var(--sans);font-size:.78rem;color:var(--accent);white-space:nowrap}
+.card .summary{display:block;color:var(--muted);font-size:.94rem;margin-top:2px}
+.group:nth-child(even) .card{background:#f3eddf}
+.group:nth-child(even) .card:hover,.group:nth-child(even) .card[aria-current="true"]{background:#fff7e7}
+.detail{position:sticky;top:16px;background:#fffaf0;border:1px solid var(--line);border-top:4px solid #b68548;padding:21px 19px;min-width:0}
+.detail h2{font-size:1.9rem;margin-bottom:.24rem}
+.detail h3{font-size:1.14rem;margin:1.15rem 0 .55rem}
+.detail p{font-size:.96rem}
+.profile-tag{font-size:.8rem;color:var(--accent);font-weight:700;margin-bottom:.5rem}
+.detail-empty p{margin-top:.6rem}
+.detail ul{padding:0;list-style:none;margin:0;display:grid;gap:9px}
+.detail li{border-top:1px solid var(--line);padding-top:9px}
+.detail li p{margin-top:4px;color:var(--muted)}
+.person-link{padding:2px 8px;min-height:34px;background:transparent;font-weight:650}
+.relation{display:inline-block;margin-left:8px;color:var(--accent);font-size:.79rem;vertical-align:middle}
+.tier{padding:.63rem .8rem;background:#f3ead5;border-left:3px solid #bb8d51;margin-top:1rem}
+.details-list{padding-top:6px}
+.table-wrap{overflow-x:auto;max-width:100%;border:1px solid var(--line);border-radius:5px;background:var(--white);margin-top:11px}
+table{width:100%;border-collapse:collapse;min-width:590px;text-align:left}
+th,td{vertical-align:top}
+th,td{padding:10px 12px;border-bottom:1px solid #e6deca;font-size:.92rem}
+thead th{color:var(--deep);font-weight:800;background:#efe6d1}
+tbody th{font-weight:650;white-space:nowrap}
+tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
+td.active,th.active{background:#f8edd7}
+td small{display:block;color:var(--muted)}
+.table-name{color:var(--deep);border:0;background:transparent;padding:0;text-decoration:underline;text-underline-offset:.16em;min-height:32px;font-weight:700}
+.legend{margin-top:.55rem;font-size:.88rem;color:var(--muted)}
+.empty{padding:24px 0;color:var(--muted)}
+.all-grid{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px}
+.foot{border-top:1px solid var(--line);padding-block:13px 28px;color:var(--muted);font-size:.83rem}
+@media(max-width:980px){.all-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){:root{font-size:16.5px}.wrap{width:calc(100% - 30px)}.hero-inner{padding-block:26px;grid-template-columns:1fr;gap:16px}.hero p{margin-top:10px}.view{display:flex;flex-direction:column;gap:18px}.sheets,.detail{width:100%}.detail{position:static;order:-1}.detail-empty{display:none}.era{padding:16px 17px;margin-bottom:18px}.chips{margin-bottom:16px}.switch,.tab{padding-inline:10px}.grid{gap:7px}.card{padding:10px 10px}.card .name{font-size:1.13rem;flex-wrap:wrap;gap:0 5px}.hero::before{right:-280px}.foot{padding-block:10px 20px}}
+@media(max-width:365px){.grid{grid-template-columns:1fr}.tab{padding-inline:6px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head><body>
+<header class="hero">
+<div class="wrap hero-inner">
+  <div><div class="volume">山河夜行　／　人界篇</div><h1>人物关系簿</h1><p>从陆家出殡起记年。顺着年代、见面和留下的物件，查这 36 人各自做过什么。</p></div>
+  <div class="search"><label for="person-search">按人名查找</label><input id="person-search" type="search" placeholder="例如　沈阿棠" autocomplete="off" spellcheck="false"></div>
+</div>
+</header>
+<div class="topbar"><nav class="wrap nav" role="tablist" aria-label="查看方式">
+<button type="button" class="tab" role="tab" id="tab-years" aria-controls="workspace" aria-selected="true" data-tab="years">按年代</button>
+<button type="button" class="tab" role="tab" id="tab-scenes" aria-controls="workspace" aria-selected="false" data-tab="scenes">同场人物</button>
+<button type="button" class="tab" role="tab" id="tab-people" aria-controls="workspace" aria-selected="false" data-tab="people">人物索引</button>
+</nav></div>
+<main class="wrap" id="workspace" role="tabpanel" aria-labelledby="tab-years">
+<div class="chips" id="chips"></div>
+<div class="era" id="overview"></div>
+<div class="view"><div class="sheets" id="results"></div><aside class="detail detail-empty" id="profile" tabindex="-1"></aside></div>
+</main>
+<footer class="wrap foot">时点、关系与境界据《山河夜行》人界篇人物稿和二十四卷总纲。桂娘与阿棠的新增设定已列入各自条目。</footer>
+<script id="records" type="application/json">{"cast":[["陆槐","第 0 年","量地人","开篇四十岁，学过拳。为保家圈错河床，后来公开认错，让山路先穿过自家庭院。第 42 年去世。"],["任小满","第 0 年","船匠","开篇三十一岁，陆槐的师妹。她在公堂承认父亲曾用假名，替他讨回真名。归还铜尺，另留一把木尺给学徒。第 55 年去世。"],["程渡","第 1 年","船东","三十八岁时雇任小满修船。靠世袭船工开船，也曾为两千户工钱和矿主反目。断航第三夜水淹自家，是他先解开缆绳。"],["许青禾","第 2 年","鬼吏","生前挪赈银买空石，随船溺亡。后来交出私账，让死者家属可以追偿。第 600 年留在河畔，等最后一户领回姓氏。"],["闻秋","第 4 年","虫修","初登场十九岁。为了盘缠卖掉母亲的号子，让竞争对手循声扣船。三百年时承认蚕妇改对了虫经。第一次化神失败后，才肯把虫群分给有权拒绝自己的人。"],["白额","第 7 年","山兽","曾背着孩子走过窄门。第七年想替幼兽改阵开路。第六百年过潮门，后来不再替晚辈决定归宿。"],["陆平","第 0 年 · 遗物","陆槐的父亲","曾报出船队所在，又用半生找回被拆散的人。两张镖单与告密收条在他死后露面。"],["赵兰芝","第 0 年","陆母","替镖局缝过旗。出殡时认出旧书吏，故意改口，后来把陆父领过钱的收条交给小满。卷六议事堂那场以前已过世，卒年未记。"],["陆柏","第 0 年","陆家长子","急着拿退银还妻子的药钱。陆家院落让给新山路时，他只把娘记儿女身高的门框背走。"],["任长河","第 0 年 · 案卷","失踪船匠","改名替人修船，怕回家连累女儿。名册、工衣针脚和寄存工钱留下去向。确切卒年未记。"],["韩照","第 0 年","南镖局掌柜","守住上游船户名单，一度怀疑乔松告密。后来两人合抄全册，各留一半。"],["乔松","第 0 年","北镖局掌柜","曾送走下游孤儿。临终同韩照拼全名单，记下曾被拆散的船户。"],["吴桂娘","第 0 年","凡人面摊主","卖鱼汤面的老太太，给幼童垫过砖，也认出过失踪船工的女儿。第 18 年以凡人寿终。相传沈阿棠可能是她转世，身世没有坐实。"],["沈砚","第 0 年","县学旧生","陆柏妻弟。冒着丢前程的风险抄出两县户籍。后世留有残册，卒年未记。"],["闻素","第 4 年 · 录声","守墓领班","闻秋的母亲。号子的回声使船队被发现。重逢后愿意教女儿养虫，不肯让女儿接自己的班。"],["胡七","第 5 年","拍卖行估价人","识得空石裂纹。赔过一船钱才把经验写进验石诀。"],["程穗","第 8 年","船厂接班人","程渡的女儿。拆掉父亲的贵客舱办学，第 60 年接掌重开的船厂。"],["简舟","第 42 年","船匠学徒","任小满最后一位女徒弟，带第一套可拆卸车船图远行。"],["秦桑枝","第 167 年","凡人蚕妇","从医案发现虫经将幼虫换壳错记为死亡。她把换壳图画在抄本空处，闻秋一百多年后才读懂。卒年未记。"],["沈阿棠","第 300 年 · 行动登场","起初是凡人船匠","第 276 年出生，家藏沈砚残册。第 300 年先救井水，拒将旧船坞交给出资宗门；同年发现有灵根，修为未载。疑似吴桂娘转世，未证实。"],["谢梨","第 7 年","育虫修士","与闻秋分头找虫经，带走废卵壳。三百年时带徒重访，公开对照结果，否定恩师留下的错误记录。"],["罗逢春","第 7 年","医修","救石九而错过采药。第 88 年寿尽，后人仍能翻到医案。"],["石九","第 7 年","船阵修士","与罗逢春同入秘境。石家后来替医馆维护药窖。第 196 年病故，由女儿石容守图。"],["苏问灯","第 7 年","佛修","想公开亡者真名，与薛迟约定先封十年。第 213 年止于假丹，坐化。"],["裴照野","第 7 年","修士领队","奉命封门，却让最后三人先离开，失去师门的晋升机会。三百年时认出木尺，向阿棠行晚辈礼。"],["石容","第 168 年 · 接图","守图人","石九的女儿。第 168 年接图，承接的是实物与责任。"],["安朔","第 300 年","守井人","发现旧墓被画成荒地，与阿棠、方葵同走井道进入旧船坞。"],["方葵","第 275 年 · 买图","船匠师傅","第 275 年买到图。后来教阿棠手艺，第 300 年和她、安朔同走井道。"],["魏恒","第 0 年","乡绅、旧书吏","担心失踪船户认出自己。肯退钱，却要船户承认自己从未上岸。"],["崔茂","第 0 至 3 年","县令","急于升迁，肯平一户冤案，不肯承认两县账册里整批失踪者的错账。"],["周勉","第 1 至 8 年","船商","扣船工工钱，靠世袭船工压低运价。"],["杜骧","第 5 至 13 年","矿商","截船，怕别人查出废石比新矿值钱。"],["薛迟","第 7 年起","符修","曾给队友垫灵石。不同意立刻公开真名，怕家属遭报复。后来把旧情当买断药方的凭据，三百年时拒交私印。"],["高涧","第 7 至 42 年","镇山长老","阵一开，他庇护的矿村会先遭殃。"],["柳雁回","第 300 年","争地者","带地契堵在旧船坞外，要圈走沙海仅有的修船地。"],["阎赐","第 510 至 600 年","潮门守使","祖辈曾送走孩子换来安稳。他不愿让旧办法断在自己手上。"]],"cultivators":[["闻秋","虫契","炼气后期","筑基初期","金丹后期"],["谢梨","育虫","炼气后期","筑基中期","金丹初期，带徒再访"],["罗逢春","医术","炼气中期","炼气圆满","第 88 年寿尽，医案留存"],["石九","船阵","炼气初期","筑基初期","第 196 年病故，女儿守图"],["苏问灯","佛修","炼气圆满","筑基后期","第 213 年止于假丹，坐化"],["薛迟","符箓","炼气后期","筑基后期","金丹中期，已经反目"],["裴照野","领队","筑基初期","筑基中期","金丹初期，请闻秋带路"]],"ties":[["陆槐","任小满","师门","从替父辈找人到彼此作证。陆槐找到了图，小满以工衣针脚和铜尺认父。"],["陆槐","陆平","亲缘","儿子从父亲遗物里读到两道镖单，也读到领过钱的收条。父子不在开篇正面同场。"],["赵兰芝","陆平","亲缘","夫妇。她留下的收条说明陆平报信收过钱。"],["赵兰芝","陆槐","亲缘","母子。开头读者只从母亲的举止猜出她的旧事。"],["赵兰芝","陆柏","亲缘","母子。陆柏后来背走带着母亲身高记号的门框。"],["陆柏","陆槐","亲缘","兄弟。退银牵涉药钱，家宅后来让给新山路。"],["陆柏","沈砚","亲缘","沈砚是陆柏妻弟。他抄出两县户籍。"],["陆槐","沈砚","互助","陆槐追查迁籍，沈砚找出两县重复且矛盾的记录。"],["任小满","任长河","亲缘","父女。小满凭案卷、工钱和工衣追索父亲的真名。"],["赵兰芝","任小满","交证","赵兰芝把陆父告密的收条交给小满。两家从此不同席。"],["韩照","乔松","同业","两局曾断往来；两人最终合抄上下游船户名单，各留一半。"],["韩照","陆平","旧案","两张镖单来自陆平当年请两家镖局分头寻人。"],["乔松","陆平","旧案","北局送过下游孤儿，留下陆平所托线索。"],["吴桂娘","陆槐","旧识","小时候她给他垫砖。重到面摊，她一句「还垫不垫砖」让他认出旧渡。"],["吴桂娘","沈阿棠","疑线","桂娘第 18 年以凡人寿终，阿棠第 276 年出生，第 300 年发现灵根。两人未曾同场。转世说未证实。"],["陆槐","魏恒","对峙","魏恒要失踪船户放弃上岸的说法，陆槐手中的旧告密收条动摇了交易。"],["任小满","崔茂","对峙","手握父亲真名去公堂。崔茂肯平一户，却不愿追认整县错账。"],["程渡","任小满","雇佣","程渡雇她修船。小满把匠艺教给付不起铜钱的学徒。"],["程渡","周勉","利益相争","同在船工生计线上，一方为工钱与矿主闹翻，一方靠扣薪和终身差役压价。未写明具体同场。"],["程渡","杜骧","对峙","矿商截船；程渡后来断航逼矿主拿出旧欠。"],["程渡","闻秋","委托","闻秋为程渡找人；她卖出的号子暴露了船路。"],["程渡","程穗","亲缘","父女。程穗拆贵客舱办学，第六十年接船厂。"],["闻秋","闻素","亲缘","母女。第 4 年先闻录声，卷六才真正相逢。母亲教养虫，但不替她安排继业。"],["闻秋","谢梨","同门","第 7 年一人抄养法，一人保住卵壳。三百年时谢梨公开比对结果。"],["闻秋","秦桑枝","纸上传承","三百年时闻秋在凡人蚕妇的边注旁补写「她对了」。关系经抄本建立。"],["罗逢春","石九","救命","罗在旧居救下石九，误了采药；石家后来维护药窖。"],["罗逢春","秦桑枝","医案传承","秦桑枝经医案发现养虫错漏。见于医案，不标作同场。"],["苏问灯","薛迟","暂时结盟","一方要公布亡者真名，一方怕家人遭报复。两人先订十年封存。"],["裴照野","白额","同场对峙","第七年一人奉命封门，一兽想开门。裴选了放人。"],["白额","许青禾","见证","前史里的白额既看见她救人，也看见她截粮；她交私账时，白额肯替两件事作证。"],["陆槐","许青禾","由争到托付","争的是同一片河床。许青禾后来保存陆槐原图，陆槐公开承认原图作假。"],["白额","高涧","利益冲突","白额要为幼兽开路，高涧要保矿村。各自想保护的人与镇山阵有关。"],["任小满","简舟","师徒","第 42 年收的末徒把可拆卸车船图带到远处。"],["任小满","沈阿棠","器物传承","铜尺留在旧址，木尺留给学徒。三百年时阿棠靠木尺上的方法救蓄池。两人未见面。"],["陆槐","沈阿棠","图册传承","阿棠下井时陆槐已死二百五十八年。她从残图追问前人改错图的原因。"],["沈砚","沈阿棠","抄本传承","阿棠家藏沈砚留下的残册。传承有据，确切亲缘未写。"],["石九","石容","亲缘与传承","父女。石容第 168 年接图；石九第 196 年病故。"],["方葵","沈阿棠","师徒","方葵买图、授艺，第 300 年与阿棠一起入井。"],["沈阿棠","安朔","同场互助","她要保蓄池，他要保旧墓；两人同走井道。"],["方葵","安朔","同场","第 300 年从井道同入旧船坞。"],["沈阿棠","柳雁回","同场对峙","一人在坞内修蓄池，一人带地契堵在外面。"],["沈阿棠","裴照野","同场","三百年后裴认出她手里的木尺，向她行晚辈礼。"],["闻秋","白额","同场","早年同入旧居；第 600 年同从潮门离开。"],["阎赐","闻秋","旧制分歧","卷八的潮门与继承议题。闻秋一线改变对控制的看法，阎赐想把旧办法守下去。未记明确会面。"]],"scene":[{"id":"funeral","year":0,"title":"两张镖单","where":"卷一 · 陆家出殡","intro":"两家镖局十六年没有来往，这一天抬同一口棺。席散后，两包退银和两张镖单把上游、下游的旧事牵回陆家。","groups":[["此场在场",[["陆槐","从父亲的丧事追到小时候见过的渡。"],["赵兰芝","认出席上的旧书吏，故意改口。"],["陆柏","先拿退银还药钱。"],["韩照","同乔松一起抬棺，仍各守一份线索。"],["乔松","同韩照抬棺；后来才合抄全册。"],["魏恒","赵兰芝认出的旧书吏。"]]],["遗物与案卷",[["陆平","出殡者。所见为镖单与旧收条。"]]]]},{"id":"names","year":0,"title":"面摊与真名","where":"前十章及卷一 · 渡口、公堂","intro":"小满要讨回工钱，更要问清父亲为什么不回家。面摊上的两块砖、县衙的两本册是不同地点留下的线索。","groups":[["同卷行动 · 分处数场",[["任小满","在公堂承认父亲用过假名，讨回真名。"],["陆槐","跟师妹查人，重回渡口。"],["吴桂娘","鱼汤面摊的旧识。她给幼童垫过砖。"],["沈砚","抄出两县户籍，让失踪者的身份不只由一册说了算。"],["崔茂","只肯认一户的冤。"]]],["遗物与案卷",[["任长河","由案卷、工衣、寄存的工钱追查，本场不列本人。"]]]]},{"id":"cave","year":7,"title":"山中六日","where":"卷四 · 镇山阵旧居","intro":"流沙入渠，两名不会御气的人先跌进去，七位修士循委托而来，白额走另一侧。进入旧居的共十位；门外还有两条线。","groups":[["入内 · 10 人",[["陆槐","留下绳长和岔道记号。"],["任小满","找淡水，认出父亲的针脚，借尺后修水槽。"],["闻秋","抄半卷虫经，没有得到修为。"],["谢梨","带走看似废物的卵壳。"],["罗逢春","先救人，错过采药。"],["石九","追阵眼，获救后石家替医馆守药窖。"],["苏问灯","想公布亡者名录。"],["薛迟","担忧生者被报复，同意先封十年。"],["裴照野","让最后三人出洞，错过晋升。"],["白额","走另一侧进洞，背出一箱旧衣。"]]],["门外 · 2 条线",[["程渡","拿出最后一批粮留住船工。"],["许青禾","守在水下，把私账夹进湿衣裳。"]]],["本场由遗物见到",[["任长河","工衣针脚留线索，没有本人在洞中。"]]]]},{"id":"yard","year":60,"title":"船厂重开","where":"第 60 年 · 船厂","intro":"旧仓办学之后，程穗接手重开的船厂。七位同代修士的境界亦有该年记录，故事没写他们为此齐聚船厂。","groups":[["此年行动明确",[["程穗","接掌船厂，继续让匠艺传下去。"]]],["船厂所承接的前人",[["任小满","第 55 年去世。木尺和授徒传统继续流传。"],["陆槐","第 42 年去世。后人所见是旧图一线。"],["简舟","第 42 年登场，是任小满最后收的徒弟；第 60 年去处未记。"]]]]},{"id":"dock","year":300,"title":"倒潮露船坞","where":"卷七 · 沙海与旧井","intro":"距第七年初探二百九十三年，倒潮露出旧船坞。七位同代修士中四人能赴约；三人从井道进来，持地契的人在外。","groups":[["入场 · 7 人",[["沈阿棠","先保井水，随后追查残图。此年发现灵根，确切修为未载。"],["安朔","不肯让旧墓被当荒地圈走。"],["方葵","曾买船图，陪徒弟走井道。"],["谢梨","带徒到场，公开卵壳比对结果。"],["薛迟","拒交旧私印。"],["裴照野","请闻秋带路，认出木尺后向阿棠行礼。"],["闻秋","承认是抄本边上的凡人蚕妇改对了旧经。"]]],["坞外 · 1 人",[["柳雁回","凭地契封住船坞外面，想垄断修船地。"]]],["遗物、抄本与后世线索",[["陆槐","第 42 年去世；只在旧图一线。"],["任小满","第 55 年去世；铜尺和木尺在场。"],["沈砚","阿棠家藏其残册。"],["秦桑枝","换壳图写在抄本边。"],["罗逢春","第 88 年寿尽；只留医案。"],["石九","第 196 年病故；女儿曾接图。"],["苏问灯","第 213 年坐化；未赴这一次约。"],["吴桂娘","第 18 年寿终；与阿棠相关的转世说仍留悬念。"]]]]},{"id":"tide","year":600,"title":"人间有岸","where":"卷八 · 潮门与河畔","intro":"潮门重开，去留各由当事人决定。人界上限是化神初期顶峰，个人境界要有单独的记载。","groups":[["过潮门",[["闻秋","从潮门离开。此前首次化神失败；书稿未在这一刻列明她的确切小境界。"],["白额","从潮门离开；在此时的境界未载。"]]],["留在河畔",[["许青禾","等最后一户亡者领回姓氏。她是鬼吏，修行境界未载。"]]],["卷八对峙线 · 未写明本幕同场",[["阎赐","第 510 至 600 年活跃，想守住祖辈留下的潮门安排。"]]]]}],"epochs":[[0,"石门无渡","两封镖单，两个户籍","出殡和追名推动旧案。切到「同场人物」可分开看棺前的人、公堂和面摊。",["funeral","names"]],[7,"山中六日","初探旧居与七位同代修士","第一次进洞只得到物证，不会凭空涨修为。十位入内，另外两条线在门外。",["cave"]],[60,"船厂重开","同年代的人走上不同的路","程穗接掌船厂。七位同代修士的年表也有这一列；同年记录不代表同场相见。",["yard"]],[300,"沙里有船","旧址另一端，倒潮赴约","能到场的人、只留下纸页的人分开记。阿棠此时见到的是旧物和后人，桂娘的身世仍是疑问。",["dock"]],[600,"人间有岸","潮门两岸，各自去留","有人过门，有人留在人间。明确记录的选择比推断个人境界更重要。",["tide"]]]}</script>
+<script>
+const db = JSON.parse(document.querySelector("#records").textContent);
+const nameMap = new Map(db.cast.map(person => [person[0],person]));
+const periods = [7,60,300];
+const state = {tab:"years",year:0,scene:"funeral",name:"",query:""};
+const area = document.querySelector("#results");
+const overview = document.querySelector("#overview");
+const chips = document.querySelector("#chips");
+const profile = document.querySelector("#profile");
+const search = document.querySelector("#person-search");
+const esc = source => String(source ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+
+function title(label, main, subtitle, description) {
+  overview.hidden = false;
+  overview.innerHTML = '<p class="era-date">'+esc(label)+'</p><h2>'+esc(main)+'</h2><p class="subtitle">'+esc(subtitle)+'</p><p class="muted">'+esc(description)+'</p>';
+}
+
+function card(name, note, stage) {
+  return '<button class="card" type="button" data-person="'+esc(name)+'" aria-current="'+(name===state.name)+'"><span class="name">'+esc(name)+(stage ? '<span>'+esc(stage)+'</span>' : '')+'</span><span class="summary">'+esc(note)+'</span></button>';
+}
+
+function stageAt(name, year) {
+  const li = db.cultivators.find(row=>row[0]===name);
+  const i = periods.indexOf(year);
+  if (!li || i < 0) return "";
+  if (year === 300 && li[i+2].startsWith("第 ")) return "仅留记录";
+  return li[i+2].split("，")[0];
+}
+
+function cultivate() {
+  const cols = periods.map(year=>'<th scope="col"'+(state.year===year?' class="active"':'')+'>第 '+year+' 年</th>').join("");
+  const rows = db.cultivators.map(([name,role,...values])=>'<tr><th scope="row"><button type="button" class="table-name" data-person="'+esc(name)+'">'+esc(name)+'</button><br><small>'+esc(role)+'</small></th>'+values.map((value,i)=>'<td'+(state.year===periods[i]?' class="active"':'')+'>'+esc(value)+'</td>').join("")+'</tr>').join("");
+  return '<section><div class="section-heading"><h2 class="section-title">七位同代修士</h2></div><div class="table-wrap" tabindex="0" role="region" aria-label="同期境界表，窄屏可横向滑动"><table><thead><tr><th scope="col">人物</th>'+cols+'</tr></thead><tbody>'+rows+'</tbody></table></div><p class="legend">三百年一列分清赴约时的境界与已故者留下的记录。手机可横滑看全表。</p></section>';
+}
+
+function groups(s) {
+  return s.groups.map(([label,people])=>'<section class="group"><h3>'+esc(label)+'</h3><div class="grid">'+people.map(([name,note])=>card(name,note,stageAt(name,s.year))).join("")+'</div></section>').join("");
+}
+
+function showYears() {
+  const current = db.epochs.find(epoch=>epoch[0]===state.year);
+  const [year,headline,subtitle,story,ids] = current;
+  chips.innerHTML = db.epochs.map(([num])=>'<button type="button" class="switch" aria-pressed="'+(num===year)+'" data-year="'+num+'">第 '+num+' 年</button>').join("");
+  title("第 "+year+" 年",headline,subtitle,story);
+  area.innerHTML = '<div class="flow">'+ids.map(id=>{
+    const s = db.scene.find(row=>row.id===id);
+    return '<article><div class="section-heading"><h2 class="section-title">'+esc(s.title)+'</h2><span class="muted">'+esc(s.where)+'</span></div>'+groups(s)+'</article>';
+  }).join("")+(periods.includes(year)?cultivate():"")+'</div>';
+}
+
+function showScenes() {
+  const selected = db.scene.find(s=>s.id===state.scene);
+  chips.innerHTML=db.scene.map(s=>'<button type="button" class="switch" aria-pressed="'+(s.id===state.scene)+'" data-scene="'+s.id+'">'+esc(s.title)+'</button>').join("");
+  title("第 "+selected.year+" 年",selected.title,selected.where,selected.intro);
+  area.innerHTML=groups(selected);
+}
+
+function showIndex() {
+  chips.innerHTML="";
+  overview.hidden = true;
+  const matches = db.cast.filter(([name])=> !state.query||name.includes(state.query));
+  area.innerHTML='<div class="section-heading"><h2 class="section-title">人物索引</h2><span class="muted" role="status">'+matches.length+' / '+db.cast.length+' 人</span></div>'
+  +(matches.length ? '<div class="grid all-grid">'+matches.map(([name,first,work])=>card(name,first+"　·　"+work,"")).join("")+'</div>' : '<p class="empty">没有找到这个名字。</p>');
+}
+
+function showProfile() {
+  const p = nameMap.get(state.name);
+  profile.classList.toggle("detail-empty",!p);
+  if (!p) {
+    profile.innerHTML='<h2>人物条目</h2><p class="muted">选一个名字，查看他的选择、境界与关系。</p>';
+    return;
+  }
+  const [name,first,work,choice] = p;
+  const record = db.cultivators.find(row=>row[0]===name);
+  const epochStage = state.tab==="scenes" ? db.scene.find(s=>s.id===state.scene).year : state.year;
+  const cohort = record ? '<h3>同期境界</h3><ul>'+periods.map((year,i)=>'<li><p>'+ (year===epochStage?'<b>':'')+'第 '+year+' 年 · '+esc(record[i+2])+(year===epochStage?'</b>':'')+'</p></li>').join("")+'</ul>' : "";
+  const relationData = db.ties.filter(row=>row[0]===name||row[1]===name);
+  const connections = relationData.map(([a,b,kind,story])=>{
+    const other=a===name?b:a;
+    return '<li><button type="button" class="person-link" data-person="'+esc(other)+'">'+esc(other)+'</button><span class="relation">'+esc(kind)+'</span><p>'+esc(story)+'</p></li>';
+  }).join("");
+  const explicitTier = name==="沈阿棠" ? "第 300 年发现灵根；具体境界未载。" : name==="吴桂娘" ? "以凡人寿终，未入修行。" : name==="秦桑枝" ? "凡人，换壳图留下来。" : ["许青禾","白额"].includes(name) ? "身份有记载，个人境界未载。" : "";
+  profile.innerHTML='<p class="profile-tag">'+esc(first)+'　·　'+esc(work)+'</p><h2>'+esc(name)+'</h2><p>'+esc(choice)+'</p>'+ (explicitTier ? '<p class="tier">'+esc(explicitTier)+'</p>' : "")+cohort+(connections ? '<h3>关系与来往</h3><ul class="details-list">'+connections+'</ul>' : "");
+}
+
+function render() {
+  for (const tab of document.querySelectorAll("[role=tab]")) {
+    const active=tab.dataset.tab===state.tab;
+    tab.setAttribute("aria-selected",String(active));
+    tab.tabIndex=active?0:-1;
+  }
+  document.querySelector("main").setAttribute("aria-labelledby","tab-"+state.tab);
+  if(state.tab==="years") showYears();
+  else if(state.tab==="scenes") showScenes();
+  else showIndex();
+  showProfile();
+}
+
+function changeTab(tab) {
+  if(tab!=="people" && state.query){state.query="";search.value="";}
+  state.tab=tab;
+  render();
+}
+
+document.addEventListener("click",event=>{
+  const button=event.target.closest("button");
+  if(!button) return;
+  if(button.dataset.tab){changeTab(button.dataset.tab);return;}
+  if(button.dataset.year){
+    state.year=Number(button.dataset.year);
+    state.scene=db.epochs.find(row=>row[0]===state.year)[4][0];
+    state.name="";
+    render();
+    document.querySelector('[data-year="'+state.year+'"]').focus({preventScroll:true});
+    return;
+  }
+  if(button.dataset.scene){
+    state.scene=button.dataset.scene;
+    state.year=db.scene.find(row=>row.id===state.scene).year;
+    state.name="";
+    render();
+    document.querySelector('[data-scene="'+state.scene+'"]').focus({preventScroll:true});
+    return;
+  }
+  if(button.dataset.person){
+    state.name=button.dataset.person;
+    render();
+    profile.focus({preventScroll:true});
+    if(matchMedia("(max-width:760px)").matches && profile.getBoundingClientRect().top < 0){
+      profile.scrollIntoView({block:"start"});
+    }
+  }
+});
+
+document.querySelector(".nav").addEventListener("keydown",event=>{
+  const tabs=[...document.querySelectorAll("[role=tab]")];
+  let i=tabs.indexOf(document.activeElement);
+  if(i<0) return;
+  if(event.key==="ArrowLeft") i=(i+tabs.length-1)%tabs.length;
+  else if(event.key==="ArrowRight") i=(i+1)%tabs.length;
+  else if(event.key==="Home") i=0;
+  else if(event.key==="End") i=tabs.length-1;
+  else return;
+  event.preventDefault();
+  changeTab(tabs[i].dataset.tab);
+  tabs[i].focus();
+});
+
+search.addEventListener("input",()=>{
+  state.query=search.value.trim();
+  state.tab="people";
+  state.name=nameMap.has(state.query)?state.query:"";
+  render();
+});
+render();
+</script>
+</body></html>

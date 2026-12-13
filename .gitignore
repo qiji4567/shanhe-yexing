@@ -1,0 +1,18 @@
+# 仅收录项目说明、同步工具和书稿目录中的出版文件
+/*
+!/.gitignore
+!/.gitattributes
+!/AGENTS.md
+!/README.md
+!/sync.py
+!/山河夜行/
+/山河夜行/*
+!/山河夜行/*.md
+!/山河夜行/*.html
+!/山河夜行/*.pdf
+!/山河夜行/*.png
+/山河夜行/.*
+/山河夜行/~*
+*.tmp.*
+*.bak.*
+*.local.*

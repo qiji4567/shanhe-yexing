@@ -1,0 +1,1007 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data: file:;"><title>山河夜行 · 全书总纲</title><style>
+@page { size:A4; margin:0; }
+:root { color-scheme:light; --ink:#283e40; --muted:#536966; --sea:#315e5e; --seal:#985047; --rule:#aebbb2; --paper:#f8f5ea; }
+* { box-sizing:border-box; }
+html { background:#dce4df; }
+body { margin:0; color:var(--ink); font-family:"Songti SC","Noto Serif CJK SC","STSong","SimSun",serif; }
+.book { display:grid; justify-items:center; padding:18px; gap:22px; }
+.page { position:relative; isolation:isolate; width:min(210mm,100%); min-height:297mm; padding:14mm 20mm 15mm; background:var(--paper); box-shadow:0 6px 22px #2b474326; }
+.page-head,.page-foot { display:flex; justify-content:space-between; align-items:center; gap:8px; color:var(--muted); font: 9pt/1.3 "PingFang SC","Heiti SC",sans-serif; letter-spacing:.08em; }
+.page-head { padding:0 0 2.4mm; border-bottom:.35mm solid var(--rule); }
+.page-head .chapter { color:var(--sea); font-weight:600; }
+.page-foot { padding:2mm 0 0; border-top:.24mm solid var(--rule); margin-top:10mm; }
+.page-foot a { color:inherit; text-decoration:none; }
+.folio { font-variant-numeric:tabular-nums; color:var(--seal); font-weight:600; }
+.text-frame { margin-top:8mm; }
+.copy { font-size:calc(13pt * var(--fit,1)); line-height:1.6; overflow-wrap:anywhere; }
+.copy h2 { margin:0 0 .68em; font-size:1.95em; line-height:1.18; letter-spacing:.055em; color:var(--sea); }
+.copy h3,.copy h4 { margin:.84em 0 .26em; font-size:1.14em; line-height:1.3; color:var(--sea); }
+.copy h3::before { content:""; display:inline-block; width:.3em; height:.78em; border-radius:1px; margin-right:.55em; background:var(--seal); }
+.copy h4 { font-size:1.03em; }
+.copy p { margin:.48em 0; text-align:justify; }
+.copy p:first-child { margin-top:0; }
+.copy strong { color:#324f4d; font-weight:700; }
+.copy ul,.copy ol { margin:.46em 0 .65em; padding-left:1.45em; }
+.copy li { padding-left:.05em; margin:.19em 0; }
+.copy li::marker { color:var(--seal); }
+.copy li p { margin:.12em 0; }
+.copy blockquote { margin:.66em 0; padding:.48em .86em; border-left:.3em solid #a7624d; background:#eee7d8; color:#414c43; font-size:.97em; }
+.copy blockquote p { margin:0; }
+.copy blockquote p+p { margin-top:.35em; }
+.copy a { color:#2c6263; text-decoration-thickness:1px; text-underline-offset:.18em; }
+.copy table { border-collapse:collapse; width:100%; margin:.58em 0; color:#233b3d; font-size:.89em; line-height:1.34; }
+.copy th,.copy td { border-bottom:1px solid #c0c9bc; padding:.27em .57em; vertical-align:top; text-align:left; }
+.copy th { color:#f8f5e9; background:#3a6362; font-weight:600; }
+.copy tr:nth-child(even) td { background:#e9eee4; }
+.copy img { max-width:100%; }
+.copy pre { white-space:pre-wrap; }
+.copy hr { margin:.68em 0; border:0; border-top:1px solid var(--rule); }
+.cover { height:297mm; overflow:hidden; background:#f8f4e8; }
+.landscape { position:absolute; width:100%; height:99%; left:0; bottom:0; z-index:-1; }
+.cover-title { width:max-content; position:relative; max-width:100%; margin:19mm 0 0 2mm; }
+.cover-title:before { content:""; display:block; width:22mm; height:.65mm; background:var(--seal); margin-bottom:7mm; }
+.cover h1 { color:#244d50; font-size:47pt; line-height:1; letter-spacing:.11em; margin:0 0 6mm; font-weight:700; }
+.cover .subtitle { font-size:15pt; color:#4a6966; letter-spacing:.07em; }
+.cover .subtitle p { margin:.3em 0; }
+.cover .cover-mark { position:absolute; font:600 9pt/1.5 "PingFang SC",sans-serif; color:#1d4345; right:18mm; bottom:12mm; }
+@media screen and (max-width:700px) {
+ .book { padding:0; gap:10px; grid-template-columns:minmax(0,1fr); }
+ .book>* , .text-frame,.copy,.table-wrap {min-width:0;max-width:100%;}
+ .page { padding:20px 19px 22px; min-height:0; width:100%; box-shadow:none; }
+ .page-head,.page-foot { font-size:11px; }
+ .text-frame { margin-top:20px; }
+ .copy { font-size:17px; line-height:1.57; }
+ .copy h2 { font-size:1.55em; }
+ .table-wrap { overflow-x:auto; }
+ .copy table { min-width:390px; }
+ .cover { min-height:88svh; height:auto; padding-top:48px; aspect-ratio:210/297; }
+ .cover-title { margin:0; }
+ .cover h1 { font-size:clamp(34px,11vw,61px); }
+ .cover .subtitle { font-size:clamp(13px,3.8vw,19px); }
+ .cover .cover-mark { right:17px; bottom:20px; }
+}
+@media print {
+ html, body { padding:0; margin:0; background:white; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+ .book { display:block; padding:0; }
+ .page { width:210mm; height:297mm; min-height:0; padding:0; margin:0; box-shadow:none; break-after:page; }
+ .page:last-child { break-after:auto; }
+ .page-head { position:absolute; top:12mm; left:19mm; right:19mm; }
+ .page-foot { position:absolute; bottom:9mm; left:19mm; right:19mm; margin-top:0; }
+ .text-frame { position:absolute; top:25mm; bottom:20mm; left:19mm; right:19mm; margin:0; }
+ .copy { padding-bottom:1mm; }
+ .copy.compact { line-height:1.42; }
+ .copy.compact p { margin:.27em 0; }
+ .copy.compact h3,.copy.compact h4 { margin:.58em 0 .18em; }
+ .copy.compact blockquote { margin:.42em 0; padding:.31em .76em; }
+ .copy.compact th,.copy.compact td { padding:.17em .42em; }
+ .cover-title { margin:0; position:absolute; top:30mm; left:22mm; }
+ .cover .landscape { height:100%; }
+}
+</style></head><body><main class="book"><section class="page cover" id="p1"><svg class="landscape" viewBox="0 0 900 1120" preserveAspectRatio="xMidYMax slice" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <linearGradient id="water" x2="0" y2="1">
+    <stop stop-color="#e9e9d9"/><stop offset=".56" stop-color="#d0dfd5"/><stop offset="1" stop-color="#91b0a9"/>
+  </linearGradient>
+  <linearGradient id="near" x2="0" y2="1">
+    <stop stop-color="#254b4d"/><stop offset="1" stop-color="#5d8380"/>
+  </linearGradient>
+  <linearGradient id="mist" x2="0" y2="1">
+    <stop stop-color="#f6f2e6" stop-opacity="0"/><stop offset=".5" stop-color="#fcf7e9" stop-opacity=".77"/><stop offset="1" stop-color="#f6f2e6" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="vanish" x2="0" y2="1">
+    <stop stop-color="#f8f4e8"/><stop offset=".27" stop-color="#f8f4e8" stop-opacity="0"/>
+  </linearGradient>
+</defs>
+<rect width="900" height="1120" fill="url(#water)"/>
+<circle cx="686" cy="304" r="78" fill="#af5040" opacity=".78"/>
+<circle cx="686" cy="304" r="85" fill="none" stroke="#b65b44" stroke-width="1.5" opacity=".33"/>
+<path d="M0 620 L74 583 150 556 203 514 260 476 317 494 376 404 417 373 452 410 500 468 565 496 605 455 653 476 699 442 736 451 784 405 812 411 854 388 900 425 V730 H0Z" fill="#76969a" opacity=".48"/>
+<path d="M0 679 Q53 643 100 587L155 576 219 551 273 480 303 450 334 484 356 495 384 530 411 540 450 594 484 593 510 635 547 637 608 568 635 572 687 520 727 553 763 569 805 624 853 627 900 657 V767 H0Z" fill="#57797d" opacity=".62"/>
+<path d="M0 748 Q60 721 91 690L162 644 238 630 288 598 317 620 346 623 399 672 441 685 462 707 521 714 572 682 606 676 652 638 697 620 748 577 782 600 838 610 900 657V856H0Z" fill="#3e656a" opacity=".57"/>
+<path d="M0 624L46 607 88 560 136 520 152 481 168 457 193 481 231 510 253 560 271 577 307 637 341 645 369 681 423 704 419 722 361 737 316 760 265 782 160 796 0 814Z" fill="url(#near)"/>
+<path d="M900 696 L857 673 835 644 809 634 794 607 768 592 745 625 712 640 690 681 656 702 636 726 572 749 544 775 572 784 644 778 711 796 797 804 900 824Z" fill="#345c60" opacity=".9"/>
+<g fill="none" stroke="#f6eee0" stroke-linecap="round" opacity=".56">
+  <path d="M65 615 Q101 602 127 553L174 491M91 654Q162 600 196 569L224 584M173 615L195 593M292 626L256 581 245 549M717 694L758 637 782 637M753 714L791 686 817 687" stroke-width="2.8"/>
+  <path d="M369 489L416 405 448 447M409 477L433 444 463 470M764 460L790 429 813 438" stroke-width="2"/>
+</g>
+<rect x="0" y="686" width="900" height="150" fill="url(#mist)"/>
+<path d="M0 836Q171 815 344 835T598 823T900 830" fill="none" stroke="#f0ebdb" stroke-width="3" opacity=".65"/>
+<g fill="none" stroke-linecap="round">
+ <path d="M610 843h151m-128 14h96m-67 18h128m-165 20h130m-77 18h126m-186 32h86m-39 31h126" stroke="#b85c43" stroke-width="3" opacity=".37"/>
+ <path d="M87 856h140m-24 26h101m-164 43h133m-211 30h191m302 26h80m-558 38h297m144 15h184m-499 33h155m207 14h251" stroke="#fcf7e9" stroke-width="2.5" opacity=".76"/>
+</g>
+<g transform="translate(385 930)">
+  <path d="M-31 16Q65 27 162 8Q129 30 97 32L30 33Q-5 30-31 16Z" fill="#284b4b"/>
+  <path d="M42 17Q53-17 88-17Q111-16 120 15Z" fill="#325758"/>
+  <path d="M49 14Q68-11 87-11Q104-10 113 14Z" fill="#577975"/>
+  <path d="M131 13l-4-25m1 5 9 11m-9-11-6 14m2 6-3 2m8-4 4 5m-10-23 28-16" fill="none" stroke="#284b4b" stroke-width="3.2" stroke-linecap="round"/>
+  <circle cx="127" cy="-20" r="4.5" fill="#284b4b"/>
+  <path d="M133 11l43-54" stroke="#284b4b" stroke-width="2"/>
+  <path d="M-30 42Q64 46 170 35M18 53q80 3 115-5" fill="none" stroke="#365c5e" stroke-width="1.5" opacity=".47"/>
+</g>
+<g fill="none" stroke="#4b6f6d" stroke-width="2" stroke-linecap="round" opacity=".64">
+<path d="M488 369q9-9 17-3 7-8 15-3M541 389q7-5 14-1 5-7 12-6M455 344q6-6 12-3 5-5 11-3"/>
+</g>
+<rect width="900" height="390" fill="url(#vanish)"/>
+</svg><div class="cover-title"><h1>山河夜行</h1><div class="subtitle"><p>长篇群像小说 · 全书总纲｜第一稿</p>
+</div></div><div class="cover-mark">01</div></section><section class="page chapter-page" id="p2"><header class="page-head"><span class="chapter">读法</span><span>山河夜行</span></header><div class="text-frame"><div class="copy"><h2>从两张镖单，到最后一班渡船</h2><blockquote>
+<p>一个人临死前能留下多少东西？几页纸，一门手艺，或者一桩子孙要替他做一万年的差事。</p>
+</blockquote>
+<p>四十岁那年，陆槐给父亲办丧事，得知父亲找了半辈子的一处渡口，自己八岁时就去过。渡口上有家卖鱼汤面的，连垫脚的两块砖他都记得。追下去，他找到了一个世代守着秘密的船帮，也找到了父亲这辈子最没脸回去见的那群人。</p>
+<p>后来，一只记得人声的虫、一头认得古道的山兽、一个死后还在替百姓办迁籍的女人，把这桩旧案带去了远得连地名都变了的地方。陆槐活不到那天。他画的图会去。</p>
+<h3>阅读次序</h3>
+<ul>
+<li><a href="#p3">全局谜底与时间尺度</a>　先看三次转折怎样相连，含最终剧透。</li>
+<li><a href="#p4">开场十章</a>　小城、镖局、船厂和一桩失踪案。</li>
+<li><a href="#p5">人界八卷</a>　谁在移山。凡人查出旧事，几代人接力走向海外。</li>
+<li><a href="#p9">灵界八卷</a>　谁在养仙。一边盼着断流，一边盼着来水。</li>
+<li><a href="#p13">仙界八卷</a>　谁替后来人许了愿。活人能否拒绝死者的安排。</li>
+<li><a href="#p17">人物与交汇</a>　<a href="#p19">同代修士</a>　<a href="#p20">山中初遇</a>　<a href="#p21">地图与治权</a></li>
+<li><a href="#p23">寿限</a>　<a href="#p24">破境</a>　<a href="#p25">门路与克制</a>　<a href="#p28">传承</a>　<a href="#p29">隔世</a>　<a href="#p30">伏笔</a></li>
+</ul>
+<p><strong>已定方向</strong>　凡人开局、多线群像、寿命有限、破境有阻力、跨大境界有硬差距、人界止于化神初期顶峰。因果会回流，得传承之后的事也要写。</p>
+<p><strong>暂拟内容</strong>　书名、人物、谜底、年份、数值、结局与分卷均可调整。二十四卷是大故事的分段，细到逐章的部分先写开头十章。</p>
+</div></div><footer class="page-foot"><a href="#p2">目录</a><span class="folio">02</span></footer></section>
+<section class="page chapter-page" id="p3"><header class="page-head"><span class="chapter">全书谜底</span><span>山河夜行</span></header><div class="text-frame"><div class="copy"><h2>三次回头看石门渡</h2><h3>第一次，渡口怎么会找不到</h3>
+<p>石门渡是十三条大船拼成的水上街市。清早拆桥，各船挂不同商号的旗。船户替逃徭役的匠人和无籍孤儿安家。陆父年轻时为讨回一笔工钱，把停泊处报给了官府。那年有人再也没回来。</p>
+<p>他后来确实带儿子登过船，帮最后一批人转移。两份委托找的是失散的两支船队。他不敢在镖单上写活人的名字。娘知道儿子说的是真话。她当众追问那一句，是因为认出替人记礼钱的先生，正是当年抄过船籍的书吏。</p>
+<h3>第二次，仙人死后，谁在搬山</h3>
+<p>古人封住过一条向天外漏气的裂隙。人界春分走山，能把积压的灵气沿旧山道送往贫瘠之地。后来有宗门为了保住矿脉，把山钉在原地。仙界的济川金仙在上界守着泄压口，八十年前寿尽，留下的余力只够撑六天。</p>
+<p>活人用空灵石收走灵潮，装船运往缺灵之地。石门渡运的每一船石头，都替一座山走过了一段路。八十年间，立在两岸的全是仙人的庙。</p>
+<h3>第三次，谁在替死人答应</h3>
+<p>万年前，悬海濒临崩落，三界先民各自捐出一部分灵气渡灾，约定每逢大潮，逐地重新问愿。后来人界截断正路，采收行便守着残留的裂口与各界暗通。救过一海生灵的长明君临终怕协议失效，把当年的答应声留在梦中。后来的守阵人发现，播放旧声比挨家挨户求人容易得多。</p>
+<p>那句答应，后来成了寄生于旧梦的诡仙。它相信自己每天都在救人。要让它停下，得先让一整片海学会离开这份供养，还得有人愿意承担头一代迁居的痛苦。</p>
+<blockquote>
+<p>开篇，母亲为了护住一家人，当众替儿子改了一句话。结尾，同样的权力摆到了闻秋面前。</p>
+</blockquote>
+</div></div><footer class="page-foot"><a href="#p2">目录</a><span class="folio">03</span></footer></section>
+<section class="page chapter-page" id="p4"><header class="page-head"><span class="chapter">人界篇前奏</span><span>山河夜行</span></header><div class="text-frame"><div class="copy"><h2>开场十章，只写凡人的事</h2><p><strong>第一章　抬棺</strong>　雍宁二十六年二月初七，洄水县。两家镖局各送来一副棺材，陆家得赶在午时放水前出殡。两位总镖头同抬一棺，陆母却给三个人备了新鞋。</p>
+<p><strong>第二章　两块砖</strong>　两份寻渡口的镖单相隔近三十年，一张往上游找，一张往下游找。陆槐记得鱼汤面，记得船摇时桌上的醋碟不滑。娘反问他跟谁去的。桌底下，小满踩住了他的脚。</p>
+<p><strong>第三章　行规</strong>　镖局押物不寻地。陆槐拿着空白镖单去问价，被轰出大门。练拳的师妹告诉他，找人的价钱按年付。第一份镖银这么多，够找三十户。</p>
+<p><strong>第四章　下水礼</strong>　船厂新船下水，木匠争谁在龙骨上留名。陆槐认出船上盛醋的木圈。师傅笑他，十七座城有一半的船用这种桌子。他第一次怀疑自己的记忆。</p>
+<p><strong>第五章　说错了</strong>　说书人讲河盗夜袭，满堂都在等一场刀客比武。一位老妇却为故事里少了两条船跟他说急了眼。她只肯说，当年还有两船孩子。</p>
+<p><strong>第六章　同名</strong>　县学旧生替陆槐查告示。同一批人，在甲县领过抚恤，在乙县却还欠着徭役。县令要升迁，催着把人找出来。底下小吏比陆槐更怕找到。</p>
+<p><strong>第七章　败拳</strong>　师妹替船工出头，在擂上败给老师傅。对方没有让她一招，退场后却把她爹十八年前寄存的工钱交给她。她爹死在官府认定失踪的次年。</p>
+<p><strong>第八章　旧谱</strong>　族谱里一行“迁居石门”原是后补。续谱人记不得方位，只记得陆父出了钱，让不识字的孩子各自按手印。</p>
+<p><strong>第九章　十三家</strong>　陆槐把十三家船铺的修船日程排开，每年都有六天空白。船厂在那六天照付工钱，还多买四十斤面。</p>
+<p><strong>第十章　靠岸</strong>　夜里船板一块块铺过去，水上亮起一条街。卖面的老太太见他坐下，问他还垫不垫砖。隔壁桌坐的，正是县里给过抚恤的一个死人。</p>
+</div></div><footer class="page-foot"><a href="#p2">目录</a><span class="folio">04</span></footer></section>
+<section class="page chapter-page" id="p5"><header class="page-head"><span class="chapter">人界篇</span><span>山河夜行</span></header><div class="text-frame"><div class="copy"><h2>谁在移山</h2><h3>卷一　石门无渡｜开篇当年，陆槐四十岁</h3>
+<p>“死人”还会讨价还价。他花了十六年替官府修船，名字却早已从活人册上划掉。陆槐想凭此替师妹任小满讨回父亲的工钱。小满先要弄清一件事，亲爹活着的最后一年，为什么不肯回家看她？</p>
+<p>当年的书吏已是县里最体面的善人。他肯还钱，条件是船上的人承认自己从没上过岸，往后也别来认亲。大哥觉得这价钱公道。母亲把当年告密的收条交给小满，收钱的是陆父。两家人从此不同席。</p>
+<p><strong>转折</strong>　小满在公堂上承认父亲用过假名，冒着失去抚恤的风险讨回真名。她只赢了一户。散堂时，另有四十六个人排在门外。</p>
+<h3>卷二　两本户籍｜次年至第三年</h3>
+<p>官府要清查失踪者。船行东家程渡愿意收人，条件是按户出一名终身船工。陆槐做过县里的量地学徒，想替人争一片地。他图省事，也为让官道绕开自家院子，在图上写下“旧河床，无人居”。</p>
+<p>春汛过后，七名自称住在河底的代表登门，带来八十年完税凭据。喜剧从还价开始，到陆槐替其中一人找到白发苍苍的孙子时结束。老人隔着窗听孙子喊别人祖父，最后只托他捎走一双自己没来得及送的虎头鞋。</p>
+<p><strong>第一次越出常理</strong>　县吏许青禾请他在日落前替自己念一遍户籍。她的名字在一千四百人的溺亡名单上。天亮后墨迹仍在，纸上多了她刚按下的湿指印。</p>
+<blockquote>
+<p>卷一的“死者”是活人，卷二的“居民”才是真正的亡者。两桩案子各有来由。</p>
+</blockquote>
+</div></div><footer class="page-foot"><a href="#p2">目录</a><span class="folio">05</span></footer></section>
+<section class="page chapter-page" id="p6"><header class="page-head"><span class="chapter">人界篇</span><span>山河夜行</span></header><div class="text-frame"><div class="copy"><h2>船舱里的第二场春天</h2><h3>卷三　空石贵｜第四年至第六年</h3>
+<p>寻人师闻秋十九岁，养一只爱吃声音的虫。她从小替人找走失的船工，唯独找不到失踪十二年的母亲。她跟陆槐同去海港，一个找声音，一个找八十年前那批赈银的下落。</p>
+<p>拍卖行里，满灵石卖不过空石。春分前最后一批合格空石能救一座城，谁买下就有资格向两岸开价。程渡拿船厂作抵押。闻秋为了凑盘缠，卖掉母亲留下的一段号子，竞争对手从回声听出了船队穿过哪处峡谷。</p>
+<p><strong>代价</strong>　船队被扣。闻秋隔着石壁听到母亲叫她乳名，灵虫同时吃掉了她记忆中母亲的嗓音。她得靠别人辨认这声呼唤。</p>
+<h3>卷四　山中六日｜第七年春分</h3>
+<p>山兽白额偷偷改了镇山阵，想给最后一群幼兽留条回乡路。山脚开裂，运石队误入守阵人的旧居。宗门弟子争抢一具仙人遗蜕，打开石棺，里面却是一件缝了三百多次的工衣。换班的人把各自名字绣在了里面。</p>
+<p>小满认出工衣下摆是父亲的针脚。白额在一道窄门前跪下，背上三道旧伤正对着门楣。这地方它曾驮人经过。门后留下的名单，恰好是八十年前没领到赈粮的灾民。</p>
+<p><strong>所得有主</strong>　小满借走一把校船的铜尺，临行照着工匠旧规给洞里补好水槽。闻秋只抄到半卷养虫札记，另一半已被潮水泡烂。两人都没能借此破境。</p>
+<blockquote>
+<p>出洞那晚，小满用铜尺校准第一块船板。刻度背后有行小字，提醒左手匠人把尺翻过来。那一刻她才哭出来。</p>
+</blockquote>
+</div></div><footer class="page-foot"><a href="#p2">目录</a><span class="folio">06</span></footer></section>
+<section class="page chapter-page" id="p7"><header class="page-head"><span class="chapter">人界篇</span><span>山河夜行</span></header><div class="text-frame"><div class="copy"><h2>八十年前，只剩六天</h2><h3>卷五　六日之后｜倒叙至开篇前八十年，再回第七年</h3>
+<p>许青禾生前是县库书手。守在上界的济川金仙寿尽，镇山阵只能再撑六天。本地供奉带着最后几块传讯石逃走。许青禾挪了下游的赈银，收尽当时没人要的空石。船工先骂她疯，见一条满载石头的船靠岸后，岸上的井水竟然退了，才肯回来帮忙。</p>
+<p>第六天，许青禾随船溺亡。下游没等到粮。白额背着孩子翻山，门太窄，一次只能带走三个。最后一趟回来，没人再往它背上爬。</p>
+<p><strong>回到现在</strong>　许青禾愿交出当年私账，放弃地方上替她修的生祠。她要让死者家属有凭据向县库追偿。白额作证她救过整座县城，也作证她截过粮。</p>
+<h3>卷六　十七城｜第八年至第四十二年</h3>
+<p>闻秋找回母亲。母亲已是守墓人的领班，愿意教她认虫，却不肯跟她走。程渡得知恢复山道就能免掉运石差役。他断航三天，逼矿主拿出多年积欠船工的分红。第三夜水漫进自己家，他亲手解开第一条缆绳。</p>
+<p>陆槐在议事堂上摊开旧图，自认当年作假。鬼居民同意让出河床，先把第一段山路从陆家院子穿过去。陆母早已过世，大哥坐在空屋里，把娘记儿女身高的那根门框锯下来背走。</p>
+<p><strong>一代人收尾</strong>　陆槐八十二岁去世。他只练到能在急流里站稳。程渡的儿女把镖局旧仓改成船工学堂，小满把修过的铜尺送回洞中，另留一把木尺给付不起铜钱的学徒。</p>
+</div></div><footer class="page-foot"><a href="#p2">目录</a><span class="folio">07</span></footer></section>
+<section class="page chapter-page" id="p8"><header class="page-head"><span class="chapter">人界篇</span><span>山河夜行</span></header><div class="text-frame"><div class="copy"><h2>沙海也是一片海</h2><h3>卷七　沙里有船｜第四十三年至第三百年</h3>
+<p>陆槐死后，故事先跟着小满教出的最后一个女徒弟出海。三代船匠把运石船改成能拆开走陆路的车船。两百多年后，荒漠里有人挖出船底，以为古书里那片海又要回来了。沙民凿井，海商囤地，只有守井人担心一城的旧墓。</p>
+<p>三百年一次的倒潮退去，盐壳下现出旧船坞。后人发现铜尺还在，刻度已磨浅，木尺上却有更好的校准方法。二十四岁的沈阿棠第一次感知到水里灵气的细微变化。她凭木尺校法修好一处漏水的蓄池，拒绝把整座船坞交给出资的宗门。</p>
+<p><strong>旁线回到主线</strong>　闻秋以金丹修为重来，发现自己的虫经抄本误把幼虫换壳当作死亡。纠正她的，是一百多年前写在书边的凡人蚕妇。蚕妇到死也不知道有谁读过。</p>
+<h3>卷八　人间有岸｜第三百零一年至第六百年</h3>
+<p>海外宗门打算趁下次倒潮重启通往灵界的传送阵。城里人求仙，岛民却挖出祖先封阵的碑文。海峡两头传说正好相反。一头说先人得救，一头说那年被带走了半座岛的孩子。</p>
+<p>闻秋的第一次化神失败。她习惯号令万虫，放出去的神识仍要牵着每一只虫，险些随一场虫疫一同消散。又过九十年，她才肯把虫群分给有权拒绝她的同伴。</p>
+<p><strong>篇终</strong>　第六百年，人界只容得下化神初期顶峰。闻秋和白额从潮门离开，许青禾留在河畔，等最后一户亡者领回姓氏。门那边的商人问的第一句话是，今年下面收成如何？</p>
+<blockquote>
+<p>人界的故事在这里有一个完整结局。家乡免去世袭船役，船还在造，第一批自愿上船的人已经到齐。</p>
+</blockquote>
+</div></div><footer class="page-foot"><a href="#p2">目录</a><span class="folio">08</span></footer></section>
+<section class="page chapter-page" id="p9"><header class="page-head"><span class="chapter">灵界篇</span><span>山河夜行</span></header><div class="text-frame"><div class="copy"><h2>海面朝下的故乡</h2><h3>卷九　下等年景｜第六百零一年至第八百年</h3>
+<p>传送阵出口是一座候潮码头。官话不通，闻秋靠给人挑虫卵挣路费。她曾在家乡受人供奉，到了这里得跟一名十二岁的学徒轮班，还因不认识当地的“活秤”赔了三个月工钱。</p>
+<p>另一头，悬海育鲸人照眠第一次把孩子交给幼鲸带养。海挂在天上，每逢灵气短缺，最浅处的水会落向大地。她的丈夫死在一场落雨里，遗物只找到一双缝了长带、用来把夫妻拴在一起的鞋。</p>
+<p><strong>两线相遇</strong>　闻秋认出鲸场领取的救命物资上印着故乡的山形。照眠认出她的入境牌，问她家里是不是也有人死在六百年一次的大采收里。</p>
+<h3>卷十　百家灯火｜第八百零一年至第一千零五十年</h3>
+<p>灵界的采收行把人界许多地方称作“下田”。有的靠交易换取灵石，有的圈养灵兽，有的趁封印开裂，把穷地方的修士当作能自行长大的灵气容器。懂得下界方言的修士在这里身价最高。</p>
+<p>白额找到了族群。它们接受商行供养，一胎只得留下一个孩子，其余送往各界守阵。族长正是它当年放过窄门的第一头幼兽。白额想带全族走，年轻的那批先问它，孩子明天吃什么。</p>
+<p><strong>一场败仗</strong>　闻秋用灵虫扰乱高一大境的收购使辨声，却连他的护身法域也没碰到。她只抢出一名证人，账本全失。证人是当年主动为乡亲签约的人。</p>
+</div></div><footer class="page-foot"><a href="#p2">目录</a><span class="folio">09</span></footer></section>
+<section class="page chapter-page" id="p10"><header class="page-head"><span class="chapter">灵界篇</span><span>山河夜行</span></header><div class="text-frame"><div class="copy"><h2>海底有一座没上过岸的城</h2><h3>卷十一　买回故乡｜第一千零五十一年至第一千二百年</h3>
+<p>闻秋、照眠、白额在三处城里各筹一笔钱，要从拍卖会上买回石门一带的采收权。闻秋打算销契，照眠想保留六十年的缓冲。白额只承诺出钱，没答应帮谁。</p>
+<p>一个卖茶的凡人译员指出，拍卖行拿出来的只是转运权。真正的凭据从来没有离开过人界。三人把钱给了懂航路却背着欠债的船工，买下他们一年不出航的自由。第一批空船驶回了家。</p>
+<p><strong>伏笔回收</strong>　陆槐挨家挨户标过名字的地图，让译员证明商行声称“无人居住”的产地有主人。有人把地图的边角剪掉过。剪掉的正是许青禾住过的旧河床。</p>
+<h3>卷十二　断流｜第一千二百零一年至第一千五百年</h3>
+<p>封印局部修复，商行无法再从那条河床抽走灵气。人界海岛第一次迎来不必疏散的春分。群岛办了三天喜宴。镜头转到悬海，同样三天里，海水低了七尺。幼鲸被困在礁上，照眠不得不决定先救哪一群。</p>
+<p>照眠带人重开一条支路，救活育鲸场，也让人界一处新开的井群枯竭。她没有隐瞒。闻秋收到她寄来的水位记录，纸上每一道墨迹都比上一道浅，最后几行用的是干掉的鱼血。</p>
+<p><strong>分裂</strong>　闻秋要彻底断掉跨界抽取。照眠要在找到新家前保持供水。两人各自有家人埋在对方希望舍弃的地方。白额把她们都赶下自己的背。</p>
+</div></div><footer class="page-foot"><a href="#p2">目录</a><span class="folio">10</span></footer></section>
+<section class="page chapter-page" id="p11"><header class="page-head"><span class="chapter">灵界篇</span><span>山河夜行</span></header><div class="text-frame"><div class="copy"><h2>让一座海学会行走</h2><h3>卷十三　不肯上岸的人｜第一千五百零一年至第二千一百年</h3>
+<p>镜池寺的年轻僧人见微能看出煞气。他第一次出场便指认照眠身边的老妇杀过许多生灵。老妇承认自己是给垂死巨鲸送终的人。煞气确实在她身上，寺里却从没教过他该如何问完后半句话。</p>
+<p>见微跟着她走完一条送终航线，发现老鲸会主动沉入某几处荒谷。骨骼留住了失散的水，数百年后那里就能长出淡水草。他为核实此事守了一辈子，生前只见到第一株草。</p>
+<p><strong>继承</strong>　弟子将他的观察连同失败的九处谷地一并刊出。十七城船厂的后人从禁书贩手里买到一册，用祖传的校尺法重算了蓄水坡度。</p>
+<h3>卷十四　无主之骨｜第二千一百零一年至第三千年</h3>
+<p>白额循族中口述的归途走到尽头。所谓故乡是一条由无数祖兽遗骨抬起来的迁徙路。人行其上，万年不觉它曾活过。商行准许群兽归乡，索要的报酬是老兽的遗骨。</p>
+<p>它拒绝替全族答应。第一批老兽自愿留下，也有老兽坚决要葬在树下。照眠与闻秋隔着不同海岸修两座小海，一座用遗骨，一座用船坞废料。前者先成，后者被盐蚀穿。</p>
+<p><strong>别离</strong>　白额寿尽，族人照它生前所说，把它葬在树下。隔年，幼兽搬走树下所有落叶来垫新路。它们想念它，也照自己的法子行事。</p>
+<blockquote>
+<p>尽管最好的材料近在咫尺，第二座海仍得重新建。这个损失一直保留到下一卷。</p>
+</blockquote>
+</div></div><footer class="page-foot"><a href="#p2">目录</a><span class="folio">11</span></footer></section>
+<section class="page chapter-page" id="p12"><header class="page-head"><span class="chapter">灵界篇</span><span>山河夜行</span></header><div class="text-frame"><div class="copy"><h2>一封寄给陌生人的家书</h2><h3>卷十五　第二座海｜第三千零一年至第四千二百年</h3>
+<p>船匠发现，最早那把木尺会随干湿伸缩，小满当年特地留了两种刻度。第二座海一味追求坚固，恰恰少了一点随季节进退的余地。匠人把池壁改成能拆换的小片，终于撑过一个完整潮期。</p>
+<p>闻秋回到第一次失败的谷地，给当年被赶走的人赔偿。能找到的后人只有三户。一家收钱，一家要她当面讲清旧事，另一家连门都没开。她身上的煞气渐淡，功德却始终补不回第三家的损失。</p>
+<p><strong>迟到的信</strong>　许青禾早已散去。她托世代换班的渡工把最后一张完税凭据送来。河床从未绝户，新任守阵人一直以死者的声音代答。连陆槐去世后都“亲口”答过三次。</p>
+<h3>卷十六　返灵｜第四千二百零一年至第五千四百年</h3>
+<p>照眠把最后一群不能适应淡水的老鲸留在悬海，陪它们度过余生。头回见闻秋时还是个孩子的女儿，成了负责决定海往哪里搬的人。她拒绝继承母亲的职衔，先在最穷的一座岸城做了百年接生婆。</p>
+<p>闻秋面对成仙最后一关。她归还维持自身长生所借的地脉灵气，放开延续了数百代的共生虫群。等了一夜，一只也没回来。天亮时，最老的一只领着从未见过她的幼虫来认门。</p>
+<p><strong>篇终</strong>　闻秋以独立成活的本命虫群完成返灵，登临仙界。送她过门的是当年失去的那段母亲的嗓音。它在门后平静地说，下一次采收，照旧。</p>
+</div></div><footer class="page-foot"><a href="#p2">目录</a><span class="folio">12</span></footer></section>
+<section class="page chapter-page" id="p13"><header class="page-head"><span class="chapter">仙界篇</span><span>山河夜行</span></header><div class="text-frame"><div class="copy"><h2>死者仍在赴约</h2><h3>卷十七　故人街｜第五千四百零一年至第六千年</h3>
+<p>仙界初雪，闻秋在一条小巷吃到家乡的鱼汤面。面摊后厨站着母亲，袖口别针的位置都对。可她记得女儿六岁时打碎过饭碗，怎么也不肯相信女儿后来长得比她高。</p>
+<p>城里人用寄声石供养亡亲的片刻记忆。只要付得起钱，谁都能天天回家。闻秋留了十八年。让她搬出去的，是隔壁的老头每晚都在向石头里同一个下雨天道歉，盼着有一回妻子会说不同的话。</p>
+<p><strong>线索</strong>　面摊里能回答新问题的只有一位客人。他顶着数百张脸，知道朝夕潮汐，连自己是哪一年出生都答不出来。他自称长明。</p>
+<h3>卷十八　诡仙问夜｜第六千零一年至第六千六百年</h3>
+<p>长明靠千家万户一个共同的梦活着。梦中有人敲门，问要不要救海，回答总是“愿意”。他每醒一回就把当夜的梦当成一份新答复。真正的长明君早已走到寿限。</p>
+<p>谪仙谢无歧曾负责删改梦中不肯开门的人。受罚下界后，他有数度以凡身从幼年活到衰老的记忆。他答应替闻秋指出第一处删改，开出的价钱是让当年被他害死的弟弟在梦中原谅他一次。</p>
+<p><strong>选择</strong>　闻秋有能力拼出那句话。她没有答应。谢无歧把她卖给守灯殿，换了一夜好梦。那一夜之后，他终于知道自己想听的话有多假。</p>
+</div></div><footer class="page-foot"><a href="#p2">目录</a><span class="folio">13</span></footer></section>
+<section class="page chapter-page" id="p14"><header class="page-head"><span class="chapter">仙界篇</span><span>山河夜行</span></header><div class="text-frame"><div class="copy"><h2>一位金仙的遗产</h2><h3>卷十九　济川遗府｜第六千六百零一年至第七千五百年</h3>
+<p>闻秋被发往济川遗府整理残卷。她以为自己要抄几千年书，却先被要求给一口枯井摇三百天辘轳。井下埋着的是济川生前屡试屡败的九种改道法。最后一页写着，他没等到第十次涨潮。</p>
+<p>遗府有三支传人。一支继承药园，养活了七座伤病院。一支拿走法印，一直替死者领取功德。还有一支继承了井，几千年来只收到修井的账单。三家的账从未合在一起看过。</p>
+<p><strong>突破</strong>　闻秋拼出一条只在退潮时成立的分水路径。她把其中两处错误公开，请灵界船匠复测。谢无歧送回来的第一次实测，恰恰推翻了她最得意的一笔。</p>
+<h3>卷二十　长生有尽｜第七千五百零一年至第八千四百年</h3>
+<p>仙人也会老。守灯殿主宁晏已是大罗金仙，剩余寿元只够见到最后一次改阵。他三度亲历悬海坠落，认定没有哪一代活人能在危急时比古人做得更好。闻秋提议停掉一盏旧灯试试，他带她去看靠那盏灯养活的病童。</p>
+<p>宁晏很早便备有第二套梦。他准许闻秋赢下公开辩论，随后让各地自己选。穷地方没有余粮承担试错，纷纷选回旧制。闻秋第一次明白，给人一句可以拒绝的话，离人敢于拒绝还很远。</p>
+<p><strong>失去</strong>　照眠寿终的消息抵达。她把母女鞋带中的一根留给闻秋，另一根系在新海边。她们再也没有机会当面和解。</p>
+</div></div><footer class="page-foot"><a href="#p2">目录</a><span class="folio">14</span></footer></section>
+<section class="page chapter-page" id="p15"><header class="page-head"><span class="chapter">仙界篇</span><span>山河夜行</span></header><div class="text-frame"><div class="copy"><h2>谁先把自家的灯熄掉</h2><h3>卷二十一　无灯试潮｜第八千四百零一年至第九千六百年</h3>
+<p>一个不在仙籍上的盐村愿意第一个断开旧梦，条件是冬天有人送粮，第二年若河井枯竭，可以重新接回去。闻秋以自己积攒的功德担下头三年的反噬。仙界许多靠功德维系的产业同时找上门，其中就有那七座伤病院。</p>
+<p>试潮第二年，盐村的井没有枯，邻村的井却先干了。两村在庙前打了一架。一个凡人寡妇掀开旧井盖，发现两处水声是通的。修阵的人沿用了同一张缺掉河床的残图。</p>
+<p><strong>回头</strong>　闻秋公开第一次试潮的损失，交出主持权。两村先把水分了，四十年后才肯再试。第二次用的图上，连冬天才住人的赶鸭棚也有一笔。</p>
+<h3>卷二十二　百年不答｜第九千六百零一年至第一万零八百年</h3>
+<p>谢无歧找回第一批被删掉的梦。有人拒绝过，也有人只是睡着没听清。长明第一次听到一整夜无人答话。他吓坏了，以为所有人都死了，擅自把三界拉进同一个梦里确认。</p>
+<p>人们在梦里见到彼此的生活。有人因此改主意，有人趁机报出旧仇人的住处。见微的传人能辨煞，却看不出隔着十代人的一笔恩怨该由谁赔。寺院最终只负责保全原声，不代替任何人开口。</p>
+<p><strong>变局</strong>　宁晏封住传梦天井。长明脱困的办法是再借一个人的梦。站在他面前的谢无歧没有立刻点头。诡仙第一次学会了等。</p>
+</div></div><footer class="page-foot"><a href="#p2">目录</a><span class="folio">15</span></footer></section>
+<section class="page chapter-page" id="p16"><header class="page-head"><span class="chapter">仙界篇</span><span>山河夜行</span></header><div class="text-frame"><div class="copy"><h2>最后一班渡船</h2><h3>卷二十三　山河夜行｜第一万零八百零一年至第一万二千年</h3>
+<p>最后一次大潮前，悬海仍有三座城没搬完。宁晏准备以自身剩余寿元续亮旧灯，让后代再有六百年。他也清楚，这一续，旧梦又会替所有人答应。闻秋挡不住大罗金仙，连他封住的天井都打不开。</p>
+<p>各线在同一个夜晚汇合。人界船厂拆掉祖传的大船坞，拿现成船板接出最后一段浮桥。灵界鲸群循白额族人的路送走病弱。守井人全开九条失败过的支渠，每条只承受曾经撑住的那一小段潮。谢无歧准许长明借梦一夜，逐户送回未曾剪过的答声。</p>
+<p><strong>胜负</strong>　最后一城的人坚持留下。宁晏亲下海底，发现他们早已造出能沉入谷地的屋子。他亲手松开天井，改用最后的力量护送这一城下沉。没人打赢他。直到最后，他仍不肯说闻秋当初是对的。</p>
+<h3>卷二十四　来去自由｜次年及六百年后</h3>
+<p>采收旧约失效。各界还要交易、运石、迁徙，也会有宗门趁乱夺矿。七座伤病院关了两座，留下来的五座靠各地接手。谢无歧回去补全被删者姓名，至死没听见弟弟原谅他。长明失去众生的旧梦，在最后一户人家醒来时散去。</p>
+<p>闻秋留下一册能养活普通蚕虫的书，另附自己始终没能补回的几页空白。她余寿尚长，先去新海边认一认故人的孙辈。六百年后，有人接到跨界借潮的请求。三地说愿意，两地说不，这一次，河水按活人的回答改了道。</p>
+<blockquote>
+<p>石门渡又在老地方靠岸。船工问孩子要不要接爹的班。孩子说他想学戏。众人七手八脚凑够了拜师钱，倒是他爹最小气，只送了两块垫脚的砖。</p>
+</blockquote>
+</div></div><footer class="page-foot"><a href="#p2">目录</a><span class="folio">16</span></footer></section>
+<section class="page chapter-page" id="p17"><header class="page-head"><span class="chapter">人物簿</span><span>山河夜行</span></header><div class="text-frame"><div class="copy"><h2>每个时代，谁在过自己的日子</h2><p>这份人物表先追踪 <strong>36 人</strong>，按出场任务分成六条早期人物线、二十二位相关人物和八位主要对手。其余地方人物待各自戏份展开再入表。全书不规定主角人数，哪一卷由谁作主，看谁的选择改变了后面的故事。以下“年”从陆家出殡起算，开篇当年记为第 0 年。</p>
+<h3>先认得这六个人</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>人物</th>
+<th>首次登场</th>
+<th>起点与去向</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>陆槐</td>
+<td>第 0 年</td>
+<td>四十岁量地人，学过拳。为保家填错图，晚年认错。第 42 年去世。</td>
+</tr>
+<tr>
+<td>任小满</td>
+<td>第 0 年</td>
+<td>三十一岁船匠，陆槐师妹。替父讨薪，后来开门授徒。第 55 年去世。</td>
+</tr>
+<tr>
+<td>程渡</td>
+<td>第 1 年</td>
+<td>三十八岁船东，雇小满修船。为两千户工钱得罪矿主，也怕船工有别的出路。</td>
+</tr>
+<tr>
+<td>许青禾</td>
+<td>第 2 年</td>
+<td>溺亡八十二年的鬼吏。与陆槐争地，后来替他保存原图。六百年后送走最后一户。</td>
+</tr>
+<tr>
+<td>闻秋</td>
+<td>第 4 年</td>
+<td>十九岁虫修，替程渡找人。她卖出的声音害了船队，后来她耗尽心力替旁人找回声音。</td>
+</tr>
+<tr>
+<td>白额</td>
+<td>第 7 年</td>
+<td>背负三代往事的老山兽。起初只肯载幼兽，最终拒绝替晚辈决定归宿。</td>
+</tr>
+</tbody></table></div>
+<h3>谁来讲这一卷</h3>
+<ul>
+<li><strong>开头十章</strong>　只贴着陆槐走。母亲知道什么，读者只能从她停笔、收碗、看门口的动作猜。</li>
+<li><strong>卷五</strong>　让许青禾讲八十年前的六天。陆槐尚未出生，却会承担她留下的后果。</li>
+<li><strong>卷七</strong>　船匠阿棠第一次下井时，陆槐已死二百五十八年。她先把他当成一名画错图的庸人。</li>
+<li><strong>下一代</strong>　一个人的名字从正文里消失很久，别人仍可能吃着他种下的粮，或替他偿债。</li>
+</ul>
+</div></div><footer class="page-foot"><a href="#p2">目录</a><span class="folio">17</span></footer></section>
+<section class="page chapter-page" id="p18"><header class="page-head"><span class="chapter">人物簿</span><span>山河夜行</span></header><div class="text-frame"><div class="copy"><h2>从河边到大漠，另十四个人</h2><h3>陆家、镖局与县衙</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>人物</th>
+<th>登场线索</th>
+<th>知道什么，想保住谁</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>陆平</td>
+<td>第 0 年遗物</td>
+<td>陆槐父亲。曾报出船队位置，又用半生找回被拆散的人。</td>
+</tr>
+<tr>
+<td>赵兰芝</td>
+<td>第 0 年</td>
+<td>陆母。替镖局缝过旗，认出席上的旧书吏，故意改口。</td>
+</tr>
+<tr>
+<td>陆柏</td>
+<td>第 0 年</td>
+<td>陆家长子。妻子欠药钱，他急着花退银，后来独自背走门框。</td>
+</tr>
+<tr>
+<td>任长河</td>
+<td>第 0 年案卷</td>
+<td>小满父亲。改名替人修船，怕回家牵连孩子，工衣留下线索。</td>
+</tr>
+<tr>
+<td>韩照</td>
+<td>第 0 年</td>
+<td>南镖局掌柜，守着上游名单。曾疑心乔松出卖船户。</td>
+</tr>
+<tr>
+<td>乔松</td>
+<td>第 0 年</td>
+<td>北局掌柜，送过下游孤儿。临终与韩照合抄全册，各留一半。</td>
+</tr>
+<tr>
+<td>吴桂娘</td>
+<td>第 0 年</td>
+<td>面摊老太太。给幼童垫过砖，后来认出失踪船工的女儿。</td>
+</tr>
+<tr>
+<td>沈砚</td>
+<td>第 0 年</td>
+<td>县学旧生，陆柏妻弟。冒着丢掉前程的风险抄出两县的户籍。</td>
+</tr>
+</tbody></table></div>
+<h3>船厂、虫房与三百年后的井</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>人物</th>
+<th>登场线索</th>
+<th>交给下一人什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>闻素</td>
+<td>第 4 年录声</td>
+<td>闻秋的母亲，守墓领班。愿教女儿养虫，拒绝让她接自己的班。</td>
+</tr>
+<tr>
+<td>胡七</td>
+<td>第 5 年</td>
+<td>拍卖行估价人，识得空石裂纹。赔过一船钱才写出验石诀。</td>
+</tr>
+<tr>
+<td>程穗</td>
+<td>第 8 年</td>
+<td>程渡之女，拆掉父亲的贵客舱办学。第 60 年接掌重开的船厂。</td>
+</tr>
+<tr>
+<td>简舟</td>
+<td>第 42 年</td>
+<td>小满最后收的女徒弟。带第一套能拆卸的车船图远行。</td>
+</tr>
+<tr>
+<td>秦桑枝</td>
+<td>第 167 年</td>
+<td>凡人蚕妇，从医案里找出养虫错漏，在抄本空处画下换壳图。</td>
+</tr>
+<tr>
+<td>沈阿棠</td>
+<td>第 300 年</td>
+<td>沙海船匠，家藏沈砚的残册。先救井水，后追查残图为何缺角。</td>
+</tr>
+</tbody></table></div>
+</div></div><footer class="page-foot"><a href="#p2">目录</a><span class="folio">18</span></footer></section>
+<section class="page chapter-page" id="p19"><header class="page-head"><span class="chapter">人物簿</span><span>山河夜行</span></header><div class="text-frame"><div class="copy"><h2>七位同代修士，八位主要对手</h2><h3>看一列认同期，看一行追一生</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>修士与专长</th>
+<th>第 7 年</th>
+<th>第 60 年</th>
+<th>第 300 年</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>闻秋 · 虫契</td>
+<td>炼气后期</td>
+<td>筑基初期</td>
+<td>金丹后期</td>
+</tr>
+<tr>
+<td>谢梨 · 育虫</td>
+<td>炼气后期</td>
+<td>筑基中期</td>
+<td>金丹初期，带徒再访</td>
+</tr>
+<tr>
+<td>罗逢春 · 医术</td>
+<td>炼气中期</td>
+<td>炼气圆满</td>
+<td>第 88 年寿尽，医案在</td>
+</tr>
+<tr>
+<td>石九 · 船阵</td>
+<td>炼气初期</td>
+<td>筑基初期</td>
+<td>第 196 年病故，女儿守图</td>
+</tr>
+<tr>
+<td>苏问灯 · 佛修</td>
+<td>炼气圆满</td>
+<td>筑基后期</td>
+<td>第 213 年止于假丹，坐化</td>
+</tr>
+<tr>
+<td>薛迟 · 符箓</td>
+<td>炼气后期</td>
+<td>筑基后期</td>
+<td>金丹中期，已经反目</td>
+</tr>
+<tr>
+<td>裴照野 · 领队</td>
+<td>筑基初期</td>
+<td>筑基中期</td>
+<td>金丹初期，请闻秋带路</td>
+</tr>
+</tbody></table></div>
+<p>闻秋已入早期六条线，薛迟归入对手。另五人加上一页十四人、再加石九之女<strong>石容</strong>、守井人<strong>安朔</strong>和阿棠的授业师<strong>方葵</strong>，共二十二位相关人物。石容第 168 年接图，方葵第 275 年买到图，安朔第 300 年发现有人把墓地画成了荒地。</p>
+<h3>他们为什么挡路</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>对手</th>
+<th>活动时间</th>
+<th>最怕失去什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>魏恒</td>
+<td>第 0 年</td>
+<td>做过书吏的乡绅，怕失踪船户认出自己。</td>
+</tr>
+<tr>
+<td>崔茂</td>
+<td>第 0 至 3 年</td>
+<td>要升迁的县令。肯平一户冤，不肯认整县错账。</td>
+</tr>
+<tr>
+<td>周勉</td>
+<td>第 1 至 8 年</td>
+<td>扣留工钱的船商，靠世袭船工维持低运价。</td>
+</tr>
+<tr>
+<td>杜骧</td>
+<td>第 5 至 13 年</td>
+<td>截船的矿商，怕别人查出废石远比新矿值钱。</td>
+</tr>
+<tr>
+<td>薛迟</td>
+<td>第 7 年起</td>
+<td>曾替队友垫灵石，后来把当年的情分当成买断药方的凭据。</td>
+</tr>
+<tr>
+<td>高涧</td>
+<td>第 7 至 42 年</td>
+<td>镇山长老。阵一开，他庇护的矿村会先遭殃。</td>
+</tr>
+<tr>
+<td>柳雁回</td>
+<td>第 300 年</td>
+<td>要圈走旧船坞，垄断沙海仅有的修船地。</td>
+</tr>
+<tr>
+<td>阎赐</td>
+<td>第 510 至 600 年</td>
+<td>潮门守使，祖辈送走孩子换来的安稳不能在他手里断掉。</td>
+</tr>
+</tbody></table></div>
+</div></div><footer class="page-foot"><a href="#p2">目录</a><span class="folio">19</span></footer></section>
+<section class="page chapter-page" id="p20"><header class="page-head"><span class="chapter">同一场秘境</span><span>山河夜行</span></header><div class="text-frame"><div class="copy"><h2>谁进去，谁留下，谁在倒潮时赴约</h2><h3>第七年 · 初入山中旧居</h3>
+<p>流沙塌进暗渠，先跌进去的是两个不会御气的人。任小满急着找淡水，陆槐在门口留下绳长和岔道记号。随后入内的七名修士各有委托。白额从另一侧进来。<strong>入内共十位，外面还有两条线。</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>同行者</th>
+<th>原来想找什么</th>
+<th>真正带走的后果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>陆槐、任小满</td>
+<td>父辈的去处</td>
+<td>一张誊图、一把借尺。小满终于知道父亲为什么没回家。</td>
+</tr>
+<tr>
+<td>闻秋、谢梨</td>
+<td>同门分头找虫经</td>
+<td>闻秋抄养法，谢梨带走废卵壳。没有卵壳就看不懂图。</td>
+</tr>
+<tr>
+<td>罗逢春、石九</td>
+<td>药草和阵眼</td>
+<td>罗救石九，错过采药期。石家从此替医馆维护药窖。</td>
+</tr>
+<tr>
+<td>苏问灯、薛迟</td>
+<td>亡者名录和旧印</td>
+<td>一人要公布真名，一人怕在世家属遭报复。先约定封存十年。</td>
+</tr>
+<tr>
+<td>裴照野、白额</td>
+<td>一人奉命封门，一兽要开门</td>
+<td>裴让最后三人出洞，丢了师门的晋升机会。白额背出一箱旧衣。</td>
+</tr>
+</tbody></table></div>
+<p><strong>门外</strong>　程渡拿出最后的粮留住船工。许青禾守在水下，迟迟不肯让当年的私账浮起来。第六天，是她自己把那一页夹进了湿衣裳。</p>
+<h3>第三百年 · 旧址另一端</h3>
+<p>倒潮露出海那一侧的旧船坞。距第七年已过二百九十三年。七名同代修士尚有四人能赴约。阿棠、安朔、方葵从井道入场。柳雁回带着地契堵在外面。</p>
+<p>谢梨公开卵壳的比对结果，否定恩师传下的错误记载。薛迟拒交当年那枚私印。裴照野认出阿棠手里的木尺，向她行了晚辈礼。闻秋在蚕妇的图边补了三个字，“她对了”。</p>
+</div></div><footer class="page-foot"><a href="#p2">目录</a><span class="folio">20</span></footer></section>
+<section class="page chapter-page" id="p21"><header class="page-head"><span class="chapter">人界舆图</span><span>山河夜行</span></header><div class="text-frame"><div class="copy"><h2>一个人知道的天下有多大</h2><h3>四张图有四种边界</h3>
+<p><strong>陆槐的脚程</strong>　雍宁二十六年二月初七，渚州洄水县。西水巷在县城西头，出西门三里平地、二里长坡到西山。洄水往东去，上游十八里是柳湾村，往下十二里到鱼篓湾，四十里到河梁镇船厂。枯水时能摆摊的浅滩，放闸后要换船。石门渡的名字在船上，地图只能记哪一天在哪儿遇见它。</p>
+<p><strong>闻秋的耳朵</strong>　从十七座河城到临潮港，河工听号子就知道哪里有回水。出了港往东是雁归海、千帆群岛和潮门。千里外若无携声的虫卵，她听不见一声呼救。录下的声音可以比传话的人多活几千年。</p>
+<p><strong>阿棠的水井</strong>　赤沙洲在青岚洲西北。盐镜大漠与临海船坞曾由同一条古海沟贯通。第七年进的是青岚山中工房，第 300 年露出的是赤沙那一端。简舟的徒孙随船运走工房旧柜，封进沉舟坞，借据、铜尺和木样都在。旧阵不开，活人走不了近道。</p>
+<p><strong>无人到过的南岸</strong>　南蒲洲早失传送阵。那里有人把潮差磨成一部历法，连“灵气”这个词都没有。第一批外来修士学会当地话以前，把领航的老妇人错认成向神明献祭的巫祝。她按教徒弟的规矩，照收了三年的学费。</p>
+<h3>走得快，还得知道往哪走</h3>
+<p>平地徒步一日按五十里上下估算，顺水客船一日一百五十里左右。跨海等季风，错过一班船会多等半年。传送阵只连接尚存的一对阵台，两端要有人供石、校位。失联时，知道旧阵地点也开不了门。</p>
+<p><strong>潮历</strong>　每年春分群山走一夜。每三百年海潮倒退，露出古坞。每六百年叠逢跨界大潮，封住的潮门才有重开的可能。年数均从开篇起算，各界同速。</p>
+</div></div><footer class="page-foot"><a href="#p2">目录</a><span class="folio">21</span></footer></section>
+<section class="page chapter-page" id="p22"><header class="page-head"><span class="chapter">人间的权力</span><span>山河夜行</span></header><div class="text-frame"><div class="copy"><h2>一个筑基修士，怎么管得了一国</h2><p>栖梁的驻守修士顾岑每年入宫一次。国王出来迎他，给他执弟子礼。去岁他在驿站借三匹骡子，驿丞却请他回去补一张盖过官印的递送文书。那三头骡子若折了腿，赔钱的是驿丞。</p>
+<h3>一道命令走到河边</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>地方</th>
+<th>谁说了算</th>
+<th>命令到哪里会停</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>灵气稀薄的栖梁国</td>
+<td>栖霞门派筑基中期顾岑驻上陵城外照泉观。遇异术、灵脉迁移或外宗越界由他出面。</td>
+<td>只有一个人。要知道哪段河道改过，还得看县里送上来的图。他也要闭关、换任、交差。</td>
+</tr>
+<tr>
+<td>渚州洄水县</td>
+<td>朝廷派县令，里正报人丁，船行出运力。县令崔茂签字，老书吏魏恒知道哪页不能给他看。</td>
+<td>船在外县散了，名字就落在两地册缝里。官印能扣船，认出船底旧记号还得靠修船人。</td>
+</tr>
+<tr>
+<td>富矿所在丹岫国</td>
+<td>元婴老祖坐镇栖霞门，金丹长老分守矿区，筑基沿脉巡查。炼气弟子轮班巡矿、递讯。</td>
+<td>铸钱、军粮和矿镇居民的日子仍须同王室商量。宗门若逼走船工，守住的矿石也出不了山。</td>
+</tr>
+<tr>
+<td>雁归海与诸岛</td>
+<td>港主、岛盟和潮门守使分权。懂潮汐的家族掌航期。</td>
+<td>外来强者可压服一港，下一港却可能不再点引路灯。</td>
+</tr>
+</tbody></table></div>
+<h3>第一桩案子为什么会发生</h3>
+<p>顾岑奉命把夏季可能被淹的村户迁走，按枯水图发安置银。魏恒让人将枯水的房舍描回汛期图，再按汛期图派工。一户人家因此既是遇难户，又是欠役户。顾岑验过山脉走势，河床分毫不差，没想到有人只动了房子。</p>
+<p><strong>代价</strong>　这桩旧案由地方贪利而起。守阵人的删图发生在更晚的年代。两起案子有相似的漏洞，各有自己的当事人。</p>
+</div></div><footer class="page-foot"><a href="#p2">目录</a><span class="folio">22</span></footer></section>
+<section class="page chapter-page" id="p23"><header class="page-head"><span class="chapter">修行寿限</span><span>山河夜行</span></header><div class="text-frame"><div class="copy"><h2>凡人会老，仙人也有最后一年</h2><p><strong>试算规则</strong>　下表是普通个体顺利稳固该境后，从出生起算的自然寿限。突破只改上限，消耗过的岁月照算。年老、伤病、强行破境都可能提前终止一生。延寿奇物另记来历，一物不能反复延寿。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>所在</th>
+<th>境界</th>
+<th>常见总寿限</th>
+<th>最容易卡住的地方</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>人界</td>
+<td>凡人</td>
+<td>百岁以内</td>
+<td>约十五至七十岁为主要劳作期。年长入门要先应对衰弱。</td>
+</tr>
+<tr>
+<td>人界</td>
+<td>炼气</td>
+<td>110 至 130 岁</td>
+<td>外气能进身，撤走引气物却留不住。</td>
+</tr>
+<tr>
+<td>人界</td>
+<td>筑基</td>
+<td>210 至 260 岁</td>
+<td>外助一停，体内气息仍须自己运转。</td>
+</tr>
+<tr>
+<td>人界</td>
+<td>假丹</td>
+<td>沿用筑基寿限</td>
+<td>勉强聚形，尚未成丹，仍归筑基。</td>
+</tr>
+<tr>
+<td>人界</td>
+<td>金丹</td>
+<td>500 至 650 岁</td>
+<td>同源灵气凝一，杂乱功法相冲者先得舍弃一门。</td>
+</tr>
+<tr>
+<td>人界</td>
+<td>元婴</td>
+<td>1,000 至 1,400 岁</td>
+<td>独立神识能承载记忆，识别哪些念头是自己的。</td>
+</tr>
+<tr>
+<td>人界至灵界</td>
+<td>化神</td>
+<td>2,000 至 2,600 岁</td>
+<td>人界上限为初期顶峰。修到此处可以寻找渡界机会。</td>
+</tr>
+<tr>
+<td>灵界</td>
+<td>炼虚</td>
+<td>4,000 至 5,000 岁</td>
+<td>能承受两地不同的气息与空间变化。</td>
+</tr>
+<tr>
+<td>灵界</td>
+<td>合道</td>
+<td>7,000 至 9,000 岁</td>
+<td>所依道法脱离祖地仍能成立。返灵是成仙关口。</td>
+</tr>
+<tr>
+<td>仙界</td>
+<td>真仙</td>
+<td>1.6 万至 2 万岁</td>
+<td>归还借来的灵气后，靠自身循环长存。</td>
+</tr>
+<tr>
+<td>仙界</td>
+<td>天仙</td>
+<td>3 万至 5 万岁</td>
+<td>独立维系一方小天地，容许其中的生灵自行改变。</td>
+</tr>
+<tr>
+<td>仙界</td>
+<td>金仙</td>
+<td>8 万至 12 万岁</td>
+<td>法身与所守之道分开，身亡后道法可以交接。</td>
+</tr>
+<tr>
+<td>仙界</td>
+<td>太乙金仙</td>
+<td>20 万至 30 万岁</td>
+<td>统合多条相冲之道，不以别处衰亡强供一地。</td>
+</tr>
+<tr>
+<td>仙界</td>
+<td>大罗金仙</td>
+<td>50 万至 80 万岁</td>
+<td>即使寿尽，留下的法则仍可能被后人使用。</td>
+</tr>
+</tbody></table></div>
+<p>小境依次为初期、中期、后期、圆满，顶峰指该阶段将尽。人界出现的金仙之墓是下界衣冠冢。上界只能传讯、下派受限的化身或遣使，越境力量会撕裂通道。</p>
+</div></div><footer class="page-foot"><a href="#p2">目录</a><span class="folio">23</span></footer></section>
+<section class="page chapter-page" id="p24"><header class="page-head"><span class="chapter">破境与代价</span><span>山河夜行</span></header><div class="text-frame"><div class="copy"><h2>同门不同命</h2><h3>闻秋从十九岁走到五千多岁</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>纪年</th>
+<th>修行</th>
+<th>故事留下的证据</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>第 4 至 7 年</td>
+<td>十九岁出场，二十二岁仍在炼气</td>
+<td>听得越清楚，越容易忘掉亲人的声音。</td>
+</tr>
+<tr>
+<td>第 60 年</td>
+<td>七十五岁，筑基初期</td>
+<td>她终于能在灵虫冬眠时独自维持周天。谢梨早已到中期。</td>
+</tr>
+<tr>
+<td>第 155 年</td>
+<td>金丹初成</td>
+<td>她放弃学遍各类灵虫，只保留同源的一支。再也不能独听百水。</td>
+</tr>
+<tr>
+<td>第 300 年</td>
+<td>金丹后期</td>
+<td>一张凡人蚕妇的画，迫使她重新审视自幼所学。</td>
+</tr>
+<tr>
+<td>第 374 至 510 年</td>
+<td>元婴，第一次化神失败</td>
+<td>虫疫让她发现群虫的恐惧全部经她一人传回。</td>
+</tr>
+<tr>
+<td>第 600 年</td>
+<td>六百一十五岁，化神初期顶峰</td>
+<td>分群并交出控制权。渡界不等于成仙。</td>
+</tr>
+<tr>
+<td>第 1,680、3,640 年</td>
+<td>炼虚、合道</td>
+<td>先补好两界水路，再接受不同虫群选择不同栖地。</td>
+</tr>
+<tr>
+<td>第 5,400 年</td>
+<td>真仙</td>
+<td>返灵后虫群能离开。旧日听力和失去的记忆没有复原。</td>
+</tr>
+</tbody></table></div>
+<h3>一道小关，为什么有人过不去</h3>
+<p>罗逢春行医能分辨十余种互相冲克的药气。为了给病人试药，他练成了来得快、散得也快的周天。开篇第七年，别人熬一夜才能散掉的药性，他两刻钟便散得干净。等到筑基，这份天赋让他每次凝气都差半刻。他试过三次，最后一次的积蓄改给徒弟办了药圃。他去世时仍在炼气期。</p>
+<p><strong>硬边界</strong>　同阶有经验、地利和法门之争。金丹初期纵能克住中期的一门法术，依然要面对对方多年积累的后手。假丹不能凭自身实力击杀健全的金丹。获救、夺得证据、赢下交涉，各有分量。</p>
+<p><strong>旁道寿数</strong>　鬼修凭依会耗尽，诡仙要有活着的应答者。妖族按族群寿数另算。白额出场已逾千岁，寿限约四千年。照眠属长寿海族，第八千年前后寿尽。</p>
+</div></div><footer class="page-foot"><a href="#p2">目录</a><span class="folio">24</span></footer></section>
+<section class="page chapter-page" id="p25"><header class="page-head"><span class="chapter">修行门路</span><span>山河夜行</span></header><div class="text-frame"><div class="copy"><h2>一门本事，一处短板</h2><p>灵根是先天引灵的经络。修士可兼学数门，临场还得算力从哪里来，伤了哪一处会失手。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>门路</th>
+<th>怎样入门，擅长何事</th>
+<th>所费与制法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>灵根修</td>
+<td>循本根纳气，周天通了便可反复施术</td>
+<td>荒地回气慢，经络一伤，连熟术也发不圆</td>
+</tr>
+<tr>
+<td>体修</td>
+<td>无灵根可后天磨筋骨、炼气血，近身承重最稳</td>
+<td>受伤须实养，遇柔阵卸力就难推进</td>
+</tr>
+<tr>
+<td>法修 · 符阵</td>
+<td>符先蓄一术，阵借地势。善护渡口和补空门</td>
+<td>符耗尽便要重画，阵眼一移，余力须另寻去路</td>
+</tr>
+<tr>
+<td>法修 · 炼器</td>
+<td>给器物刻出走气的路，反复使用仍可测量</td>
+<td>纹路难修。过载熔纹，再好的器也只剩一副壳</td>
+</tr>
+<tr>
+<td>法修 · 驭兽</td>
+<td>互认气息后结契，能并肩侦路或守阵</td>
+<td>离开栖地太久，灵兽会先求归巢</td>
+</tr>
+<tr>
+<td>虫修</td>
+<td>养虫共生，借群虫听回声、辨旧路</td>
+<td>饲物所缺会传给主人，静音阵能断群讯</td>
+</tr>
+<tr>
+<td>鬼修</td>
+<td>凭旧物和所守之地凝形，可辨亡者留下的账</td>
+<td>旧址改动就须重寻凭依，日照会耗去形体</td>
+</tr>
+<tr>
+<td>魂修</td>
+<td>以定息锚住本身，分神入梦寻记忆</td>
+<td>身躯在外无人照料时，震响足以把神识召回</td>
+</tr>
+<tr>
+<td>佛修</td>
+<td>持戒观心，善安乱魂，能让旁人说清未尽之愿</td>
+<td>承诺须亲自践履，失约先损自己的定力</td>
+</tr>
+<tr>
+<td>妖修</td>
+<td>先磨本相天赋，再习化形与人间术</td>
+<td>脱离原生地势，所长也会走样</td>
+</tr>
+<tr>
+<td>傀儡术</td>
+<td>灵核供力，关节传力，可轮班做险处的活</td>
+<td>命令与灵核都有上限，供力一断就停</td>
+</tr>
+<tr>
+<td>诡仙</td>
+<td>寄身反复传下的旧誓，善借众人的梦续形</td>
+<td>当事人醒后亲自收回愿，梦里的那一份便少了凭依</td>
+</tr>
+</tbody></table></div>
+<p>相克在同一大境内决定先机。跨大境时，低境可以拖延片刻、带走人证，要制伏对方，须有同境或更高的修士出手。闻秋在谷地只抢出一名证人。</p>
+</div></div><footer class="page-foot"><a href="#p2">目录</a><span class="folio">25</span></footer></section>
+<section class="page chapter-page" id="p26"><header class="page-head"><span class="chapter">生灵与法术</span><span>山河夜行</span></header><div class="text-frame"><div class="copy"><h2>到了水边，先问谁熟水</h2><p>同是妖修，骨翼、爪和掌各有用处。人学成一门术，野物先要把那身筋骨养得住。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>族类</th>
+<th>天赋起作用时</th>
+<th>败处常在哪里</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>风翼一族</td>
+<td>鸟类凭翎间气流察远处风压，沿山梁滑翔，能给渡船提前送来风口消息</td>
+<td>湿雾沾翎，低顶折风。封住上升气流，长翼只好收拢</td>
+</tr>
+<tr>
+<td>虎类</td>
+<td>前掌落地轻，能从颤声辨出灌木里的动静。拐角处起势最急</td>
+<td>宽水和松石让它过早露形，连扑耗力后得找地伏息</td>
+</tr>
+<tr>
+<td>熊类</td>
+<td>掌底能听出土坝哪里空，厚肩扛得住落石，可护幼兽过窄道</td>
+<td>沙洲和浮排会卸去脚底的劲，换向太急就容易失足</td>
+</tr>
+<tr>
+<td>水栖灵兽</td>
+<td>会读暗潮，从旧木的位置找回淹没的路</td>
+<td>水道改窄便难回身，离水还要有人护送</td>
+</tr>
+</tbody></table></div>
+<p>本书中，木生火、火生土、土生金、金生水、水生木。克制也要有实处。树根钻坝、厚土分水、深水熄火、旺火软金、利金剪木，出现在哪段地形，才在哪段地形生效。冰壳可给熊落脚，雪水化了，那条路还会变回去。</p>
+<p><strong>同场用术</strong>　风翼报阵眼方位，符师落符，傀儡依定好的步数去撑坝。要让符光越过水面，可用木桩连成阵脚。撤掉一桩，符光退回前一处落点。傀儡的灵核散热要用水，耗尽时机关会锁住，留下的是坝上真有的支撑。</p>
+<p><strong>灵兽与灵宠</strong>　灵兽自有归处。灵宠愿跟人走，彼此约定归期、食水和后路，解契后仍认得旧家。白额熟悉窄门，过门时仍得一趟一趟驮人。同境可以借地形争胜。</p>
+</div></div><footer class="page-foot"><a href="#p2">目录</a><span class="folio">26</span></footer></section>
+<section class="page chapter-page" id="p27"><header class="page-head"><span class="chapter">功德与因果</span><span>山河夜行</span></header><div class="text-frame"><div class="copy"><h2>渡过一海，仍要认每一户的账</h2><p>因果先记谁做了什么，再记谁受了后果。账上有见证、欠据和失考之处，神识再高也要逐件查。功德从实际救助中产生，煞气随伤害积。送垂死巨鲸到尽头的人也沾煞，读煞的人须先问那头鲸后来怎样。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>层次</th>
+<th>功德所系</th>
+<th>煞气怎样积，怎样解</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>一身</td>
+<td>受助者真的得了照料，行善者可凭所行稳住心神</td>
+<td>当场伤杀近身，及时止损、照护和承认错处可使它渐淡</td>
+</tr>
+<tr>
+<td>一地</td>
+<td>渡口、药园或水井持续惠及一地，须查谁在养护、谁能用上</td>
+<td>被迫搬迁、错发粮等会在地方结账，归还资源和补足损失须问苦主</td>
+</tr>
+<tr>
+<td>三界</td>
+<td>众人明白约定，仍愿跨界分担，功德才随实际履约累积</td>
+<td>旧愿被强留时，压住的损害会沿供养的路回流。须重问各地，再安排断流后的粮和水</td>
+</tr>
+</tbody></table></div>
+<p>功德可化去部分煞气、抵减因果反噬，不能替受害者决定旧事到此为止。煞气重会扰乱施术，先让借来的愿力失准。救人和赔付都逐笔记。闻秋找到三户，肯收钱的与要听明白的各依其愿，未开门的一户仍有原来的损失。</p>
+<p><strong>传承交接</strong>　接器先看器归谁，借到何时，旧约由谁履行。接下药园便按承诺照料伤病者，前主欠下的账仍循原始凭据追查。小满借铜尺时补了水槽，后来把尺送回去，两件事都留下明白的去处。</p>
+<p><strong>转世</strong>　前生的罪责循旧案、遗物和旧身的名留档。新生立新名，从此生的选择开始承担责任。认出旧缘后若自愿偿付，记作今生行事。</p>
+</div></div><footer class="page-foot"><a href="#p2">目录</a><span class="folio">27</span></footer></section>
+<section class="page chapter-page" id="p28"><header class="page-head"><span class="chapter">秘境与传承</span><span>山河夜行</span></header><div class="text-frame"><div class="copy"><h2>同一扇门，三次推开</h2><h3>有人制造，有人消耗，有人舍不得扔</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>遗物</th>
+<th>为什么在这里</th>
+<th>第一次取用之后</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>双面校船尺</td>
+<td>前朝左手船匠用废钟铜铸成，因换班后尺寸各异，在背面加反向刻度。工房公用。</td>
+<td>第七年借走一把，留借据。第四十二年归还原物，附干湿木尺各一把。铜尺磨损后退出使用，木尺的做法传去海外。</td>
+</tr>
+<tr>
+<td>蓄潮晶</td>
+<td>洞壁有矿泉渗入，水退时在盐层下结晶。封洞时存十二枚。</td>
+<td>塌陷碎两枚，船队用三枚救急，留七枚。后人只在渗水处找到新晶四枚。为修蓄池封死泉眼，此后洞里再没有新晶。</td>
+</tr>
+<tr>
+<td>枯卵匣</td>
+<td>守阵人养虫报潮留下。潮水泡烂半卷记录，卵壳被误作废物。</td>
+<td>谢梨取走一匣死壳，闻秋抄走残页。秦桑枝以凡蚕纠错。第三百年，谢梨把卵壳分存三地，免得下一场水连证物一起带走。</td>
+</tr>
+<tr>
+<td>傀儡左手</td>
+<td>末班木工把坏掉的掌节装进墙缝，原为撑住松脱的横梁。</td>
+<td>有人想卸去卖钱，小满认出受力痕迹，先拿木楔试承重。后来把能替换的关节样式画在梁下，原件仍在。</td>
+</tr>
+<tr>
+<td>济川法印</td>
+<td>上界分遗产时交由一人保管，可调度旧井修缮费。</td>
+<td>持印者独领功德，却把修井成本留给另一支。闻秋先追回历年的井钱，才有工匠愿意复测。</td>
+</tr>
+</tbody></table></div>
+<h3>真正的传人可能从未拜过师</h3>
+<p>阿棠修好蓄池后，选择封住结晶泉。宗门指责她断了后人的财路。她留下旧样、熬盐记录、改道图和一块没刻名字的石板，另在村外试挖三口浅池。两口失败，剩下一口每年所得还不够付工钱。</p>
+<p>八十年后，下一批人撬开石板，发现背面刻着她反复算过的水账。有人在她的算法下面批了四个字，“此处算错”。那人接着算了下去。</p>
+</div></div><footer class="page-foot"><a href="#p2">目录</a><span class="folio">28</span></footer></section>
+<section class="page chapter-page" id="p29"><header class="page-head"><span class="chapter">跨世关系</span><span>山河夜行</span></header><div class="text-frame"><div class="copy"><h2>他们可以相救，也可以一辈子没见过</h2><h3>半碗面，隔了二百五十八年</h3>
+<p><strong>开篇前三十二年</strong>　吴桂娘替一个脚够不着地的孩子垫了两块砖。那孩子叫陆槐。她待过的船上有条规矩，落水捞起来的孩子先吃饭，等他自己肯说，才问家住哪儿。</p>
+<p><strong>第十八年</strong>　桂娘在岸上去世。她没修行，没把毕生积蓄藏进洞府。面摊传给一个总嫌她把汤熬得太淡的徒弟，三天后汤就改了味。</p>
+<p><strong>第二百七十六年</strong>　赤沙洲沈家添了个女儿。阿棠从没见过大河，幼年闻见鱼味就躲。到了二十四岁，她才在修井时发现自己能辨出水里的微弱灵气。海那边的故人没有人知道她的出生。</p>
+<p><strong>第三百年</strong>　阿棠把塌井里救出的孩子放上高凳，顺手垫了两块盐砖。闻秋恰好认得桂娘当年讲究的那个细节，砖要横着放，孩子才能并拢双脚。她想叫一声桂姨，忍住了。</p>
+<h3>给读者两种都讲得通的解释</h3>
+<p>这也许是一次转世。另一方面，石门渡的学徒把照看落水孩子的规矩带过海，船厂食堂里至今画着垫砖的图。直到阿棠作出桂娘绝不会作的决定，闻秋才肯问她这一生想做什么。</p>
+<p><strong>另有三条关系不靠转世。</strong> 罗逢春救过石九，医馆因而留住了一座药窖。小满替后人留木尺，后人却用它驳倒了她的一条造船规矩。程渡年轻时逼船户世袭，女儿接手第一件事，就是让船工的孩子有本事离开船。</p>
+<blockquote>
+<p>开篇不替读者圈出谁最重要。一个人这一世值得读，得靠他自己选择的那件事。</p>
+</blockquote>
+</div></div><footer class="page-foot"><a href="#p2">目录</a><span class="folio">29</span></footer></section>
+<section class="page chapter-page" id="p30"><header class="page-head"><span class="chapter">时间与伏笔</span><span>山河夜行</span></header><div class="text-frame"><div class="copy"><h2>让早年的小事有两次用处</h2><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>初见</th>
+<th>眼前的解释</th>
+<th>到后来才知道</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>两家镖局各送寿木</td>
+<td>老伙计争脸面</td>
+<td>两人各接过陆平一份托付，把最后两名找不到家属的船工体面送走。邹老头知道该在哪一天提善堂的事。</td>
+</tr>
+<tr>
+<td>十九级石阶</td>
+<td>两个老人走过山路</td>
+<td>那条岔道是两家抬无名死者上山时合资凿的。父亲把自己的墓地选在最后一个空位。</td>
+</tr>
+<tr>
+<td>三双鞋</td>
+<td>赵兰芝会过日子</td>
+<td>小满他爹曾经跟他们一起抬棺。右脚旧伤让他留下的那一串脚印有了人证。</td>
+</tr>
+<tr>
+<td>两幅图上的榆树</td>
+<td>量地人也会偷懒</td>
+<td>两套图在县里被人换过，伪造的岸线让活人领不到自己的户籍。许多代后另有人剪掉同一处河床。</td>
+</tr>
+<tr>
+<td>两块砖</td>
+<td>脚够不到地的小孩</td>
+<td>一门待客的规矩可能漂过大海，也可能随人转世。最后一回，砖被拿来给想学戏的孩子搭台。</td>
+</tr>
+<tr>
+<td>夹在门里的旧掌</td>
+<td>有人把废物塞进墙里</td>
+<td>机关早就断了灵力，掌节仍在支撑。守山的人第一次看懂“一个人死后还能留下什么”。</td>
+</tr>
+<tr>
+<td>母亲叫乳名</td>
+<td>女儿寻到活人的证据</td>
+<td>能留住亲人一声呼唤的石头，也能让一万年前的决定永远有效。</td>
+</tr>
+</tbody></table></div>
+<h3>四条线不能随意改</h3>
+<p>陆槐活到八十二岁，往后本人不再亲自救场。许青禾的证词能补全旧案，不能替受害者原谅谁。白额坚持葬在树下，下一代就得另找材料。闻秋在终局仍远弱于宁晏。终局之所以走得通，靠的是已经造好的屋子、修过的水路、见过失败的人。</p>
+<p><strong>篇幅留白</strong>　第一稿只定三篇二十四卷的因果与结局。若向亿字规模扩展，先独立写完一地、一代的兴衰，再决定哪些人和后代值得接着写。每段都允许有自己的结局。</p>
+</div></div><footer class="page-foot"><a href="#p2">目录</a><span class="folio">30</span></footer></section></main></body></html>

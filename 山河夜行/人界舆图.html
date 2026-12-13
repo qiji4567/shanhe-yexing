@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#e8e4d1">
+<title>人界舆图｜山河夜行</title>
+<style>
+:root{--ink:#183d35;--text:#284b3e;--quiet:#4e6559;--red:#983c28;--line:#adac93;--paper:#f8f3e3;--ui:#ece8d5}
+*{box-sizing:border-box}
+body{margin:0;background:#e8e4d1;color:var(--text);font-family:"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+main{max-width:1420px;margin:auto;padding:28px}
+.masthead{display:flex;align-items:end;justify-content:space-between;border-bottom:1px solid var(--line);padding:0 0 17px;gap:14px}
+h1,h2,p{margin:0}
+h1,h2,.maptext{font-family:"Songti SC","Noto Serif CJK SC","SimSun",serif}
+h1{font-size:clamp(43px,6vw,74px);line-height:1.04;color:var(--ink);font-weight:800;letter-spacing:.06em}
+.masthead p{margin-top:8px;color:var(--quiet);font-size:15px;letter-spacing:.13em}
+.date{border:1px solid #b96855;color:#792c1e;padding:8px 11px;background:#f4dfce;text-align:center;line-height:1.4;min-width:116px;font-size:15px}
+.toolbar{display:flex;gap:7px;align-items:center;justify-content:space-between;margin:15px 0 11px;flex-wrap:wrap}
+.levels{display:flex;gap:5px;min-width:0}
+button{appearance:none;border:1px solid #a09f87;background:#f5efd9;color:var(--ink);font:inherit;cursor:pointer;min-height:40px;border-radius:3px}
+button:hover{background:#e4e8d5}
+button:focus-visible{outline:3px solid #9b492c;outline-offset:2px}
+.levels button{padding:6px 16px;white-space:nowrap}
+.levels button[aria-pressed=true]{background:#244d3f;color:#fffdf1;border-color:#244d3f}
+.crumb{font-size:14px;color:var(--quiet)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 294px;gap:14px;align-items:start}
+.chart{border:1px solid #889784;background:#c5d5c2;overflow:hidden;border-radius:4px}
+svg{display:block;width:100%;height:auto;aspect-ratio:950/620}
+.maptext{font-weight:700;fill:#1e4538;stroke:#f7efcc;stroke-width:4;stroke-linejoin:round;paint-order:stroke;pointer-events:none}
+.watertext{font-family:"Songti SC",serif;font-size:24px;letter-spacing:7px;fill:#395f55;opacity:.86;pointer-events:none}
+.label{font-size:24px;font-weight:700;fill:#244434;stroke:#f8f0d3;stroke-width:4px;paint-order:stroke;stroke-linejoin:round;pointer-events:none}
+.marker{cursor:pointer;outline:none}
+.marker .hit{fill:none;stroke:none;pointer-events:all}
+.marker .pin{fill:#f9ecd0;stroke:#294c3d;stroke-width:3}
+.marker .inner{fill:#294c3d}
+.marker.selected .pin,.marker:hover .pin,.marker:focus .pin{fill:#f4ce98;stroke:#893824;stroke-width:4}
+.marker.selected .inner,.marker:hover .inner,.marker:focus .inner{fill:#813320}
+.marker.selected .label{fill:#7d2f20}
+.side{background:var(--paper);border:1px solid #a5a38c;padding:17px 18px 16px;border-radius:4px;min-width:0}
+.side h2{font-size:30px;color:var(--ink);line-height:1.1;margin:0 0 5px}
+.kicker{font-size:13px;letter-spacing:.11em;color:var(--red);margin:0 0 8px}
+.side dl{margin:12px 0 14px}
+.side dt{color:#6d3525;font-size:13px;font-weight:700;margin-top:8px}
+.side dd{margin:2px 0 0;font-size:14px;line-height:1.45}
+#drill{padding:6px 10px;width:100%;font-weight:650}
+.legend{display:flex;gap:11px 16px;flex-wrap:wrap;font-size:13px;margin:10px 0 5px;align-items:center;color:#3d5550}
+.key{display:inline-flex;align-items:center;gap:5px}
+.symbol{display:inline-block;width:18px;height:4px;border-radius:2px;background:#4d8176}
+.symbol.road{height:0;border-top:2px dashed #83543c;background:none}
+.symbol.vein{height:0;border-top:2px dotted #b5904d;background:none}
+.symbol.dot{width:10px;height:10px;border:2px solid #345e4f;border-radius:50%;background:#f8e9bc}
+.note{padding-bottom:5px;color:var(--quiet);font-size:12px}
+.names{display:flex;gap:5px;flex-wrap:wrap;margin:10px 0 0;padding:0}
+.names button{min-height:34px;padding:2px 9px;font-size:13px}
+.names button[aria-pressed=true]{background:#ead4b6;border-color:#9f593d;color:#73311e}
+@media (max-width:900px){main{padding:16px}.layout{grid-template-columns:minmax(0,1fr)}.side{padding:14px}.side dl{display:grid;grid-template-columns:1fr 1fr;gap:5px 16px;margin:8px 0 12px}.side dd{font-size:14px}.names button{min-height:40px}.side h2{font-size:27px}}
+@media (max-width:485px){main{padding:11px}.masthead{padding-bottom:12px}.masthead p{font-size:11px;letter-spacing:.06em}.date{font-size:12px;padding:5px;min-width:88px}.levels{width:100%}.levels button{flex:1;padding:4px 6px;min-height:44px;font-size:13px}.toolbar{gap:7px;margin-top:10px}.side dl{grid-template-columns:1fr}.side{padding:12px}.legend{gap:5px 11px}.names button{min-height:44px}}
+</style>
+</head>
+<body><main>
+<header class="masthead"><div><h1>人界舆图</h1><p>《山河夜行》 · 开篇地理与人物行路</p></div><div class="date">雍宁二十六年<br>第 0 年</div></header>
+<div class="toolbar"><nav class="levels" aria-label="舆图层级">
+<button data-level="world" aria-pressed="true">整体 · 人界</button><button data-level="realm" aria-pressed="false">区域 · 栖梁国</button><button data-level="county" aria-pressed="false">局部 · 洄水县</button>
+</nav><div class="crumb" id="crumb"></div></div>
+<div class="layout">
+<div><div class="chart"><svg id="map" viewBox="0 0 950 620" role="group" aria-label="人界舆图地点"></svg></div>
+<div class="legend" aria-label="图例"><span class="key"><i class="symbol dot"></i>地点</span><span class="key"><i class="symbol"></i>水道</span><span class="key"><i class="symbol road"></i>陆路或航线</span><span class="key"><i class="symbol vein"></i>灵脉示意</span></div>
+<div class="note">方位依据故事设定。局部标明里程，线条长度为示意。</div>
+<nav class="names" id="names" aria-label="本图地点"></nav></div>
+<aside class="side" aria-live="polite"><p class="kicker" id="context"></p><h2 id="place"></h2><dl id="facts"></dl><button id="drill" hidden></button></aside>
+</div>
+</main>
+<script>
+const svg = document.getElementById('map')
+const definitions = `
+<defs>
+<linearGradient id="sea" x2="0" y2="1"><stop stop-color="#dfe4ca"/><stop offset="1" stop-color="#a9c6b7"/></linearGradient>
+<linearGradient id="green" x1="0" x2=".7" y2="1"><stop stop-color="#b4c0a0"/><stop offset=".7" stop-color="#e6dcb2"/><stop offset="1" stop-color="#d5d5af"/></linearGradient>
+<linearGradient id="sand" x1="0" x2=".8" y2="1"><stop stop-color="#eee1b5"/><stop offset="1" stop-color="#cbb48a"/></linearGradient>
+<linearGradient id="farm" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a7bd9a"/><stop offset=".5" stop-color="#e7dfb7"/><stop offset="1" stop-color="#cfce9e"/></linearGradient>
+<pattern id="water" patternUnits="userSpaceOnUse" width="44" height="32"><path d="M3 14q7-4 14 0t14 0m-9 12q5-3 10 0t10 0" fill="none" stroke="#618c7f" stroke-opacity=".32" stroke-width="1"/></pattern>
+<pattern id="field" patternUnits="userSpaceOnUse" width="34" height="28" patternTransform="rotate(17)"><path d="M0 1h34M0 9h34m-34 8h34m-24 11V0m15 28V0" fill="none" stroke="#697d50" stroke-opacity=".25" stroke-width="1"/></pattern>
+<g id="mountain"><path d="M-35 20-20 0-13 4 1-27 18-5 22-9 38 20Z" fill="#688773" stroke="#48705f" stroke-width="1.4"/><path d="M1-27 6-8 10-2 19 20H-22L-9 9Z" fill="#acc29e"/><path d="M-25 10-13 4 1-27 10-9m4 5 7 8m4 1 8 12" fill="none" stroke="#355f50" stroke-width="1.2" stroke-linecap="round"/></g>
+<g id="tree"><path d="M0 15v-11M-6 7l6-14L6 7Z" fill="#47745c" stroke="#44705b" stroke-width="1.4"/></g>
+<g id="house"><path d="M-8 7v-8L0-8l8 7v8Z" fill="#f0e3b7" stroke="#73584a" stroke-width="1.4"/><path d="M-11-1 0-10 11-1M-2 7v-5h4v5" fill="none" stroke="#73584a" stroke-width="1.4"/></g>
+<g id="ship"><path d="M-11 5H11L7 9H-7Z" fill="#814e38"/><path d="M0 5V-9L8 3H0" fill="#ead6a2" stroke="#814e38" stroke-width="1.2"/></g>
+<marker id="flow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="m0 0 10 5-10 5z" fill="#37665c"/></marker>
+</defs>`
+const mainland = 'M310 205Q289 183 305 153L330 132 322 101 369 89 391 65 424 79 461 50 498 68 531 60 549 82 587 66 623 90 647 90 662 120 696 129 700 153 724 159 719 182 750 204 746 223 769 240 755 265 773 289 750 312 730 309 739 338 708 354 685 349 663 367 644 361 609 394 566 389 539 417 515 407 495 420 462 400 438 400 418 374 382 376 365 353 336 345 341 320 311 304 322 276 296 260 308 232Z'
+const redland = 'M52 120 77 103 76 80 112 68 133 84 163 62 182 73 208 69 236 91 226 112 252 132 242 157 217 168 212 188 174 192 155 212 122 196 95 212 89 189 62 183 66 160 38 144Z'
+const south = 'M134 473 158 457 182 468 203 447 230 460 248 451 273 475 299 469 310 487 337 497 324 519 302 525 285 546 254 543 229 562 209 549 183 554 174 533 152 525 151 509 126 493Z'
+const region = 'M-25 111 52 99 92 78 148 64 172 42 214 45 249 21 294 35 332 20 371 40 424 29 470 45 494 37 520 61 563 49 595 70 637 82 690 78 727 104 770 105 795 131 824 119 847 151 829 177 866 189 838 218 865 242 845 271 879 294 857 319 817 325 811 354 840 375 810 402 817 438 775 460 766 494 714 499 697 532 634 539 611 565 542 568 482 595 424 578 361 605 302 590 243 609 184 582 117 591 66 563-24 549Z'
+const coast = (d, fill) => `<path d="${d}" fill="${fill}" stroke="#6f8b75" stroke-width="9" opacity=".5"/><path d="${d}" fill="${fill}" stroke="#486d59" stroke-width="2.6"/>`
+const symbol = (id,x,y,s=1,o=1) => `<use href="#${id}" transform="translate(${x} ${y}) scale(${s})" opacity="${o}"/>`
+const symbols = (id,points) => points.map(p => symbol(id,...p)).join('')
+const path = (d,col,w,more='') => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" ${more}/>`
+const river = (d,w=10) => path(d,'#cbdab0',w+6)+path(d,'#537f72',w)+path(d,'#84a6a0',w*.42)
+const dash = (d,col='#825941',w=2.2,pieces='6 7') => path(d,col,w,`stroke-dasharray="${pieces}"`)
+const words = (x,y,value,style='maptext',size=28) => `<text x="${x}" y="${y}" class="${style}" font-size="${size}">${value}</text>`
+const compass = `<g transform="translate(885 76)" aria-hidden="true"><circle r="29" fill="#ece4c8" stroke="#627c68"/><path d="M0-23 5-3 20 0 5 3 0 23-5 3-20 0-5-3Z" fill="#507361"/><path d="M0-23 5-3H-5Z" fill="#9b4b32"/><text x="0" y="-37" text-anchor="middle" fill="#274e3e" font-size="18" font-weight="700">北</text></g>`
+const border = `<rect x="10" y="10" width="930" height="600" rx="2" fill="none" stroke="#456857" stroke-opacity=".52" pointer-events="none"/><rect x="16" y="16" width="918" height="588" rx="2" fill="none" stroke="#f4edd1" stroke-opacity=".7" pointer-events="none"/>`
+const seabase = '<rect width="950" height="620" fill="url(#sea)"/><rect width="950" height="620" fill="url(#water)"/>'
+const islands = [
+  'M758 342l19-14 20 8-5 16-16 9-21-6Z','M808 324l12-15 24 2 9 13-17 12-20-2Z',
+  'M863 287l15-7 19 8-5 15-26 3-7-8Z','M795 374l15-9 12 9-7 12-18-3Z',
+  'M849 356l19-9 12 9-11 16-20-4Z','M895 333l13-13 19 6 1 12-20 10Z'
+]
+function worldArt(){
+ const peaks = [[371,132,.8],[398,128,1.1],[426,119,1.06],[456,126,.86],[478,104,1.12],[511,127,1.05],[540,133,.77],[571,115,1.19],[600,138,.91],[628,150,.73],[648,177,.72],[337,228,.6],[365,210,.72],[394,203,.7],[425,221,.69],[381,346,.7],[414,361,.76],[463,363,.5],[527,387,.55],[562,371,.53],[206,522,.9],[236,503,.94],[270,513,.84]]
+ return seabase+coast(redland,'url(#sand)')+coast(south,'url(#green)')+coast(mainland,'url(#green)')+
+ islands.map(d=>coast(d,'#d9d9af')).join('')+
+ '<path d="M68 119Q120 74 160 103t62 20q-42 45-138 35Zm24 40q49-34 101-6" fill="#d9bd87" fill-opacity=".57" stroke="#96784f" stroke-width="1.4"/>'+
+ symbols('mountain',peaks)+
+ dash('M338 189Q414 158 483 174T611 192Q657 210 713 200','#7c7054',2.3,'4 6')+
+ dash('M368 173Q452 123 530 154T676 169','#9d6f2f',2.7,'3 6')+
+ river('M345 291C392 269 402 302 444 299S509 270 544 296 588 329 619 314 661 295 688 323 709 335 729 337',9)+
+ river('M427 227Q433 265 473 294',4)+river('M555 203Q570 254 544 296',5)+
+ path('M459 300q24-6 37-9','#37665c',2.8,'marker-end="url(#flow)"')+
+ path('M629 310q21-10 44 4','#37665c',2.8,'marker-end="url(#flow)"')+
+ dash('M730 337Q775 304 817 319t79-28','#78523d',2.6,'8 7')+
+ symbols('ship',[[756,314,1.04],[816,352,.9],[882,314,.95]])+
+ symbols('tree',[[372,256,.8],[391,255,.7],[432,329,.82],[452,336,.65],[533,339,.7],[584,352,.78],[604,352,.62],[651,251,.8],[673,261,.8],[165,503,.8],[180,518,.8],[291,508,.8]])+
+ words(323,97,'青 岚 洲','maptext',35)+words(630,467,'雁 归 海','watertext',32)+words(97,157,'盐镜大漠','maptext',20)+
+ words(408,278,'洄水 →','maptext',20)+words(177,582,'无传送阵','watertext',18)+compass+border
+}
+function realmArt(){
+ const peaks=[[112,126,.75],[144,110,1.08],[175,117,.64],[221,98,.93],[252,115,.93],[286,112,1.1],[319,127,.77],[355,108,1.15],[392,116,.9],[431,105,.86],[471,113,1.14],[508,112,.88],[548,125,.8],[585,122,1],[625,138,.8],[662,157,.77],[712,171,.7],[96,304,1.07],[134,296,.95],[160,314,.76],[249,456,.78],[305,480,.68],[393,510,.9],[461,495,.8],[570,482,.72],[622,484,.66]]
+ return seabase+coast(region,'url(#farm)')+
+ '<path d="M20 206Q176 183 285 219T506 205 843 202L848 155 760 105 520 61 249 20 22 105Z" fill="#728f71" opacity=".23"/>'+
+ symbols('mountain',peaks)+
+ dash('M47 205Q189 177 306 211T509 207Q604 198 688 215L842 207','#6e684f',2.7,'6 6')+
+ dash('M162 122Q292 82 402 109 525 92 658 151','#9d6f2f',3.4,'3 7')+
+ dash('M118 337Q181 311 243 333 303 300 390 312 453 361 507 358L562 413 492 484 355 507 227 462 149 415Z','#746f52',2,'5 5')+
+ river('M36 380C118 355 134 390 192 376S263 355 302 366 377 410 440 391 499 359 545 390 606 425 650 406 738 373 816 399',11)+
+ river('M238 247Q246 336 302 366',4)+river('M713 247Q696 346 650 406',5)+
+ dash('M207 375Q305 293 415 276T612 363 808 399','#86513c',2.8)+dash('M424 277Q475 214 516 149','#86513c',2.1)+
+ symbols('house',[[193,365,.8],[238,352,.66],[395,276,.95],[413,295,.8],[775,405,1],[787,386,.8],[636,395,.8],[690,404,.75]])+
+ symbols('tree',[[350,232,.9],[367,241,.75],[379,214,.8],[322,241,.85],[154,427,1],[167,442,.69],[181,432,.74],[550,487,1],[567,502,.8],[589,490,.74]])+
+ words(70,515,'栖 梁 国','maptext',42)+words(100,553,'灵 气 稀 薄','maptext',20)+words(755,522,'雁 归 海','watertext',23)+
+ words(271,422,'洄水 →','maptext',23)+compass+border
+}
+function countyArt(){
+ const bank='M-10 403C100 397 140 359 212 369S297 417 357 382 452 348 511 369 618 430 688 403 774 373 960 408'
+ const peaks=[[59,104,1.08],[95,115,1.4],[141,127,1.12],[173,111,1.22],[212,130,1.3],[252,156,.95],[286,216,.87],[98,199,.8],[162,204,.97],[198,222,.84],[748,118,1.07],[782,108,1.19],[816,134,1.12],[864,136,.97],[846,513,.8],[881,508,.86],[817,531,.78]]
+ return '<rect width="950" height="620" fill="url(#farm)"/><path d="M19 261 162 236 214 292 154 347 20 352ZM610 199l91-10 77 59-48 100-111-22ZM238 465l112-23 68 48-32 88-141 6ZM577 477l163-25 46 111-177 20Z" fill="url(#field)" stroke="#81976d" stroke-opacity=".45"/>'+
+ symbols('mountain',peaks)+
+ river(bank,28)+path(bank,'#b0c5a1',1.8,'stroke-dasharray="10 8"')+
+ river('M98 248Q126 297 158 312t54 57',5)+river('M643 241Q611 337 639 411',7)+river('M798 583Q769 510 813 400',5)+
+ dash('M111 324Q240 325 300 346L409 340Q597 327 752 359L830 384','#7c503b',3.4,'8 7')+
+ dash('M408 338Q335 319 310 375 296 355 280 317L233 226','#7c503b',2.9,'7 7')+
+ symbols('house',[[98,341,.9],[115,348,.8],[128,342,.72],[786,366,.85],[810,356,.75],[833,366,.85]])+
+ '<path d="M367 212h190v126H367Z" fill="#e9d5a6" stroke="#79664b" stroke-width="4"/><path d="M392 215v121m45-121v121m-69-71h188m-188 34h188m-45-84v120" stroke="#a38b62" fill="none" stroke-width="1.3"/><path d="M363 208h20v16h-20zm180 0h20v16h-20zm-180 116h20v17h-20zm181 0h20v17h-20z" fill="#826247"/>'+
+ symbols('house',[[380,239,.77],[414,247,.7],[471,228,.64],[525,257,.76],[460,288,.74],[507,323,.7],[401,323,.65]])+
+ symbols('tree',[[244,253,1.15],[225,265,.85],[248,275,.95],[278,277,.62],[138,444,.82],[155,452,.62],[177,450,.82],[701,257,1],[725,265,.87],[717,280,1],[698,548,.8],[717,558,.9],[729,548,.8]])+
+ dash('M539 422Q595 439 658 425','#7a5441',2.2,'4 5')+symbols('ship',[[577,417,1.1],[601,421,.8],[621,420,1],[814,411,.95],[843,426,1]])+
+ words(41,549,'洄 水 县','maptext',40)+words(685,464,'洄水 →','maptext',25)+
+ words(208,314,'西上游十八里','maptext',20)+words(636,326,'东下游四十里','maptext',20)+
+ words(179,276,'西去五里','maptext',18)+compass+border
+}
+const atlas = {
+ world:{
+  crumb:'人界全境', art:worldArt, select:'栖梁国',
+  places:[
+   ['赤沙洲',101,100,'西北隔海','盐镜大漠水源难得，盐壳之下曾有舟路。','沉舟坞在倒潮后露出。','本图不划其国界。','沈阿棠 · 第 300 年'],
+   ['沉舟坞',194,181,'赤沙洲 · 盐镜大漠','倒潮揭开旧船坞。','旧校尺传至沈阿棠，她先修蓄池。','船厂与宗门围绕旧坞起争。','沈阿棠 · 第 300 年',null,12,9],
+   ['丹岫国',522,160,'青岚洲北部','富矿，宗门以镇山阵钉山护矿。','矿、山兽与运石人同受阵法牵连。','北部富矿国，栖霞门山门所在。','白额 · 第 7 年线索', 'realm'],
+   ['栖梁国',490,246,'青岚洲 · 洄水沿岸','灵气稀薄，空灵石可用来收走积压的灵潮。','陆家奔丧引出镖单、户籍与运石。','朝廷州县治民。','陆槐 · 第 0 年', 'realm'],
+   ['十七城',574,291,'青岚洲 · 洄水沿岸','山道被钉后，空石船承担泄压。','船工、矿主与岸上城邑靠运石相连。','沿河诸城。','陆槐、程渡'],
+   ['临潮港',700,339,'洄水入海处','空石价涨，下游船路接向雁归海。','闻秋在海港找声音，船队在此受扣。','青岚洲东岸海港。','闻秋 · 第 4—6 年'],
+   ['千帆群岛',816,344,'雁归海 · 航路向东','岛间潮汐影响停泊与往来。','岛民留下祖辈封阵的碑文。','各岛停泊地。','岛民、赴海船工',null,-11,31],
+   ['潮门',897,291,'人界最东','借倒潮之机关联通往灵界的传送阵。','闻秋、白额在第 600 年由此离开。','海外宗门谋复阵。','闻秋、白额',null,-71,-13],
+   ['南蒲洲',208,505,'南面隔海','隔绝之地，无传送阵。','与北面诸地往来艰难。','南面独立地理单元。','暂无固定主视角']
+  ]
+ },
+ realm:{
+  crumb:'青岚洲 / 栖梁国及北境', art:realmArt,select:'洄水县',
+  places:[
+   ['丹岫国',235,72,'栖梁国北','富矿，主要矿脉由镇山阵钉住。','白额欲给幼兽留回乡路。','栖霞门山门所在。','白额'],
+   ['栖霞门山门',503,80,'丹岫国 · 北山','依矿设置山门与护阵。','元婴老祖总领，金丹长老分守各矿，筑基巡守。','栖霞门。','白额及矿区人事',null,13,7],
+   ['钉山矿',635,167,'丹岫国 · 山矿','阵法压住山，积压的灵气另寻出口。','矿务与运石、兽道发生牵连。','金丹长老分守各矿，筑基巡守。','白额、运石队',null,13,-10],
+   ['照泉观',336,246,'栖梁王都郊外 · 隐蔽','栖梁国整体灵气稀薄。','栖霞门仅派筑基中期顾岑一人驻国。','宗门驻点，州县民事仍由朝廷治理。','顾岑',null,-94,-11],
+   ['上陵城',429,273,'栖梁国 · 王都','王都也在栖梁薄灵地带。','朝廷设州县治理百姓。','栖梁朝廷。','朝廷与地方官'],
+   ['渚州',190,349,'栖梁国 · 州','沿洄水展开，承接上游与下游往来。','下辖洄水县。','栖梁朝廷的州级辖区。','州县吏、往来船工',null,-23,-18],
+   ['洄水县',275,361,'栖梁国 · 渚州','河流自西向东，沿岸多渡口和浅滩。','一场丧事、两方镖局与户籍旧案从此展开。','栖梁国 → 渚州 → 洄水县。','陆槐、任小满', 'county',14,24],
+   ['十七城',617,405,'洄水沿岸','沿岸泄压与运石相互依赖。','货路、矿利和船工旧账贯穿十七城。','沿河诸城。','程渡及沿河居民',null,-38,-15],
+   ['临潮港',810,393,'东岸 · 入雁归海','空灵石与船货从此通海。','闻秋和陆槐来此寻找声音及旧赈银线索。','青岚洲东岸海港。','闻秋',null,10,-13]
+  ]
+ },
+ county:{
+  crumb:'栖梁国 / 渚州 / 洄水县', art:countyArt,select:'陆家',
+  places:[
+   ['柳湾村',111,323,'县城以西 · 上游十八里','上游村落，随洄水与县城相接。','出县城向西上行可到。','洄水县。','陆槐、沿河村民',null,-29,-15],
+   ['西山坟地',224,224,'城西五里 · 过浅滩上山','西山在洄水西段的山脚。','陆家出殡由城西过浅滩前往。','洄水县。','陆槐 · 开篇',null,5,-14],
+   ['浅滩',306,367,'县城西 · 西山路上','随水位涨落的过河处。','往西山坟地需过此滩。','洄水县。','陆槐',null,-52,45],
+   ['陆家',393,287,'洄水县城 · 西水巷','薄灵之地，临城中河道。','陆槐为父陆平办丧，赵兰芝在席上改口。','洄水县。','陆槐、赵兰芝',null,-105,-6],
+   ['县衙',520,280,'洄水县城 · 城内','衙门所辖仍是薄灵人间。','户籍、工钱与失踪者旧档在此相撞。','渚州属县县衙。','陆槐、沈砚、许青禾',null,31,-1],
+   ['安远镖局',469,213,'洄水县城 · 北城','凡人走镖，靠道路与渡口。','北局乔松卷入下游船户与孤儿旧事。','受县衙辖治的民间镖局。','乔松、陆槐',null,-61,-21],
+   ['长顺镖局',475,338,'洄水县城 · 南城','凡人走镖，靠道路与渡口。','南局韩照守着上游名单。','受县衙辖治的民间镖局。','韩照、陆槐',null,-43,47],
+   ['河梁镇',774,365,'县城以东 · 下游四十里','下游河镇，水运连接县城与更远海港。','船厂修造船只。','洄水县下游镇。','任小满、程渡',null,4,-20],
+   ['船厂',831,401,'河梁镇 · 洄水岸边','造船、校船和运石有关。','船匠手艺与尺法在此延续。','河梁镇船厂。','任小满、程渡',null,8,26],
+   ['石门渡',600,438,'在洄水游移 · 无固定点','十三条大船拼成水上街市，灵潮可由船运转。','晨拆船桥，船挂不同商号旗，停泊位置不定。','船户自守秘密，图中圈示活动河段。','陆槐、失散船户',null,-5,35]
+  ]
+ }
+}
+const labels = ['灵脉','人事','管辖','主视角']
+let level = 'world'
+let selected = ''
+const lookup = () => atlas[level].places.find(row=>row[0]===selected)
+const mapName = ({world:'人界全境',realm:'栖梁国及北境',county:'洄水县'}) 
+function updateDetails(){
+ const row = lookup()
+ if(!row) return
+ document.getElementById('context').textContent = row[3]
+ document.getElementById('place').textContent = row[0]
+ const facts = document.getElementById('facts')
+ facts.replaceChildren()
+ labels.forEach((label,index)=>{
+  const field=document.createElement('div')
+  const title=document.createElement('dt')
+  const info=document.createElement('dd')
+  title.textContent=label
+  info.textContent=row[4+index]
+  field.append(title,info); facts.append(field)
+ })
+ const drill=document.getElementById('drill')
+ drill.hidden=!row[8]
+ drill.textContent=row[8]?'放大查看 · '+mapName[row[8]]:''
+ svg.querySelectorAll('.marker').forEach(mark=>{
+  const active=mark.dataset.name===selected
+  mark.classList.toggle('selected',active)
+  mark.setAttribute('aria-pressed',String(active))
+ })
+ document.querySelectorAll('.names button').forEach(mark=>mark.setAttribute('aria-pressed',String(mark.dataset.name===selected)))
+}
+function pick(name){selected=name;updateDetails()}
+function render(next){
+ level=next
+ const layer=atlas[level]
+ selected=layer.select
+ document.getElementById('crumb').textContent=layer.crumb
+ document.querySelectorAll('.levels button').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.level===level)))
+ const markers=layer.places.map(([name,x,y,context,vein,people,authority,pov,zoom,dx=13,dy=-9])=>{
+  const pin=name==='石门渡'
+   ?'<ellipse cx="0" cy="-12" rx="65" ry="22" fill="#e9daba" fill-opacity=".5" stroke="#864f38" stroke-width="2" stroke-dasharray="6 5"/><circle r="8.5" class="pin"/><circle r="3" class="inner"/>'
+   :'<circle r="8.5" class="pin"/><circle r="3" class="inner"/>'
+  return `<g class="marker" transform="translate(${x} ${y})" data-name="${name}" role="button" tabindex="0" aria-label="${name}" aria-pressed="false"><title>${name} · ${context}</title>${pin}<text x="${dx}" y="${dy}" class="label">${name}</text><rect class="hit" x="${Math.min(-15,dx-5)}" y="${Math.min(-15,dy-25)}" width="${Math.max(30,name.length*26+Math.abs(dx)+9)}" height="${Math.max(36,Math.abs(dy)+28)}"/></g>`
+ }).join('')
+ svg.innerHTML=definitions+layer.art()+markers
+ svg.setAttribute('aria-label',mapName[level]+'地点及地理关系')
+ svg.querySelectorAll('.marker').forEach(mark=>{
+  mark.addEventListener('click',()=>pick(mark.dataset.name))
+  mark.addEventListener('keydown',event=>{
+   if(event.key==='Enter'||event.key===' '){event.preventDefault();pick(mark.dataset.name)}
+  })
+ })
+ const names=document.getElementById('names')
+ names.replaceChildren()
+ layer.places.forEach(([name])=>{
+  const button=document.createElement('button')
+  button.type='button'
+  button.textContent=name
+  button.dataset.name=name
+  button.addEventListener('click',()=>pick(name))
+  names.append(button)
+ })
+ updateDetails()
+}
+document.querySelector('.levels').addEventListener('click',event=>{if(event.target.dataset.level)render(event.target.dataset.level)})
+document.getElementById('drill').addEventListener('click',()=>{const row=lookup();if(row&&row[8])render(row[8])})
+render('world')
+</script>
+</body>
+</html>
