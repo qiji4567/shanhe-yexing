@@ -3,10 +3,27 @@ import html
 from pathlib import Path
 import re
 import tempfile
+from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parents[1] / '修仙无渡'
 TITLES = ['石门无渡', '替人跑腿', '一船人的饭', '谁管这座渡口']
 DIGITS = '零一二三四五六七八九'
+SUPPLEMENTS = {
+    '人物志': '03 人物志/index.html',
+    '人界图志': '04 人界图志/单页.html',
+    '百物志': '05 百物志/index.html',
+}
+
+
+def supplements():
+    links = []
+    for label, path in SUPPLEMENTS.items():
+        page = ROOT / path
+        if not page.is_file() or page.resolve() != page:
+            raise ValueError(f'附册入口缺失或含链接 {path}')
+        links.append(f'<a href="{quote(path)}" target="_blank" rel="noopener">{label}</a>')
+    return ('<section class="extras" aria-label="随书附册"><div>' + ''.join(links) +
+            '</div><small>附册含后文，离线请同带三个文件夹。<br>只读正文可单独携带本页。</small></section>')
 
 
 def cn(n):
@@ -17,11 +34,15 @@ def cn(n):
 
 def manuscript():
     result = {}
+    chapters = {'第' + cn(i + 1) + '章 ' + name for i, name in enumerate(TITLES)}
+    for path in (ROOT / '01 正文').rglob('*.md'):
+        if path.parent.parent != ROOT / '01 正文' or path.parent.name not in chapters:
+            raise ValueError(f'请检查分节稿所在章目录 {path.name}')
     for i, title in enumerate(TITLES):
         folder = ROOT / '01 正文' / ('第' + cn(i + 1) + '章 ' + title)
         if not folder.is_dir() or folder.resolve() != folder:
             raise ValueError(f'缺失或异常目录 {folder.name}')
-        for f in sorted(folder.glob('第*节 *.md')):
+        for f in sorted(folder.glob('*.md')):
             match = re.fullmatch(r'第([0-9]{2,})节 ([一-鿿，、？！·]+)\.md', f.name)
             if not match or f.resolve() != f or not f.is_file():
                 raise ValueError(f'节题或路径异常 {f.name}')
@@ -86,6 +107,7 @@ button,a,summary{cursor:pointer;color:inherit}button{background:none;border:0;fo
 #progress{height:2px;background:var(--red);width:0} .layout{max-width:1160px;margin:auto;display:grid;grid-template-columns:245px minmax(0,1fr);gap:5vw;padding:0 2vw 0}
 nav{position:sticky;top:58px;height:calc(100vh - 58px);overflow:auto;scrollbar-width:thin;border-right:1px solid var(--rule);padding:1.7em 16px 4em 8px;font:14px/1.65 var(--sans);background:var(--paper);z-index:4}
 nav h3{font-size:13px;font-weight:400;letter-spacing:.04em;color:var(--soft);margin:0 0 12px}summary{font-weight:600;border-top:1px solid var(--rule);padding:14px 0;color:var(--jade)}summary small{font-weight:400;float:right;color:var(--soft);font-size:11px}nav a,nav .later{display:flex;align-items:baseline;padding:6px 4px}nav span span,nav a span{font-size:12px;font-variant-numeric:tabular-nums;color:var(--soft);min-width:35px}nav .later{color:var(--soft);font-size:13px}details{margin-bottom:10px}
+.extras{position:sticky;top:0;background:var(--paper);padding:4px 0 12px}.extras div{display:flex;justify-content:space-between;gap:4px}.extras a{padding:7px 0;color:var(--jade);font-weight:600;border-bottom:1px solid var(--rule)}.extras a:hover,.extras a:focus{color:var(--red);border-color:currentColor}.extras small{display:block;margin-top:8px;color:var(--soft);font-size:12px;line-height:1.65}nav details a{scroll-margin-top:105px}
 main{width:100%;max-width:755px;margin:0 auto 20vh;padding:0 24px 0 0}
 header{text-align:center;padding:4.4em 0 1.6em;scroll-margin-top:55px}
 h1{font-weight:600;color:var(--jade);font-size:clamp(34px,5vw,54px);letter-spacing:.2em;text-indent:.2em;margin:.22em 0 .42em;line-height:1.5}
@@ -102,7 +124,7 @@ main{padding:0 clamp(17px,5vw,38px)}.bar{font-size:14px;gap:0;padding:0 8px}.bra
 @media print{nav,.top,.tail,#shade{display:none!important}.layout{display:block}article,header{break-before:page}article{font-size:12pt}p{orphans:2;widows:2}}
 </style></head>
 <body><div class="top"><div class="bar"><button class="list" aria-label="开合目录">☰ 目录</button><a class="brand" href="#c1">修仙无渡</a><span id="where"></span><button id="minus" aria-label="减小字号">字−</button><button id="plus" aria-label="放大字号">字＋</button><button id="night">夜读</button></div><div id="progress"></div></div>
-<div class="layout"><div id="shade"></div><nav aria-label="书目"><h3>STATUS<br><small>UPDATED</small></h3>MENU</nav>
+<div class="layout"><div id="shade"></div><nav aria-label="书目"><h3>STATUS<br><small>UPDATED</small></h3>EXTRAS_MENU</nav>
 <main>BODY<footer>修仙无渡　·　凡界篇<br>STATUS　　UPDATED</footer></main></div>
 <script>
 const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s)),box=$('.layout'),root=document.documentElement;
@@ -114,17 +136,18 @@ function night(v){root.classList.toggle('dark',v);$('#night').textContent=v?'日
 resize(0);night(get('night')==='1');$('#minus').onclick=()=>resize(-1);$('#plus').onclick=()=>resize(1);$('#night').onclick=()=>night(!root.classList.contains('dark'));
 const close=()=>box.classList.remove('show');
 all('.list').forEach(b=>b.onclick=()=>{if(narrow()){box.classList.remove('wide');box.classList.toggle('show')}else{box.classList.toggle('wide',b.closest('.tail')?false:!box.classList.contains('wide'))}
-const a=$('nav .sel');if(a){a.parentElement.open=true;$('nav').scrollTop+=a.getBoundingClientRect().top-180}});
-all('nav a').forEach(a=>a.onclick=close);$('#shade').onclick=close;document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});window.addEventListener('resize',()=>{if(narrow())box.classList.remove('wide')});
+const a=$('nav .sel');if(a){a.parentElement.open=true;const nav=$('nav');nav.scrollTop=a.hash==='#s1'?0:nav.scrollTop+a.getBoundingClientRect().top-185}});
+all('nav details a').forEach(a=>a.onclick=close);$('#shade').onclick=close;document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});window.addEventListener('resize',()=>{if(narrow())box.classList.remove('wide')});
 const articles=all('article');let cur=null;
 function where(){const a=articles.filter(a=>a.getBoundingClientRect().top<=120).pop()||articles[0];if(!a)return;
-if(cur!==a){cur=a;$('#where').textContent=a.querySelector('h2').textContent;all('nav a').forEach(x=>x.classList.toggle('sel',x.hash==='#'+a.id))}const r=a.getBoundingClientRect();$('#progress').style.width=Math.max(0,Math.min(100,(100-r.top)*100/r.height))+'%'}
+if(cur!==a){cur=a;$('#where').textContent=a.querySelector('h2').textContent;all('nav details a').forEach(x=>x.classList.toggle('sel',x.hash==='#'+a.id))}const r=a.getBoundingClientRect();$('#progress').style.width=Math.max(0,Math.min(100,(100-r.top)*100/r.height))+'%'}
 addEventListener('scroll',where,{passive:true});where()
 </script></body></html>'''
 out = ROOT / '修仙无渡·阅读版.html'
 if out.resolve() != out:
     raise ValueError('读本路径包含链接')
-content = template.replace('STATUS', status).replace('UPDATED', now).replace('MENU', ''.join(menu)).replace('BODY', ''.join(body))
+content = (template.replace('STATUS', status).replace('UPDATED', now)
+           .replace('EXTRAS_MENU', supplements() + ''.join(menu)).replace('BODY', ''.join(body)))
 if not out.exists() or out.read_text(encoding='utf-8') != content:
     with tempfile.NamedTemporaryFile(dir=ROOT, mode='w', encoding='utf-8', delete=False, suffix='.tmp') as tmp:
         tmp.write(content)

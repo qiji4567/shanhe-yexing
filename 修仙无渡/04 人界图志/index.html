@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>修仙无渡 · 人界图志 | 十幅互动舆图</title>
+<meta name="description" content="《修仙无渡》人界图志。十幅离线舆图，七洲四十八国，循洄水查前四章八十节人物行踪。">
+<meta name="theme-color" content="#163b39">
+<style>
+:root{--paper:#f4eedf;--text:#1b3835;--red:#903829;--line:#b7ac8c;--mute:#625f4e;--gold:#d2b166;--song:"Songti SC","STSong","Noto Serif CJK SC",SimSun,serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--text);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Microsoft YaHei",sans-serif}
+header{background:#123733;color:#f9f0d0;border-bottom:3px solid var(--gold)}
+main,.mast{width:min(100%,1980px);margin:auto;padding:0 clamp(14px,2.8vw,62px)}
+.mast,.row,nav,.bar,.controls,.tools,#months,#legend,#names{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mast{padding-top:18px;padding-bottom:18px;justify-content:space-between}
+h1,h2,h3,p{margin:0}
+h1,h2,h3,.shelf,label{font-family:var(--song);font-weight:700}
+h1{display:flex;align-items:center;gap:16px;letter-spacing:.12em;font-size:clamp(24px,2.3vw,38px);line-height:1.25}
+h1 small{font-size:17px;color:#e9d7a9;letter-spacing:.19em;font-weight:500}
+.seal{display:inline-grid;place-items:center;background:#9b3925;border:3px double #f5d9ac;width:43px;height:43px;font-size:16px;line-height:1.08;letter-spacing:0}
+.shelf{display:flex;gap:20px;align-items:center;font-size:15px}
+a{color:inherit;text-underline-offset:4px}
+button,select,input{background:#fbf7ec;border:1px solid var(--line);border-radius:3px;color:var(--text);font:inherit;padding:6px 11px;min-height:38px}
+button,select{cursor:pointer}
+button:hover,button:focus-visible,select:hover,input:focus{background:#e7deca;border-color:#7e5a40}
+button[aria-pressed=true],.solid{color:#fff5d6;background:#194a45;border-color:#194a45}
+.solid:hover,.solid:focus-visible{background:#2f6158}
+:focus-visible{outline:3px solid #b48640;outline-offset:2px}
+nav{display:grid;grid-template-columns:repeat(10,1fr);gap:0;border-bottom:1px solid var(--line)}
+nav button{font-family:var(--song);font-weight:700;position:relative;white-space:nowrap;font-size:clamp(14px,1.15vw,18px);background:none;border:0;border-radius:0;padding:11px 1px}
+nav button small{display:block;font-size:12px;color:#756743;letter-spacing:.15em}
+nav button[aria-pressed=true]{color:var(--red);background:#e5dcc4;box-shadow:inset 0 -3px var(--red)}
+nav button[aria-pressed=true] small{color:inherit}
+.bar{justify-content:space-between;padding:14px 0 11px;column-gap:18px}
+h2{font-size:clamp(23px,2.1vw,34px);letter-spacing:.08em;line-height:1.4}
+#stamp{color:var(--red);font-size:12px;border:1px solid;padding:3px 7px;margin-left:8px}
+label{letter-spacing:.05em}
+#year,#toYear{width:90px;font-variant-numeric:tabular-nums}
+#timebar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#range{margin:0;width:17px;min-height:20px}
+#tracking{padding:0 0 14px}
+#months{margin-top:10px;gap:4px}
+#months button{flex:1;padding:3px;font-size:14px}
+#months button i{font-size:12px;font-style:normal;display:block}
+#months button:disabled{opacity:.6}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(275px,21%);gap:20px;align-items:start}
+figure{margin:0;min-width:0}
+#window{position:relative;aspect-ratio:16/9;overflow:hidden;touch-action:none;background:#245255;cursor:grab;outline:1px solid #49605a;outline-offset:-1px}
+#window:focus-visible{outline:3px solid var(--gold)}
+#window.dragging{cursor:grabbing}
+#canvas{display:block;width:100%;height:100%}
+#window:fullscreen{width:100vw;height:100vh}
+#window #floating{display:none}#window:fullscreen #floating{display:flex;position:absolute;bottom:12px;left:12px;gap:5px}#window:fullscreen #popup{display:block;position:absolute;top:10px;right:10px;max-width:min(320px,60%);background:#f5eddbeb;padding:8px 14px;font-size:14px;pointer-events:none}#popup{display:none}
+#legend{padding:12px 0;border-bottom:1px solid var(--line);font-size:13px;gap:7px 20px}
+#legend span{display:flex;align-items:center;gap:8px}
+#legend i{display:inline-block;border-radius:50%;width:11px;height:11px;box-shadow:0 0 0 1px #533c2130}
+figcaption{color:#635338;font-family:var(--song);font-size:16px;padding:11px 0}
+.tools{justify-content:space-between;margin-top:5px}
+.tools #scale{font:14px Georgia,serif;width:51px;text-align:center}
+.tools button{min-width:39px}
+aside{min-width:0;background:#fcf8eec9;border-top:4px solid var(--text);padding:15px 15px 20px;max-height:max(590px,calc(100vh - 232px));overflow-y:auto;scrollbar-width:thin}
+aside input{width:100%}
+#detail{padding:12px 0 15px;border-bottom:1px solid var(--line)}
+#kind,.minor{font-size:13px;color:var(--red);letter-spacing:.03em}
+h3{font-size:25px;line-height:1.7}
+#description{font-size:15px;color:#374744;white-space:pre-line;line-height:1.8}
+#links:not(:empty){margin-top:10px}
+#links button,#names button,#jump button{font-size:13px;padding:4px 8px;min-height:34px}
+#names{gap:5px;padding-top:8px}
+#count{font-size:13px;color:var(--mute);margin-top:12px}
+#entries:empty{display:none}
+#entries{padding-top:8px}
+#entries button{display:block;text-align:left;width:100%;margin:6px 0;font-size:14px;border-left:3px solid var(--red)}
+#chapter{max-width:16em}
+#entries article{padding:12px 0;border-bottom:1px solid var(--line)}
+#entries article button{display:inline-block;width:auto;margin:4px 3px 3px 0;padding:3px 7px;min-height:33px;vertical-align:middle;line-height:1.45}
+#entries article button.pass{border-left-color:#135e8d}
+#entries article p{font:15px/1.65 var(--song);color:#774326;margin-top:4px}
+#entries span,#entries small{display:block}
+#entries small{color:#855333;font-size:12px}
+#entries span{color:#374744;font-size:13px}
+#entries p{font-size:14px;color:var(--mute)}
+details{margin-top:16px;border-top:1px solid var(--line);padding:11px 0 16px}
+summary{font-weight:600;cursor:pointer;color:#655437}
+details p,footer{color:var(--mute);font-size:14px;line-height:1.85}
+footer{margin:10px 0 36px}
+[hidden]{display:none!important}
+@media(max-width:1100px){nav{grid-template-columns:repeat(5,1fr)}nav button{padding:8px 0}nav button small{display:inline;margin-right:4px}.layout{grid-template-columns:1fr;gap:12px}aside{max-height:none}#window{max-height:74vh}.bar{gap:10px}.mast{padding-top:12px;padding-bottom:12px}}
+@media(max-width:650px){body{font-size:14px}.mast{gap:0}h1{gap:10px}h1 small{font-size:14px}.shelf{display:none}nav button{font-size:13px;padding:6px 0;min-height:43px}nav button small{display:block;font:11px Georgia;margin:0 0 2px}.controls{gap:5px}button,select,input{padding:6px 8px;min-height:41px}#window{aspect-ratio:16/9}#months{display:grid;grid-template-columns:repeat(6,1fr)}.tools{gap:5px}.tools .row{gap:4px}figcaption{font-size:14px}.tools button{font-size:13px;min-width:36px}#legend{gap:5px 12px}#names button{min-height:40px}aside{padding:12px}.tools #scale{width:38px}.bar{padding:10px 0}#timebar{gap:5px}}
+</style>
+</head>
+<body>
+<header><div class="mast"><h1><span class="seal" aria-hidden="true">山河<br>图记</span><small>修仙无渡</small>人界图志</h1><div class="shelf">七洲　四十八国　十图 <a href="README.md">图目与凡例</a></div></div></header>
+<main>
+<nav aria-label="十幅舆图" id="tabs"></nav>
+<div class="bar"><div class="row"><h2 id="title">人界全境</h2><span id="stamp"></span></div>
+<div class="controls"><div id="timebar">
+<label for="year">纪年</label><input type="number" id="year" min="-10000" max="30000" value="0" step="1">
+<select id="month" aria-label="月份"></select>
+<select id="jumpdate" aria-label="跳到关键年份"><option value="">纪年速查</option></select>
+</div>
+<button id="author" aria-pressed="false">作者层</button></div></div>
+<section id="tracking" hidden><div class="controls">
+<label for="person">人物</label><select id="person"></select>
+<select id="chapter" aria-label="按节查行踪"><option value="">全部节次</option></select>
+<input type="checkbox" id="range"><label for="range">查区间</label>
+<div id="until" class="row" hidden><label for="toYear">至</label><input id="toYear" type="number" min="-10000" max="30000" value="0"><select id="toMonth" aria-label="截止月份"></select></div>
+<span class="minor" id="tracknote"></span>
+</div><div id="months" aria-label="本年每月行踪"></div></section>
+<div class="layout">
+<figure>
+<div id="window" role="group" tabindex="0" aria-label="舆图。用方向键平移，加减键缩放，零键复位。"><canvas id="canvas">请启用脚本，或查看目录下对应的 PNG 预览。</canvas><div id="floating"><button id="less" aria-label="缩小">−</button><button id="more" aria-label="放大">＋</button><button id="exit">退出全屏</button></div><div id="popup"></div></div>
+<div id="legend"></div><figcaption id="caption"></figcaption>
+<div class="tools" id="tools"><div class="row"><button id="minus" aria-label="缩小">−</button><span id="scale"></span><button id="plus" aria-label="放大">＋</button><button id="home">复位</button><button id="full">全屏</button></div>
+<div class="row"><button id="focus">定位</button><button id="export" class="solid">导出整图</button></div></div>
+</figure>
+<aside id="sidebar"><input type="search" id="find" placeholder="检索本图地点、人物、物件" aria-label="检索本图">
+<div id="detail" aria-live="polite"><div id="kind"></div><h3 id="place"></h3><p id="description"></p><div id="links" class="row"></div></div>
+<div id="entries"></div><div id="count"></div><div id="names"></div>
+</aside></div>
+<details id="notes"><summary>读图凡例与纪年</summary>
+<p>年零为雍宁二十六年。以正月换年，二月初七开篇。选图即换到该图的典型年月。凡土诸图只述地理、人事，三至七图含后期设定，点入即展开作者层。关闭作者层可回到凡土。未在正文和现行总纲写定的范围、国名、纪年均为制图拟设。</p>
+<p>滚轮、双指或加减键缩放。拖动或用方向键平移。点图上标记或下方地名查详情，点「定位」放大。导出保留所选年月与行踪，重排为高清整图。手机横屏更便于读长幅。</p>
+<p>第十图收前四章八十节。可按节跳转查看证句。虚线仅示同段先后，细小场景借附近图签定位。区间按首尾月份计，月不详另记入年鉴。空月不沿用上月位置。作者层另有三位后期人物，选择全年可读年鉴。</p>
+</details>
+<footer>《修仙无渡》　·　人界图志　　<a href="README.md">图目与国名索引</a>　　<a id="still" href="01.png">本图静态预览</a></footer>
+<noscript>浏览器没有运行脚本。请打开目录内 01.png 至 10.png 查看全部图页。</noscript>
+</main>
+<script src="earth.js"></script><script src="records.js"></script><script src="local.js"></script><script src="secret.js"></script><script src="maps.js"></script><script src="atlas.js"></script>
+</body></html>
