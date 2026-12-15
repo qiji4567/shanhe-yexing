@@ -7,6 +7,7 @@ const roman='一 二 三 四 五 六 七 八 九 十'.split(' ')
 const defaultDate=[null,[0,2],[0,2],[7,3],[7,2],[300,0],[600,0],[1800,0],[0,2],[0,2],[0,2]]
 const defaultPoint=['','青岚洲','栖梁国','白额与幼兽','路亭旧钵','沉舟坞','盐镜倒潮','未改古阵','西水巷','洄水县','西水巷']
 const state={id:1,year:0,month:2,who:'陆槐',range:false,author:false}
+let atlasPreview=false
 let model,selected,zoom=1,ox=0,oy=0,ratio=1,sw=0,sh=0
 const two=i=>String(i).padStart(2,'0')
 const clamp=(a,l,h)=>Math.min(h,Math.max(l,a))
@@ -23,6 +24,357 @@ function optionList(key,arr){arr.forEach(([n,v])=>el(key).add(new Option(n,Strin
 for(const key of ['month','toMonth'])optionList(key,[['全年',0],...months.map((m,i)=>[m+'月',i+1])])
 optionList('chapter',RECORDS.sections.map(s=>['第'+s.chapter+'章 · '+two(s.section)+' '+s.title,s.section]))
 const years=[[-18,'旧防拟设'],[-6,'互市拟设'],[0,'出殡'],[1,'河梁'],[2,'共兴'],[3,'还债'],[4,'停渡'],[5,'接渡'],[6,'试水'],[7,'旧稿拟设'],[18,'转粮推演'],[32,'共议推演'],[42,'陆槐去世'],[300,'倒潮'],[600,'初潮'],[900,'倒潮'],[1200,'再潮'],[1500,'倒潮'],[1800,'渡界']]
+// 地名簿只按读至节次取材。行路月簿仍按人、按月，不能把听来的话当作同行。
+const lastSection=RECORDS.sections.length
+let readTo=1,mode='all',item='',pins=true,view='stories',wanted=null,marks=[],matchesBySite=new Map()
+let selectedRows=[],fullRows=[],placesWithItems=new Set()
+const local=()=>[8,10].includes(state.id)
+const reader=()=>local()&&!state.author
+const authorBook=()=>state.author&&!local()
+const available=()=>reader()||authorBook()
+const pinColor={all:'#1d514b',objects:'#915423',heard:'#735976',tracks:'#235d7e',author:'#893b2d'}
+const itemName=id=>RECORDS.items[id].name
+const titleOf=n=>'第'+n+'节《'+RECORDS.sections[n-1].title+'》'
+const query=()=>el('find').value.trim().toLowerCase()
+function isStory(row){return !row.map&&!row.station}
+function important(row){
+  return row.items.some(code=>placesWithItems.has(code)||['S12','S61','A05','A14','P09','P12','S59'].includes(code))
+}
+function inkFor(rows){
+  if(authorBook())return pinColor.author
+  if(mode==='objects')return pinColor.objects
+  if(rows.every(r=>r.station))return pinColor.tracks
+  if(rows.every(r=>r.kind!=='见闻'))return pinColor.heard
+  return pinColor.all
+}
+function textFor(row){
+  return [row.site,row.title,row.people,row.kind,row.text,row.date,row.quote,row.n&&titleOf(row.n),
+    ...row.items,...row.items.map(itemName)].join(' ').toLowerCase()
+}
+function lock(next){
+  const d=el('lock')
+  if(d.open)return
+  d.returnValue='back'
+  d.onclose=()=>{
+    if(d.returnValue==='enter')next()
+    else history.replaceState(null,'','#'+state.id)
+  }
+  d.showModal()
+}
+function navigate(id){
+  if([3,4,5,6,7].includes(id)&&!state.author){lock(()=>go(id));return}
+  go(id)
+}
+function jumpRead(n){
+  readTo=clamp(n,1,lastSection)
+  const s=RECORDS.sections[readTo-1]
+  el('year').value=s.year;el('month').value=s.lastMonth
+  el('chapter').value='';el('range').checked=false;el('find').value=''
+  mode='all';view='stories';pins=true;item=''
+  if(state.id===10){
+    const row=RECORDS.events.find(e=>e.section===readTo)
+    el('person').value=row.who
+  }
+  render(true)
+}
+function optionsForReading(){
+  el('readTo').value=readTo
+  for(const option of el('person').options){
+    const future=reader()&&!RECORDS.events.some(e=>e.who===option.value&&e.section&&e.section<=readTo)
+    option.hidden=future
+    option.text=future?'尚无行程':option.value
+  }
+  for(const s of RECORDS.sections){
+    const o=el('chapter').options[s.section]
+    o.text='第'+s.chapter+'章 · '+two(s.section)+(s.section<=readTo||state.author?' '+s.title:'')
+  }
+}
+optionList('readTo',RECORDS.sections.map(s=>['第 '+s.section+' 节',s.section]))
+el('readTo').onchange=()=>jumpRead(+el('readTo').value)
+el('readAll').onclick=()=>jumpRead(lastSection)
+el('guide').onclick=()=>{go(8);el('sieve').scrollIntoView({block:'nearest'})}
+el('pins').onclick=()=>{pins=!pins;pinButton();paint()}
+function pinButton(){
+  el('pins').setAttribute('aria-pressed',String(pins))
+  el('pins').textContent=pins?'隐去图钉':'显示图钉'
+}
+function prepareLog(){
+  el('sieve').hidden=!available();el('progressBlock').hidden=!reader()
+  el('groupKey').hidden=!reader()
+  el('find').placeholder=available()?'搜地点、人名、物件或节次':'检索本图地点、人物、物件'
+  el('filters').replaceChildren()
+  optionsForReading()
+  fullRows=[];placesWithItems=new Set()
+  el('trail').replaceChildren()
+  if(!available()){matchesBySite.clear();selectedRows=[];return}
+  const groups=reader()?[['all','全部'],['objects','旧物'],['heard','传闻与回想'],['tracks','行迹']]:
+    [['all','本图拟案'],['objects','遗物与物产'],['cave','遗府与洞天'],['vein','灵矿'],['other','其余线索']]
+  if(!groups.some(([key])=>key===mode))mode='all'
+  if(reader()){
+    fullRows=RECORDS.stories.filter(r=>r.n<=readTo)
+    const seen=new Set()
+    for(const r of fullRows)for(const code of r.items){
+      if(seen.has(code))placesWithItems.add(code)
+      seen.add(code)
+    }
+    if(mode==='tracks'){
+      fullRows=RECORDS.events.filter(e=>e.section&&e.section<=readTo).map(e=>({
+        n:e.section,site:e.point,title:e.place,people:e.who,kind:e.status,text:e.desc,items:[],
+        date:'年'+e.year+' · '+e.date,quote:e.quote,station:true
+      }))
+    }
+  }else fullRows=RECORDS.secrets.filter(r=>r.map===state.id)
+  for(const [key,label] of groups){
+    if(!reader()&&!fullRows.some(r=>inGroup(r,key)))continue
+    const b=btn(label,()=>{
+      mode=key;item='';pins=true;view='stories';el('find').value=''
+      prepareLog();choose()
+    },mode===key&&!item)
+    b.dataset.group=key
+    b.className='key';b.style.setProperty('--pin',pinColor[reader()?key:'author'])
+    el('filters').append(b)
+  }
+  pinButton();indexSites()
+}
+function inGroup(r,key){
+  if(key==='all'||key==='tracks')return true
+  if(reader())return key==='heard'?r.kind!=='见闻':r.items.length>0
+  const type=/灵矿|矿路/.test(r.kind)?'vein':/洞天|遗府|内境|遗址|遗迹|石窟/.test(r.kind)?'cave':
+    /遗物|灵植|残卷|信物|遗碑|旧契|灵虫|药圃|药窖|灵兽/.test(r.kind)?'objects':'other'
+  return key===type
+}
+function indexSites(){
+  matchesBySite.clear()
+  const term=query()
+  selectedRows=fullRows.filter(r=>(!item||r.items.includes(item))&&inGroup(r,mode)&&(!term||textFor(r).includes(term)))
+  for(const r of selectedRows){
+    if(!matchesBySite.has(r.site))matchesBySite.set(r.site,[])
+    matchesBySite.get(r.site).push(r)
+  }
+  el('summary').textContent=matchesBySite.size+' 地 · '+selectedRows.length+(mode==='tracks'?' 处次':authorBook()?' 条拟案':' 件事')+'　图钉数字为条数'
+  el('trail').replaceChildren()
+  if(item){
+    const close=btn('× '+item+' '+itemName(item),()=>{item='';el('find').value='';prepareLog();choose()})
+    close.className='clear';close.title='返回全部地点';el('trail').append(close)
+    for(const r of selectedRows){
+      const p=model.points.find(p=>p.name===r.site)
+      const b=btn((r.n?r.n+' · ':'')+r.site,()=>{wanted=r;show(p,true)})
+      b.title=r.title;el('trail').append(b)
+    }
+    if(authorBook())for(const row of RECORDS.secrets.filter(r=>r.map!==state.id&&r.items.includes(item))){
+      const code=item
+      el('trail').append(btn('图'+roman[row.map-1]+' · '+row.site,()=>{
+        go(row.map);if(!state.author){state.author=true;render()}
+        follow(code,row)
+      }))
+    }
+  }
+}
+function choose(){
+  const row=selectedRows.find(r=>r.site===query())||selectedRows.find(r=>r.site===selected?.name)||selectedRows.at(-1)
+  const p=model.points.find(p=>p.name===row?.site)
+  if(p&&zoom>1&&selected!==p){zoom=1;ox=oy=0}
+  wanted=row;show(p,false);el('sidebar').scrollTop=0
+}
+function follow(code,row){
+  item=code;mode='all';view='stories';el('find').value='';pins=true
+  prepareLog();wanted=row;show(model.points.find(p=>p.name===row.site),true)
+}
+function switchLog(){
+  const tabs=el('storyMode')
+  tabs.replaceChildren();tabs.hidden=!reader()||state.id!==10
+  el('entries').hidden=reader()&&state.id===10&&view!=='path'
+  el('log').hidden=!available()||(state.id===10&&view==='path')
+  if(!tabs.hidden){
+    for(const [key,title] of [['path','此人行程'],['stories','此地往事']]){
+      tabs.append(btn(title,()=>{view=key;switchLog()},view===key))
+    }
+  }
+}
+function drawLog(p){
+  const log=el('log')
+  log.replaceChildren();switchLog()
+  if(!available())return
+  const rows=matchesBySite.get(p?.name)||[]
+  const r=rows.includes(wanted)?wanted:rows.at(-1)
+  wanted=null
+  const history=reader()?'读至第'+readTo+'节':'作者拟案 · 非正文'
+  el('hint').textContent=''
+  if(!p&&view==='path'&&state.id===10)return
+  el('kind').textContent=history+(p?'　·　'+p.kind:'')
+  el('place').textContent=p?.name||(selectedRows.length?'点图钉查阅':'未找到相符记录')
+  const meta=!r?'试试其他地名、节次或类别。':(item?'沿物查事 · ':'')+rows.length+' 条'+(rows.length>1?' · 新近在前':'')
+  if(reader()){
+    let siteInfo=''
+    if(r&&p.name==='芦洲'&&readTo>=10)siteInfo='只记这回泊船的水域，石门渡随船而走。'
+    if(r&&p.name==='山脊路亭')siteInfo='石碾村去石颈的山路。图签只指路段。'
+    if(r&&p.name==='冬便桥')siteInfo='鱼篓湾往东二里，标的是当时的桥址。'
+    if(r&&p.name==='白鹭湾')siteInfo='旧河床上的人家。图签兼记湾里的几处场景。'
+    el('description').textContent=siteInfo
+    el('hint').textContent=(!r&&p&&readTo===lastSection)?'本次筛选没有事件。':meta
+  }else el('hint').textContent=r?'此处据图志与百物志拟设，尚未写到。':meta
+  if(reader()&&p&&readTo===lastSection){
+    const notes=txt('details','')
+    notes.append(txt('summary','底图原注 · '+p.name),txt('p',p.desc))
+    if(!r)notes.open=true
+    log.append(notes)
+  }
+  if(!r)return
+  el('popup').textContent=p.name+' · '+r.title+'　'+r.text
+  const ordered=rows.slice().reverse()
+  if(ordered[0]!==r){ordered.splice(ordered.indexOf(r),1);ordered.unshift(r);el('hint').textContent='选中条目置顶 · 共 '+rows.length+' 条'}
+  for(const entry of ordered){
+    const card=txt('article','');card.className='folio'
+    card.style.setProperty('--pin',inkFor([entry]))
+    if(entry.n)card.dataset.section=entry.n
+    card.append(txt('small',entry.map?'作者拟案　·　'+entry.kind:entry.date+'　·　'+entry.kind),
+                txt('h4',entry.title))
+    if(entry.people){
+      const who=txt('div',entry.people);who.className='who';card.append(who)
+    }
+    card.append(txt('p',entry.text))
+    const objects=txt('div','');objects.className='objects'
+    for(const id of entry.items){
+      const count=fullRows.filter(row=>row.items.includes(id)).length
+      const b=btn(itemName(id)+(count>1?' · '+count:'')+' ›',()=>follow(id,entry))
+      b.dataset.code=id;b.title='百物志 '+id+' · 追查同条相关场景';objects.append(b)
+    }
+    if(entry.items.length)card.append(objects)
+    if(entry.n){
+      const block=txt('blockquote',entry.quote);card.append(block)
+      const label=titleOf(entry.n)
+      if(el('still').hidden){
+        const ref=txt('span','原句出自'+label);ref.className='via';card.append(ref)
+      }else{
+        const link=txt('a','回读'+label+' ↗')
+        link.href='../修仙无渡·阅读版.html#s'+entry.n
+        link.target='_blank';link.rel='noopener';card.append(link)
+      }
+    }
+    log.append(card)
+  }
+  log.scrollTop=0
+}
+
+// 数字签沿引线错开，只画在交互层。以屏幕距离计算，缩放时不变成大块遮挡。
+function markSites(c,z){
+  marks=[]
+  if(!pins||!available()||!matchesBySite.size)return
+  const sx=x=>sw/2+ox+(x-800)*z, sy=y=>sh/2+oy+(y-450)*z
+  const pts=model.points.filter(p=>matchesBySite.has(p.name)&&sx(p.x)>=0&&sx(p.x)<=sw&&sy(p.y)>=0&&sy(p.y)<=sh)
+  const compact=sw<610&&zoom<1.8
+  const r=compact?8.5:sw<610?13:11
+  const boxes=model.points.filter(p=>p.labelBox).map(({labelBox:[x,y,w,h]})=>[sx(x),sy(y),w*z,h*z])
+  const near=(a,b,u,v,d)=>(a-u)**2+(b-v)**2<d*d
+  pts.sort((a,b)=>Number(b===selected)-Number(a===selected)||matchesBySite.get(b.name).length-matchesBySite.get(a.name).length)
+  for(const p of pts){
+    const ax=sx(p.x),ay=sy(p.y),rows=matchesBySite.get(p.name)
+    let best=Infinity,spot
+    for(let step=0;step<6;step++){
+      const radius=r*(1.52+step*1.08)
+      for(let i=0;i<16;i++){
+        const angle=(i*.125-.25)*Math.PI
+        let x=ax+radius*Math.cos(angle),y=ay+radius*Math.sin(angle)
+        if(x<r+2||x>sw-r-2||y<r+2||y>sh-r-2)continue
+        let cost=step*2+i*.01
+        if(marks.some(m=>near(x,y,m.x,m.y,r*2+2)))continue
+        if(pts.some(pt=>pt!==p&&near(x,y,sx(pt.x),sy(pt.y),r+3)))cost+=10
+        if(boxes.some(([u,v,w,h])=>x>u-r&&x<u+w+r&&y>v-r&&y<v+h+r))cost+=compact?3:7
+        if(cost<best){best=cost;spot={x,y}}
+      }
+      if(best<=(step+1)*2)break
+    }
+    if(spot)marks.push({...spot,ax,ay,p,rows,r})
+  }
+  c.save();c.setTransform(ratio,0,0,ratio,0,0)
+  for(const {x,y,ax,ay} of marks){
+    c.beginPath();c.moveTo(ax,ay);c.lineTo(x,y)
+    c.strokeStyle='#fff5d5ec';c.lineWidth=2.7;c.stroke()
+    c.strokeStyle='#604522';c.lineWidth=1;c.stroke()
+  }
+  for(const {x,y,p,rows,r} of marks){
+    c.beginPath();c.arc(x,y,r,0,Math.PI*2)
+    c.fillStyle=p===selected?'#aa3928':inkFor(rows);c.fill()
+    c.lineWidth=1.25;c.strokeStyle='#ffefbf';c.stroke()
+    c.font='bold '+(compact?10:13)+'px Georgia, serif';c.textAlign='center';c.textBaseline='middle'
+    c.fillStyle='#fffbe6';c.fillText(rows.length,x,y+.6,2*r-3)
+    if(reader()&&rows.some(important)){
+      c.save();c.translate(x+r*.78,y-r*.74);c.rotate(.785)
+      c.fillStyle='#e6ad42';c.fillRect(-3,-3,6,6);c.lineWidth=.9;c.strokeStyle='#714521';c.strokeRect(-3,-3,6,6);c.restore()
+    }
+  }
+  c.restore()
+}
+function pinHit(x,y){
+  let best=Infinity,point
+  for(const m of marks){
+    const d=Math.hypot(m.x-x,m.y-y)
+    if(d<best&&d<=m.r+3){best=d;point=m.p}
+  }
+  return point
+}
+function listing(){
+  const term=query()
+  if(available()){
+    indexSites()
+    const unlocked=reader()&&readTo===lastSection&&mode==='all'&&!item
+    const pts=model.points.filter(p=>matchesBySite.has(p.name)||(unlocked&&[p.name,p.kind,p.desc].some(t=>t.includes(term))))
+      .sort((a,b)=>Number(b.name===term)-Number(a.name===term)||Number(matchesBySite.has(b.name))-Number(matchesBySite.has(a.name)))
+    el('names').replaceChildren()
+    el('count').textContent=pts.length?'按图签查阅 · '+pts.length+' 处':'本次没有匹配图签'
+    for(const p of pts){
+      const rows=matchesBySite.get(p.name)
+      const b=btn(p.name,()=>{show(p,true);if(innerWidth>1100&&(term||zoom>1||p.hide))locate()},selected===p)
+      if(!rows){b.title='底图原注';el('names').append(b);continue}
+      b.style.setProperty('--pin',inkFor(rows));b.append(txt('i',rows.length))
+      b.title=rows.at(-1).title;el('names').append(b)
+    }
+  }else list()
+}
+
+function highlights(){
+  const base=el('examples')
+  base.replaceChildren()
+  if(!available())return
+  const quick=reader()?[
+    [1,'西水巷','三副棺'],[10,'芦洲','随船水街'],[34,'柳湾渡口','柳湾救人'],
+    [43,'船厂东场','一口锅'],[84,'山脊路亭','路亭茶钵'],[93,'武馆','试工旧布']
+  ]:RECORDS.secrets.filter(r=>r.map===state.id&&
+    (state.id!==5||['旧柜','沉舟坞','双面校船尺','结晶泉','钉山矿'].includes(r.site)))
+    .slice(0,5).map(r=>[null,r.site,r.site])
+  for(const [n,site,label] of quick){
+    if(n&&n>readTo)continue
+    const row=(reader()?RECORDS.stories:RECORDS.secrets).find(r=>r.site===site&&
+      (n?r.n===n&&(n!==93||r.items.includes('S61')):r.map===state.id))
+    if(!row)continue
+    const b=btn((n?n+' · ':'')+label,()=>{
+      mode='all';item='';view='stories';pins=true;el('find').value=''
+      prepareLog()
+      const p=model.points.find(pt=>pt.name===site)
+      wanted=row;show(p,true)
+      if(zoom>1&&innerWidth>1100)locate()
+    })
+    b.dataset.site=site;base.append(b)
+  }
+}
+
+function areas(){
+  const bar=el('areas')
+  bar.replaceChildren()
+  if(!reader())return
+  const zones=[['上游',270,165],['县城',1130,675],['鱼篓湾',880,188],['河梁',1400,180]]
+  if(readTo>=84)zones.push(['两县',365,355])
+  for(const [text,x,y] of zones){
+    bar.append(btn(text,()=>{
+      stage.classList.add('fine');resize()
+      zoom=clamp(610/sw*2.45,2.4,6);ox=(800-x)*scale();oy=(450-y)*scale();paint()
+      bar.scrollIntoView({block:'nearest'})
+    }))
+  }
+  bar.append(btn('全图',()=>{stage.classList.remove('fine');resize();zto(1)}))
+}
+
+
 function syncMenu(){
   const people=state.author?RECORDS.people:RECORDS.readers
   const person=el('person')
@@ -33,12 +385,14 @@ function syncMenu(){
     if(people.includes(name))person.value=name
   }
   el('jumpdate').options.length=1
-  optionList('jumpdate',years.filter(([y])=>state.author||y<=6||y===18||y===32).map(([y,t])=>[y+' 年 · '+t,y]))
+  const dates=years.filter(([y])=>state.author||y<=6||y===18||y===32)
+  optionList('jumpdate',dates.map(([y,t])=>[reader()?y+' 年':y+' 年 · '+t,y]))
 }
 syncMenu()
 const nav=el('tabs')
 names.forEach((name,i)=>{
-  let b=btn('',()=>go(i+1))
+  let b=btn('',()=>navigate(i+1))
+  if(i>=2&&i<=6)b.dataset.private='1'
   b.append(txt('small',two(i+1)),document.createTextNode(name))
   b.title=MAPS[i+1][0];nav.append(b)
 })
@@ -49,7 +403,7 @@ function filterRecords(){
   if(end*12+(last||12)<y*12+(m||1)){end=y;last=m;el('toYear').value=y;el('toMonth').value=m}
   state.end=end;state.last=last
   state.period=label(y,m)+(range?' 至 '+label(end,last):'')
-  const people=RECORDS.events.filter(e=>e.who===who&&(author||e.layer!=='规划'))
+  const people=RECORDS.events.filter(e=>e.who===who&&(author||e.layer!=='规划'&&(!local()||e.section<=readTo)))
   state.all=people.filter(e=>e.year===y)
   const between=e=>{
     if(e.month===0)return e.year>=y&&e.year<=end
@@ -63,8 +417,12 @@ function filterRecords(){
 function go(id,preview=false){
   if(!(id>=1&&id<=10))id=1
   state.id=id
+  mode='all';item='';view=id===10?'path':'stories';pins=true;wanted=null
+  atlasPreview=preview
+  if(preview)readTo=lastSection
   state.author=MAPS[id][3]==='作者'
   let [y,m]=defaultDate[id]
+  if(local()&&!preview){const anchor=RECORDS.sections[readTo-1];y=anchor.year;m=anchor.lastMonth}
   if(id===10&&preview){y=5;m=0;el('person').value='田有秧'}
   else if(id===10)el('person').value='陆槐'
   el('year').value=y;el('month').value=m;el('toYear').value=y;el('toMonth').value=0
@@ -74,7 +432,7 @@ function go(id,preview=false){
 }
 window.addEventListener('hashchange',()=>{
   if(location.hash==='#notes'){el('notes').open=true;el('notes').scrollIntoView();return}
-  if(Number(location.hash.slice(1))!==state.id)go(Number(location.hash.slice(1)))
+  if(Number(location.hash.slice(1))!==state.id)navigate(Number(location.hash.slice(1)))
 })
 function render(reset=false){
   syncMenu()
@@ -82,19 +440,25 @@ function render(reset=false){
 
   state.year=dateValue('year');el('year').value=state.year
   state.month=+el('month').value;state.who=el('person').value
+  if(reader()&&!RECORDS.events.some(e=>e.who===state.who&&e.section&&e.section<=readTo)){
+    state.who='陆槐';el('person').value=state.who
+  }
   state.range=el('range').checked&&state.id===10
   let {id,year,month,author}=state
   filterRecords()
+  state.cutoff=reader()?readTo:lastSection
+  state.restricted=reader()&&readTo<lastSection
+  state.preview=!!atlasPreview
   source.width=3200;source.height=1800
   const c=source.getContext('2d')
   c.scale(2,2);model=compose(c,state,art)
   if(model.errors.length)console.warn(model.errors.join('、'))
   el('tracking').hidden=id!==10;el('until').hidden=!state.range
   el('title').textContent='图'+roman[id-1]+'　'+MAPS[id][0]
-  el('stamp').textContent=id===10?(author?'正文 · 作者年鉴':'正文 · 一百节'):MAPS[id][3]==='作者'?'作者规划':'凡土 · 含拟设'
+  el('stamp').textContent=reader()?'已读至第 '+readTo+' 节':author?'作者拟案':'凡土 · 含拟设'
   el('author').setAttribute('aria-pressed',String(author))
   el('author').textContent=author?'作者层 · 开':'作者层 · 关'
-  el('author').hidden=!([3,4,5,6,7,10].includes(id))
+  el('author').hidden=id===8
   el('still').href=two(id)+'.png'
   Array.from(nav.children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i+1===id)))
   el('legend').replaceChildren()
@@ -103,13 +467,19 @@ function render(reset=false){
     chip.style.background=color;item.prepend(chip);el('legend').append(item)
   }
   el('caption').textContent=model.subtitle
-  if(reset){zoom=1;ox=oy=0}
+  if(reset){zoom=1;ox=oy=0;stage.classList.remove('fine')}
   const prior=reset?defaultPoint[id]:selected?.name
   selected=null
+  prepareLog();highlights();areas()
   if(id===10)timeline()
-  const lead=id===10?model.points.find(p=>p.active):model.points.find(p=>p.name===prior)
+  const here=readTo>1&&reset?selectedRows.find(r=>r.n===readTo):null
+  const lead=id===10?model.points.find(p=>p.active):model.points.find(p=>p.name===(here?.site||prior))
   el('sidebar').scrollTop=0
-  show(lead||(id===10?null:model.points[0]),false,true)
+  let first=lead||(id===10?null:model.points[0])
+  if(available()&&view==='stories'&&!matchesBySite.has(first?.name)){
+    first=model.points.find(p=>p.name===selectedRows.at(-1)?.site)
+  }
+  show(first,false,true)
   resize()
 }
 function timeline(){
@@ -119,7 +489,7 @@ function timeline(){
   el('months').replaceChildren()
   for(let i=1;i<=12;i++){
     const a=all.filter(e=>e.month===i)
-    let b=btn(months[i-1]+'月',()=>{el('month').value=i;el('chapter').value='';el('range').checked=false;render()},i===month&&!range&&!state.section)
+    let b=btn(months[i-1]+'月',()=>{view='path';el('month').value=i;el('chapter').value='';el('range').checked=false;render()},i===month&&!range&&!state.section)
     b.append(txt('i',a.length?a.length+' 处次':'无记录'))
     b.title=a.map(e=>e.status+' · '+e.place).join(' / ')
     el('months').append(b)
@@ -149,6 +519,7 @@ function pointFor(e){
 }
 function show(p,scroll=false,initial=false){
   selected=p
+  if(!initial&&reader())view='stories'
   el('kind').textContent=p?.kind||'行踪月簿'
   el('place').textContent=p?.name||state.who
   let desc=p?.desc||'该时段没有确切落点，可选全年或其他人物。'
@@ -158,6 +529,7 @@ function show(p,scroll=false,initial=false){
   }
   el('description').textContent=desc
   el('popup').textContent=p?p.name+'　'+p.desc:''
+  el('hint').textContent=''
   el('focus').disabled=!p;el('links').replaceChildren()
   if(p){
     const targets=[]
@@ -168,6 +540,7 @@ function show(p,scroll=false,initial=false){
     if(state.id===8)targets.push([10,p.name])
     for(const [id,n] of targets)el('links').append(btn('看'+MAPS[id][0]+' ›',()=>{
       const keepDate=state.id===8&&id===10, {year,month}=state
+      if([3,4,5,6,7].includes(id)&&!state.author){navigate(id);return}
       go(id)
       if(keepDate){el('year').value=year;el('month').value=month;render()}
       const dest=model.points.find(v=>v.name===n)
@@ -176,11 +549,11 @@ function show(p,scroll=false,initial=false){
     if(p.goYear!=null)el('links').append(btn('转至第 '+p.goYear+' 年',()=>{el('year').value=p.goYear;el('month').value=0;render()}))
   }
   if(state.id!==10)el('entries').replaceChildren()
-  list()
+  drawLog(p);listing()
   if(!initial)paint()
   if(scroll&&!document.fullscreenElement){
     el('sidebar').scrollTop=0
-    if(innerWidth<=1100&&el('detail').getBoundingClientRect().bottom>innerHeight)el('detail').scrollIntoView({block:'nearest'})
+    if(innerWidth<=1100)el('sidebar').scrollIntoView({block:'start'})
   }
 }
 function list(){
@@ -216,6 +589,7 @@ function paint(){
     c.strokeStyle='#fff5cd';c.lineWidth=4/z;c.stroke()
     c.strokeStyle='#a83422';c.lineWidth=2/z;c.stroke()
   }
+  markSites(c,z)
   el('scale').textContent=Math.round(zoom*100)+'%'
 }
 function zto(n,x=sw/2,y=sh/2){
@@ -238,10 +612,14 @@ function gesture(){
 }
 function hit(e){
   const [cx,cy]=xy(e),s=scale(),x=(cx-ox-sw/2)/s+800,y=(cy-oy-sh/2)/s+450
+  const pin=pinHit(cx,cy)
+  if(pin)return pin
   const dist=p=>Math.hypot(p.x-x,p.y-y)
   return model.points.find(p=>contains(p.rect||p.labelBox,x,y))||
     model.points.filter(p=>dist(p)<Math.min(43,Math.max(12,18/s))).sort((a,b)=>dist(a)-dist(b))[0]
 }
+// 移到详情后，浏览器合成的点击可能落到原指尖下刚移来的另一个地名上。
+stage.addEventListener('touchstart',e=>{if(e.target===canvas)e.preventDefault()},{passive:false})
 stage.onpointerdown=e=>{
   if(e.target!==canvas)return
   stage.setPointerCapture(e.pointerId)
@@ -276,7 +654,7 @@ stage.onkeydown=e=>{
 }
 el('plus').onclick=()=>zto(zoom*1.4)
 el('minus').onclick=()=>zto(zoom/1.4)
-el('home').onclick=()=>zto(1)
+el('home').onclick=()=>{stage.classList.remove('fine');resize();zto(1)}
 el('focus').onclick=locate
 el('full').hidden=!document.fullscreenEnabled
 el('full').onclick=()=>stage.requestFullscreen()
@@ -285,11 +663,16 @@ el('less').onclick=()=>zto(zoom/1.4)
 el('more').onclick=()=>zto(zoom*1.4)
 for(const field of ['year','toYear'])el(field).onkeydown=e=>{if(e.key==='Enter')el(field).blur()}
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)resize()})
-el('find').oninput=list
+el('find').oninput=()=>{
+  if(!available()){list();return}
+  item='';pins=true;view='stories';prepareLog();choose()
+}
 el('find').onkeydown=e=>{if(e.key==='Enter')el('names').firstElementChild?.click()}
 function focusSection(){
   const id=+el('chapter').value
   if(!id){render();return}
+  if(reader())readTo=id
+  mode='all';item='';view='path';atlasPreview=false
   const all=RECORDS.events.filter(e=>e.section===id)
   let path=all.filter(e=>e.who===el('person').value)
   if(!path.length)path=all.filter(e=>e.who===all[0].who)
@@ -302,6 +685,7 @@ function focusSection(){
 }
 el('chapter').onchange=focusSection
 for(let key of ['year','month','range','person','toYear','toMonth'])el(key).onchange=()=>{
+  if(state.id===10)view='path'
   if(key==='person'&&state.section&&RECORDS.events.some(e=>e.section===state.section&&e.who===el('person').value)){
     focusSection();return
   }
@@ -309,11 +693,17 @@ for(let key of ['year','month','range','person','toYear','toMonth'])el(key).onch
 }
 el('jumpdate').onchange=()=>{
   if(el('jumpdate').value==='')return
+  if(state.id===10)view='path'
   el('chapter').value='';el('year').value=el('jumpdate').value;el('jumpdate').value='';el('month').value=0;el('range').checked=false;render(true)
 }
 el('author').onclick=()=>{
-  if(state.id!==10){go(1);return}
-  state.author=!state.author;render(true)
+  if([3,4,5,6,7].includes(state.id)){go(8);return}
+  const toggle=()=>{
+    state.author=!state.author;mode='all';item='';el('find').value=''
+    if(state.id===10){view='path';el('chapter').value=''}
+    render(true)
+  }
+  if(!state.author)lock(toggle);else toggle()
 }
 function sheet(k=2){
   const {id,year,month,entries,who,all,period,author}=state
@@ -329,7 +719,7 @@ function sheet(k=2){
   word(MAPS[id][0],120,65,40,INK,'left')
   word('修 仙 无 渡　·　人 界 图 志',840,62,24,INK)
   word((id===10?who+'　':'')+(id===10?period:label(year,month)),1637,51,23,INK,'right','',700,460)
-  word(author?'作 者 层　·　含 后 期 规 划':id===10?'正 文　·　前 五 章 一 百 节':'凡 土　·　含 制 图 拟 设',1637,82,16,RUBY,'right')
+  word(author?'作 者 层　·　含 后 期 规 划':id===10?'正 文　·　读 至 第 '+readTo+' 节':'凡 土　·　含 制 图 拟 设',1637,82,16,RUBY,'right')
   c.drawImage(source,40,110,1600,900);c.strokeStyle=INK;c.strokeRect(40,110,1600,900)
   let x=50
   for(const [s,col] of model.legend){
@@ -364,7 +754,8 @@ el('export').onclick=()=>{
 window.atlas={goto:go,png:k=>sheet(k).toDataURL('image/png'),get model(){return model},get state(){return state},get selected(){return selected}}
 art.onload=()=>{
   const start=Number(location.hash.slice(1))||1
-  go(start);new ResizeObserver(resize).observe(stage);window.ready=true
+  if([3,4,5,6,7].includes(start)){go(1);navigate(start)}else go(start)
+  new ResizeObserver(resize).observe(stage);window.ready=true
 }
 art.onerror=()=>{el('description').textContent='底图读取失败，请核对同目录内的 earth.js 或打开静态预览。'}
 art.src=EARTH.art

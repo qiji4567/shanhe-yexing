@@ -1,4 +1,4 @@
-"""按《修仙无渡》行踪底表和书稿生成第十图的数据。只用 Python 3 标准库。"""
+"""按《修仙无渡》行踪底表和书稿生成行迹、地点事件与作者拟案。只用 Python 3 标准库。"""
 import argparse
 import csv
 import json
@@ -198,6 +198,110 @@ def stations(route, places):
         yield dict(place=scene, point=point, status=status)
 
 
+def gazette_items(file: Path, refs) -> dict:
+    """图中只带读到当节能认的物名。正文未见的条目排在末节之后。"""
+    script = re.search(r'<script\b[^>]*\bid="book"[^>]*>(.*?)</script>', file.read_text(encoding='utf-8'), re.S)
+    if not script:
+        raise ValueError('百物志缺少 book 数据')
+    # 同条兼记前因后果时，短名只写早先所知。原名已简明的沿用。
+    names = dict(
+        W10='跟车试脚', W11='船舱让步', A04='浆洗的衣裳', A11='枯涨两图', D22='行图疑笔',
+        A23='兑酒红印', A53='小毡帽', A57='拉船工钱', P32='鸡蛋面',
+        B10='请证人吃饭', B30='小银镯', Q04='五毒兜与欠条', Q30='银镯花样', Q35='一声应答',
+        R02='空桶与回担', R05='压舱草漆封', R16='申家打的铜镯', R17='井字筹的双圈', R24='半间空灶', R25='银边碗',
+        R26='长顺保单', R32='船板的回响', C17='锅沿刻字', C27='杉木月牙记', C28='板上脚印',
+        C36='蚕箔与细木格', B38='艄公拒渡', B39='洇色的青布', B42='弯银簪', B52='孔雀尾灯',
+        Q60='谷种试芽', Q64='十二斗谷', Q66='两根肋木', Q69='苏家悔婚书', Q70='同名的两条船',
+        D19='一年渡帖', Q78='渡钱木牌', Q80='九斤的旧鞋', Q81='两只银脚', Q84='釉骡',
+        Q87='青布试色', Q88='船上的卷席', Q89='每月六斗米',
+        S04='探石眼的六枚钱', S07='三行字', S10='藕灰袄', S11='鸡笼门骨栓', S12='路亭旧茶钵',
+        S13='两人一件袄', S15='抬伤褥', S17='修鸡笼门', S19='白花桐下的鸭子', S21='小划子',
+        S22='揽客五十文', S23='黄杨枝', S29='溜冰门板', S30='床板院门', S31='碗眼泥环',
+        S34='横木下的鹿皮', S35='桥北二十四张排', S37='狮眼里的工钱', S41='一匣水团',
+        S42='陶算盘与分红', S43='鸭嘴木样', S44='木盆轿', S47='六个油枯团子', S48='八角井栏坯',
+        S51='凿眼与歪杠', S52='赶马人手里的红布', S53='六十石米', S55='人脸碗', S56='借住的船篷',
+        S57='记工绳结', S59='小井栏', S61='红线锁边的旧布样')
+    # f 里靠前的节次有时只提了前因，如 97 的大井栏并非 100 的小井栏。
+    later = dict(A23=3, A53=6, C27=44, R17=53, R24=56, R26=56, D19=79, Q70=77,
+                 Q78=80, Q84=80, Q88=80, S11=84, S13=84, S22=88, S30=91, S31=91, S59=100)
+    out = {}
+    for x in json.loads(script[1])['items']:
+        code = x['id']
+        if code not in refs:
+            continue
+        if code in out:
+            raise ValueError('重复物号 ' + code)
+        first = 20 * len(CHAPTERS) + 1
+        if x['s'] in ('正文', '传闻'):
+            chapters = [int(s) for s in x['f'].split(',')]
+            first = later.get(code, min(chapters))
+            if first not in chapters or not 1 <= first <= 20 * len(CHAPTERS):
+                raise ValueError('物件节次须复核 ' + code)
+        out[code] = {'name': names.get(code, x['n']), 'first': first}
+    if refs - out.keys():
+        raise ValueError('百物志没有物号 ' + ','.join(sorted(refs - out.keys())))
+    return out
+
+
+def gazette(data, places, rows, bodies):
+    """旁证与到场分开。人物的年鉴绝不参与正文图钉。"""
+    raw = (HERE / '行踪说明.md').read_text(encoding='utf-8')
+    def records(head, size):
+        start = raw.index(head)
+        table = raw[start:].split('\n\n', 1)[0].splitlines()[2:]
+        require(table, '缺表 ' + head)
+        for line in table:
+            cells = [v.strip() for v in line.strip('|').split('|')]
+            require(len(cells) == size and all(cells), '地名簿缺列 ' + line[:28])
+            yield cells
+
+    saved = None
+    if not rows:
+        saved = json.loads(OUTPUT.read_text(encoding='utf-8').split(' = ', 1)[1].rstrip(';\n'))
+    stories, secrets, refs = [], [], set()
+    def codes(s):
+        ids = [] if s == '-' else s.split(',')
+        require(len(set(ids)) == len(ids) and all(re.fullmatch(r'[A-Z]\d{2}', x) for x in ids), '物号有误 ' + s)
+        refs.update(ids)
+        return ids
+    for row in records('|节|图点|小题|人物|所见所闻|物号|性质|时段|原句|', 9):
+        sid, site, title, people, text, ids, kind, when, quote = row
+        n = int(sid)
+        prev = stories[-1]['n'] if stories else 0
+        require(n in (prev, prev+1)
+                and 1 <= n <= len(data['sections']), '事件节次错序 ' + sid)
+        require(site in places and site != '石门渡', '无图点或误钉船街 ' + site)
+        require(kind in ('见闻','传闻','回忆','转述'), '错层 ' + title)
+        require(8 <= len(quote) <= 65 and (not bodies or quote in bodies[n][1]), '原句不符 ' + sid + title)
+        if when == '-':
+            if rows:
+                when = '年' + rows[n-1][1] + ' · ' + rows[n-1][2]
+            else:
+                when = saved['stories'][len(stories)]['date']
+        else:
+            span = data['sections'][n-1]
+            require(re.fullmatch(r'年[0-6] · .+', when) and span['start'] <= int(when[1]) <= span['year'],
+                    '地名簿时段不符 ' + title)
+        stories.append(dict(n=n, site=site, title=title, people=people, text=text, items=codes(ids),
+                            kind=kind, date=when, quote=quote))
+    require(len({(r['n'], r['site'], r['title']) for r in stories}) == len(stories)
+            and stories[-1]['n'] == len(data['sections']), '地名簿有缺节或重条')
+    for sid, site, title, kind, text, ids in records('|图|图点|小题|类别|作者拟案|物号|', 6):
+        require(int(sid) in (1,2,3,4,5,6,7,9), '拟案不得落入正文图')
+        secrets.append(dict(map=int(sid), site=site, title=title, kind=kind, text=text, items=codes(ids)))
+    require(len({(r['map'], r['site']) for r in secrets}) == len(secrets), '同一图点重复登记')
+    index = HERE.parent / '05 百物志' / 'index.html'
+    if index.is_file():
+        items = gazette_items(index, refs)
+    else:
+        require(saved, '全稿校对须保留相邻的百物志')
+        items = saved['items']
+    for r in stories:
+        require(all(items[i]['first'] <= r['n'] for i in r['items']), '物名早于正文 ' + r['title'])
+    data.update(stories=stories, secrets=secrets, items=items)
+
+
+
 def build(sections, bodies=None, rows=None, audit=False):
     places = set(re.findall(r"^    \['([^']+)',\d+,\d+,", (HERE / 'local.js').read_text(encoding='utf-8'), re.M))
     events, group, seen = [], 0, set()
@@ -233,10 +337,17 @@ def build(sections, bodies=None, rows=None, audit=False):
         events.append(dict(who=who, year=1800, month=0, date='', section=None, place='潮门', point='潮门',
                            status='途中', ref='长线年表·第三次大潮', layer='规划', desc=desc))
     notes = [dict(who=w, year=y, month=0, desc=d) for w, y, d in NOTES]
-    return dict(people=READERS+AUTHORS, readers=READERS, sections=sections, events=events, notes=notes)
+    data = dict(people=READERS+AUTHORS, readers=READERS, sections=sections, events=events, notes=notes)
+    gazette(data, places, rows, bodies)
+    return data
 
 
 def tests(data):
+    rows = data['stories']
+    for code, n, place in [('S12', 84, '山脊路亭'), ('S61', 93, '武馆')]:
+        require([(r['n'],r['site']) for r in rows if code in r['items']] == [(n,place)], code+'伏笔错位')
+    require(any(r['site']=='旧柜' and r['map']==5 and '借据' in r['text'] for r in data['secrets']), '拟设旧柜缺项')
+    require(all(r['site']=='芦洲' for r in rows if '拆街' in r['title']), '船街落点有误')
     events = data['events']
     require({e['section'] for e in events if e['section']} == set(range(1, 1+20*len(CHAPTERS))), '有整节未收')
     for name in READERS:
@@ -294,6 +405,8 @@ def main():
         raw = OUTPUT.read_text(encoding='utf-8')
         data = build(json.loads(raw.split(' = ',1)[1].rstrip(';\n'))['sections'])
     tests(data)
+    print('按地查阅 · %d 条正文事件，%d 地，另列 %d 条作者拟案。' % (
+        len(data['stories']), len({r['site'] for r in data['stories']}), len(data['secrets'])))
     if args.check:
         require(OUTPUT.read_text(encoding='utf-8') == encode(data), '行踪数据需更新，请重新生成。')
     if not (args.check or args.self_test or args.audit or args.complete):

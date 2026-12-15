@@ -88,10 +88,84 @@ footer{margin:10px 0 36px}
 [hidden]{display:none!important}
 @media(max-width:1100px){nav{grid-template-columns:repeat(5,1fr)}nav button{padding:8px 0}nav button small{display:inline;margin-right:4px}.layout{grid-template-columns:1fr;gap:12px}aside{max-height:none}#window{max-height:74vh}.bar{gap:10px}.mast{padding-top:12px;padding-bottom:12px}}
 @media(max-width:650px){body{font-size:14px}.mast{gap:0}h1{gap:10px}h1 small{font-size:14px}.shelf{display:none}nav button{font-size:13px;padding:6px 0;min-height:43px}nav button small{display:block;font:11px Georgia;margin:0 0 2px}.controls{gap:5px}button,select,input{padding:6px 8px;min-height:41px}#window{aspect-ratio:16/9}#months{display:grid;grid-template-columns:repeat(6,1fr)}.tools{gap:5px}.tools .row{gap:4px}figcaption{font-size:14px}.tools button{font-size:13px;min-width:36px}#legend{gap:5px 12px}#names button{min-height:40px}aside{padding:12px}.tools #scale{width:38px}.bar{padding:10px 0}#timebar{gap:5px}}
+/* 沿河查事。窄屏时在图下读条，地图仍可双指缩放。 */
+#tabs button[data-private] small::after{content:" · 稿";color:var(--red);letter-spacing:0;font:11px var(--song)}
+#guide{color:#ffefbd;border-color:#c1a267;background:#204b44;font-weight:600;letter-spacing:.05em}
+#guide:hover{background:#305c54}
+#sieve{margin:0 0 12px;border-block:1px solid var(--line);padding:8px 0;gap:9px 14px}
+#sieve button,#sieve select{font-size:14px;min-height:36px}
+#sieve button{border-radius:4px;padding:4px 10px}
+#sieve .key,#groupKey{display:inline-flex;align-items:center;gap:6px}
+.key:before,#groupKey:before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;box-shadow:0 0 0 1px #efe2bb;background:var(--pin)}
+#groupKey:before{background:#a0742d;border-radius:1px;transform:rotate(45deg);margin-right:2px}
+#sieve .minor{margin-left:auto;color:#624827}
+#groupKey{font-size:13px;color:#775120}
+#progressBlock{gap:6px}
+#progressBlock label{font-size:15px}
+#sieve #readAll{border:0;background:none;color:#89402b;padding:0 4px;text-decoration:underline;text-underline-offset:4px}
+#pins[aria-pressed=true]{background:none;color:var(--text);border:1px dashed #927852}
+#log:not(:empty){padding-top:12px}
+#log h4{margin:5px 0 6px;font:700 19px/1.45 var(--song)}
+#log .folio{border-left:1px solid #bfaa78;margin:0 0 0 4px;padding:0 0 18px 15px;position:relative}
+.folio:before{content:"";position:absolute;left:-5px;top:.48em;width:9px;height:9px;border-radius:50%;background:var(--pin);outline:2px solid #fcf8ee}
+.folio small{color:#7f422e;font-size:12px}
+.folio p{font:16px/1.75 var(--song);margin:6px 0}
+.folio .who,.via{color:#48635a;font-size:13px;line-height:1.7}
+.folio blockquote{font:15px/1.7 var(--song);background:#eae4d0;color:#493711;margin:8px 0;padding:6px 9px}
+#log button{font-size:13px;padding:4px 8px;min-height:34px;line-height:1.4}
+#log .objects{display:flex;gap:5px;flex-wrap:wrap}
+#log .objects button{background:#f7e9c8;border-color:#cfad70;color:#764127}
+#log .objects button:hover{background:#f0d296}
+#log a{color:#8c3523;font-size:13px;display:inline-block;padding-top:5px}
+#trail{display:flex;flex-wrap:wrap;gap:5px}
+#trail:not(:empty){padding-top:10px}
+#trail button{font-size:13px;padding:4px 7px;min-height:34px}
+#trail .clear{background:#e6dac0}
+#storyMode{margin-bottom:12px;gap:8px}
+#detail{padding:9px 0 11px}
+#place{line-height:1.46}
+#hint{margin-top:6px}
+#hint:empty{display:none}
+#names button{display:flex;align-items:center;gap:5px}
+#names i{background:var(--pin);color:white;font:12px Georgia,serif;min-width:20px;padding:3px;border-radius:10px}
+#stamp{letter-spacing:.04em}
+dialog{padding:22px;background:#f8f1de;color:var(--text);border:1px solid var(--line);width:min(370px,90vw)}
+dialog::backdrop{background:#0e2521aa}
+dialog h3{font-size:21px}dialog p{margin:9px 0 19px}
+#lock .row{justify-content:end}
+@media(min-width:1101px){.layout{grid-template-columns:minmax(0,1fr) clamp(314px,25%,405px);gap:17px}
+aside{max-height:max(540px,calc(100vh - 266px))}}
+@media(max-width:1100px){#sidebar{display:flex;flex-direction:column}#log:not(:empty){max-height:70vh;overflow-y:auto}#sieve .minor{flex:1 0 215px}}
+@media(max-width:650px){#guide{font-size:13px;padding:6px;min-height:36px}.mast{gap:8px}h1{font-size:21px;gap:7px}h1 small{font-size:13px;letter-spacing:.04em}
+#sieve{gap:6px 9px}#sieve button,#sieve select{padding:4px 7px;min-height:36px;font-size:13px}
+#sieve .minor{flex:auto;margin:0;font-size:12px}#filters{gap:5px}#log button,#trail button{min-height:39px}#log a{padding-block:8px}
+#groupKey{font-size:12px}#stamp{margin:0}#tabs button[data-private] small::after{font-size:10px}
+#detail{scroll-margin-top:8px}#months button i{font-size:11px}#month,#jumpdate,#chapter{max-width:100%}
+#window:has(#canvas){aspect-ratio:16/10}}
+@media(max-width:360px){h1 .seal{display:none}#guide{font-size:12px}#filters{gap:4px}}
+#examples:not(:empty){margin-top:11px;gap:5px 8px}
+#examples button{font-size:13px;border:1px solid #bcb18d;background:#ede5d1;color:#523821;min-height:34px;padding:4px 8px}
+#examples button:hover{background:#dfd1ac}
+#trail{max-height:135px;overflow:auto}
+#storyMode button{font-size:14px;min-height:34px}
+@media(max-width:650px){#examples button{min-height:37px}#legend{padding:7px 0}figcaption{font-size:13px;padding:6px 0}}
+#areas{display:none}
+@media(max-width:720px){
+ #areas:not(:empty){display:flex;margin:0 0 9px;gap:5px}
+ #areas button{font-size:13px;min-height:36px;padding:4px 9px;flex:auto}
+ #window.fine{aspect-ratio:1.22}
+ #window:fullscreen{aspect-ratio:auto}
+ #window.fine:fullscreen{height:100vh}
+ #window.fine+#examples button{font-size:12px}
+ #tools{margin:9px 0}
+}
+#guide{margin-left:auto;margin-right:14px}
+@media(max-width:650px){#guide{margin-right:0}}
+
 </style>
 </head>
 <body>
-<header><div class="mast"><h1><span class="seal" aria-hidden="true">山河<br>图记</span><small>修仙无渡</small>人界图志</h1><div class="shelf">七洲　四十八国　十图 <a href="README.md">图目与凡例</a></div></div></header>
+<header><div class="mast"><h1><span class="seal" aria-hidden="true">山河<br>图记</span><small>修仙无渡</small>人界图志</h1><button id="guide">沿河查事 ›</button><div class="shelf">七洲　四十八国　十图 <a href="README.md">图目与凡例</a></div></div></header>
 <main>
 <nav aria-label="十幅舆图" id="tabs"></nav>
 <div class="bar"><div class="row"><h2 id="title">人界全境</h2><span id="stamp"></span></div>
@@ -108,21 +182,34 @@ footer{margin:10px 0 36px}
 <div id="until" class="row" hidden><label for="toYear">至</label><input id="toYear" type="number" min="-10000" max="30000" value="0"><select id="toMonth" aria-label="截止月份"></select></div>
 <span class="minor" id="tracknote"></span>
 </div><div id="months" aria-label="本年每月行踪"></div></section>
+<section id="sieve" class="row" aria-label="按地点查事与旧物" hidden>
+  <div id="progressBlock" class="row"><label for="readTo">读至</label><select id="readTo" aria-label="只看已读到的节次"></select>
+    <button id="readAll">读完五章</button></div>
+  <div id="filters" class="row" aria-label="查阅类别"></div>
+  <span id="groupKey">有关联旧物</span>
+  <button id="pins" aria-pressed="true">隐去图钉</button>
+  <span id="summary" class="minor" aria-live="polite"></span>
+</section>
+<dialog id="lock" aria-labelledby="warning"><form method="dialog">
+<h3 id="warning">打开作者层？</h3><p>这里有后期人物、洞天与宝物的拟案，可能透露后文。返回洄水可按原进度继续看。</p>
+<div class="row"><button value="back" autofocus>留在读者层</button><button class="solid" value="enter">查看作者拟案</button></div></form></dialog>
 <div class="layout">
-<figure>
+<figure><div id="areas" class="row" aria-label="放大一带"></div>
 <div id="window" role="group" tabindex="0" aria-label="舆图。用方向键平移，加减键缩放，零键复位。"><canvas id="canvas">请启用脚本，或查看目录下对应的 PNG 预览。</canvas><div id="floating"><button id="less" aria-label="缩小">−</button><button id="more" aria-label="放大">＋</button><button id="exit">退出全屏</button></div><div id="popup"></div></div>
-<div id="legend"></div><figcaption id="caption"></figcaption>
+<div id="examples" class="row"></div><div id="legend"></div><figcaption id="caption"></figcaption>
 <div class="tools" id="tools"><div class="row"><button id="minus" aria-label="缩小">−</button><span id="scale"></span><button id="plus" aria-label="放大">＋</button><button id="home">复位</button><button id="full">全屏</button></div>
 <div class="row"><button id="focus">定位</button><button id="export" class="solid">导出整图</button></div></div>
 </figure>
 <aside id="sidebar"><input type="search" id="find" placeholder="检索本图地点、人物、物件" aria-label="检索本图">
-<div id="detail" aria-live="polite"><div id="kind"></div><h3 id="place"></h3><p id="description"></p><div id="links" class="row"></div></div>
-<div id="entries"></div><div id="count"></div><div id="names"></div>
+<div id="trail"></div><div id="detail" aria-live="polite"><div id="kind"></div><h3 id="place"></h3><p id="description"></p><div id="hint" class="minor"></div><div id="links" class="row"></div></div>
+<div class="row" id="storyMode" hidden></div><div id="log"></div><div id="entries"></div><div id="count"></div><div id="names"></div>
 </aside></div>
 <details id="notes"><summary>读图凡例与纪年</summary>
-<p>年零为雍宁二十六年。以正月换年，二月初七开篇。选图即换到该图的典型年月。凡土诸图只述地理、人事，三至七图含后期设定，点入即展开作者层。关闭作者层可回到凡土。未在正文和现行总纲写定的范围、国名、纪年均为制图拟设。</p>
+<p>年零为雍宁二十六年。以正月换年，二月初七开篇。第八、十图按阅读进度切换，其余地图先显示典型年月。凡土诸图只述地理、人事，三至七图含后期设定，第一次进入前会询问。关闭作者层可回到凡土。未在正文和现行总纲写定的范围、国名、纪年均为制图拟设。</p>
 <p>滚轮、双指或加减键缩放。拖动或用方向键平移。点图上标记或下方地名查详情，点「定位」放大。导出保留所选年月与行踪，重排为高清整图。手机横屏更便于读长幅。</p>
-<p>第十图收前五章一百节。可按节跳转查看证句。第五章的石颈、白鹭湾等地另绘两县小图，虚线示旧道，试水只记当次。虚线仅示同段先后，细小场景借附近图签定位。区间按首尾月份计，月不详另记入年鉴。空月不沿用上月位置。作者层另有三位后期人物，选择全年可读年鉴。</p>
+<p>「沿河查事」从第 1 节开始。数字签记各地所选类别的条数，金菱标出重点旧物或多次出现的物号。点物名可追查同条相关事件，不能凭同类物件认定物主。芦洲的记号是当夜泊船的水域。地点簿按已读范围汇总，底图水情按上方年月显示。</p>
+<p>第十图的「此人行程」按当前人物与年月筛选。「此地往事」合列各人至所读节次的见闻。按节跳转会把进度调到所选节。切换到作者层可读后期拟案，未写明的事不算实录。</p>
+<p>第十图收前五章一百节。可按节跳转查看证句。第五章另绘两县小图。虚线仅示同段先后，细小场景借附近图签定位。区间按首尾月份计，月不详另记入年鉴。空月不沿用上月位置。作者层另有三位后期人物，选择全年可读年鉴。</p>
 </details>
 <footer>《修仙无渡》　·　人界图志　　<a href="README.md">图目与国名索引</a>　　<a id="still" href="01.png">本图静态预览</a></footer>
 <noscript>浏览器没有运行脚本。请打开目录内 01.png 至 10.png 查看全部图页。</noscript>

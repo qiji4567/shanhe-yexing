@@ -8,15 +8,18 @@ window.localMap = function localMap(c, env = {}) {
   const wet = !env.month || (env.month >= 2 && env.month <= 10)
   const transition = !env.month || env.month === 2
   const year = Number(env.year || 0), month = Number(env.month || 0)
-  const stopped = year===4 && month===12
-  const paused = stopped || (year===5 && month===1)
-  const borrowed = year===5 && month>=2 && month<=6
-  const deciding = year===5 && month>=7 && month<=10
-  const resumed = year===5 && month===11
+  // 阅读上限只用于互动查事。相邻两地的注记和弹窗同样不能越过已读节次。
+  const limit = env.preview ? null : env.cutoff
+  const seen = n => !limit || limit >= n
+  const stopped = year===4 && month===12 && seen(61)
+  const paused = stopped || (year===5 && month===1 && seen(61))
+  const borrowed = year===5 && month>=2 && month<=6 && seen(68)
+  const deciding = year===5 && month>=7 && month<=10 && seen(74)
+  const resumed = year===5 && month===11 && seen(80)
   // 第五章另画两县小图。查跨年区间时，不能因所选起始年早而丢掉新落点。
-  const border = (!env.section || env.section>=81) &&
+  const border = limit ? limit >= 84 : (!env.section || env.section>=81) &&
     (year>5 || year===5 && (!month || month>=11) || env.entries?.some(e=>e.section>=81))
-  const trial = (!env.section || env.section>=98) && (
+  const trial = seen(98) && (!env.section || env.section>=98) && (
     year===6 && (!month || month===2) ||
     env.range && year*12+month<=74 && env.end*12+(env.last||12)>=74)
   const atRumour = env.section===80 || env.section===81 || env.section===82
@@ -55,7 +58,7 @@ window.localMap = function localMap(c, env = {}) {
     if (year===2 && month===3) return ['严家旧渡','双耳缸随船过河。同一日北岸南岸的米价已不一样。']
     return ['严家旧渡','鱼篓村和桑园村隔水相望，严家的大渡船摆在两岸之间。']
   }
-  const [ferryName,ferryNews] = crossing()
+  const [ferryName,ferryNews] = env.restricted ? ['旧渡','渡口'] : crossing()
   const points = []
   let seed = 261207
   function rand(a = 1, b) {
@@ -473,10 +476,10 @@ window.localMap = function localMap(c, env = {}) {
     note(186,68,'北折再行十二里',17,earth)
     note(1208,330,'南岸驿道',16,earth)
 
-    if(!border && year===5 && month===1) note(1189,365,'送灶灯绕行柳湾',17,earth)
-    if(!border && year===5 && month===2) note(1189,365,'初七试水，廿一已渡人',17,earth)
-    if(!border && year===5 && month===9) note(1189,365,'下游冬便桥尚在商议',17,earth)
-    if(!border && year===5 && month===10) note(1189,365,'冬便桥与渡船议共路',17,earth)
+    if(seen(65) && !border && year===5 && month===1) note(1189,365,'送灶灯绕行柳湾',17,earth)
+    if(seen(69) && !border && year===5 && month===2) note(1189,365,'初七试水，廿一已渡人',17,earth)
+    if(seen(79) && !border && year===5 && month===9) note(1189,365,'下游冬便桥尚在商议',17,earth)
+    if(seen(79) && !border && year===5 && month===10) note(1189,365,'冬便桥与渡船议共路',17,earth)
     if(stopped) note(1189,365,'严家大船已拖上南岸',17,red)
     note(265,266,'上游十八里',18,earth)
     note(651,278,'县城起算',17,earth)
@@ -688,7 +691,7 @@ window.localMap = function localMap(c, env = {}) {
     for(const [name,x,y,tx,ty,size,kind,desc,txt] of rows) {
       const color = ['渡口','河道','河湾','水工','滩洲'].includes(kind) ? blue :
         ['县城','城门','船厂','武馆','镖局','街巷','宅院','官署'].includes(kind) ? red : ink
-      const marker = {name,x,y,kind,desc,color,panel}
+      const marker = {name,x,y,kind,desc:env.restricted?kind:desc,color,panel}
       points.push(marker)
       const label=txt||name
       line('M'+x+' '+y+'L'+tx+' '+ty,'#f8edae',2.6)
@@ -726,6 +729,10 @@ window.localMap = function localMap(c, env = {}) {
     ['北洼',575,318,576,339,16,'低地','旧道入洄水县境的低洼地，浅水深泥，通水不等于能通船。'],
     ['合水口',679,356,679,376,16,'河道','鱼篓湾下游约五里，旧道在这里与洄水相接。只作地理标记。']
     ]
+    // 只给山脊路段落签。亭子不在水面上，不能用一个图点推定声音来自哪里。
+    if(seen(84))rows.push(
+    ['山脊路亭',217,319,250,302,14,'山路','石碾村去石颈的山脊缺口，只记路段。','路亭']
+    )
     annotate(rows, 'border')
   }
   // 船街浮签和地理分离。相逢水域只出现在有记录的这个月，不将渡名钉在岸上。
@@ -741,8 +748,8 @@ window.localMap = function localMap(c, env = {}) {
     }
     c.restore()
     note(485,346,'石门渡 · 随船迁泊',18,red,'left',700,0)
-    note(485,372,when?'二月十六夜 · 芦洲外相逢':'联船成街，拆板各走各的',16,ink,'left',550,0)
-    points.push({name:'石门渡',x:419,y:357,kind:'船街图注',desc,color:red,panel:'inset',labelBox:[356,329,375,57]})
+    note(485,372,when||!seen(11)?'二月十六夜 · 芦洲外相逢':'联船成街，拆板各走各的',16,ink,'left',550,0)
+    points.push({name:'石门渡',x:419,y:357,kind:'船街图注',desc:env.restricted?'芦洲外临时泊船的水域。':desc,color:red,panel:'inset',labelBox:[356,329,375,57]})
   }
   c.save(); c.lineJoin='round'; c.lineCap='round'; c.setLineDash([])
   inPanel(0,404,upper)
@@ -752,8 +759,11 @@ window.localMap = function localMap(c, env = {}) {
   line('M0 404H1600','#a39a6e',.8)
   if (env.track) rect(0,0,1600,900,'#f6ecd025')
   annotate(riverNotes,'river'); annotate(cityNotes,'city')
+  if(border&&seen(92))annotate([
+    ['冬便桥',919,213,989,195,16,'桥址','鱼篓湾往东二里。只记当时桥址，不能据此判断今日仍可通行。']
+  ],'river')
   if(border) twoCounties()
-  else street()
+  else if(seen(10)) street()
   c.restore()
   return {
     course,points,
