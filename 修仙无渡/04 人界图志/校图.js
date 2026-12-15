@@ -55,12 +55,12 @@ async function run(){
       capitals.forEach(([n,x,y],i)=>ok(ctx.isPointInPath(polygons[i],x,y,'evenodd'),n+'治所越界'))
       for(let i=0;i<17;i++)ok(ctx.isPointInPath(polygons[0],...channel[i===16?19:i+2],'evenodd'),EARTH.cities[i]+'越界')
       const actual=RECORDS.events.filter(e=>e.section)
-      ok(RECORDS.sections.length===80&&new Set(actual.map(e=>e.section)).size===80,'未覆盖四章')
+      ok(RECORDS.sections.length===100&&new Set(actual.map(e=>e.section)).size===100,'未覆盖五章')
       for(const s of RECORDS.sections){
         const a=actual.filter(e=>e.section===s.section)
         ok(a.length&&a.every(e=>e.ref.includes(s.title)&&e.quote&&e.layer==='正文'&&RECORDS.readers.includes(e.who)),s.title+' 缺证句或节次')
       }
-      const pts=localMap(ctx,{year:0,month:2}).points
+      const pts=localMap(ctx,{year:0,month:2}).points.concat(localMap(ctx,{year:6,month:2}).points)
       for(const e of actual)ok(pts.some(p=>p.name===e.point),e.place+'缺少对应位置')
       let cases=0
       const backup={...state}
@@ -141,6 +141,20 @@ async function run(){
     assert.equal(await p.evaluate(()=>atlas.state.who),'刘春蚕')
     await p.selectOption('#chapter','80')
     assert.equal(await p.evaluate(()=>atlas.state.entries.at(-1).point),'鱼篓村北埠')
+    assert.equal(await p.evaluate(()=>atlas.model.points.some(pt=>pt.name==='石颈')),false)
+    for(let n=81;n<=100;n++) {
+      await p.selectOption('#chapter',String(n))
+      assert.equal(await p.evaluate(n=>atlas.state.entries.length>0&&atlas.state.entries.every(e=>e.section===n)&&!atlas.model.errors.length,n),true,'第五章行迹 '+n)
+    }
+    await p.selectOption('#person','田有秧')
+    await p.selectOption('#chapter','98')
+    assert.deepEqual(await p.evaluate(()=>[...new Set(atlas.state.entries.map(e=>e.month))]),[1,2])
+    await p.evaluate(()=>atlas.goto(8))
+    await p.selectOption('#jumpdate','6')
+    await p.selectOption('#month','2')
+    await p.locator('#names button').filter({hasText:'石颈'}).first().click()
+    await p.locator('#links button').first().click()
+    assert.deepEqual(await p.evaluate(()=>[atlas.state.id,atlas.state.year,atlas.state.month,atlas.model.points.some(p=>p.name==='石颈')]),[10,6,2,true])
     await p.click('#author')
     await p.selectOption('#person','闻秋')
     for(const year of ['600','1200']){

@@ -6,7 +6,7 @@ import tempfile
 from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parents[1] / '修仙无渡'
-TITLES = ['石门无渡', '替人跑腿', '一船人的饭', '谁管这座渡口']
+TITLES = ['石门无渡', '替人跑腿', '一船人的饭', '谁管这座渡口', '一河两县']
 DIGITS = '零一二三四五六七八九'
 SUPPLEMENTS = {
     '人物志': '03 人物志/index.html',
@@ -58,7 +58,7 @@ def manuscript():
             if not 3300 <= size <= 4000 or body.count('“') != body.count('”') or not body.strip().endswith(('。','”','？','！','…','」','）')):
                 raise ValueError(f'请检查字数、引号或结尾 {f.name}（{size} 字）')
             result[n] = (html.escape(name), [html.escape(s.strip()) for s in body.strip().split('\n\n') if s.strip()], size)
-    if sorted(result) != list(range(1, len(result)+1)) or len(result) < 80:
+    if sorted(result) != list(range(1, len(result)+1)) or len(result) < 100:
         raise ValueError('节次有缺口，请检查原稿。原读本未改动。')
     return result
 
@@ -135,12 +135,24 @@ function resize(d){size=Math.max(15,Math.min(34,size+d));root.style.setProperty(
 function night(v){root.classList.toggle('dark',v);$('#night').textContent=v?'日读':'夜读';save('night',v?'1':'0')}
 resize(0);night(get('night')==='1');$('#minus').onclick=()=>resize(-1);$('#plus').onclick=()=>resize(1);$('#night').onclick=()=>night(!root.classList.contains('dark'));
 const close=()=>box.classList.remove('show');
+function showEntry(a){
+  const nav=$('nav');
+  if(!a||!nav.clientHeight)return;
+  a.parentElement.open=true;
+  if(a.hash==='#s1'){nav.scrollTop=0;return}
+  const row=a.getBoundingClientRect(),limit=nav.getBoundingClientRect(),top=$('.extras').getBoundingClientRect().bottom;
+  if(row.top<top||row.bottom>limit.bottom)nav.scrollTop+=row.top-top-Math.min(64,(limit.bottom-top)/4)
+}
 all('.list').forEach(b=>b.onclick=()=>{if(narrow()){box.classList.remove('wide');box.classList.toggle('show')}else{box.classList.toggle('wide',b.closest('.tail')?false:!box.classList.contains('wide'))}
-const a=$('nav .sel');if(a){a.parentElement.open=true;const nav=$('nav');nav.scrollTop=a.hash==='#s1'?0:nav.scrollTop+a.getBoundingClientRect().top-185}});
+showEntry($('nav .sel'))});
 all('nav details a').forEach(a=>a.onclick=close);$('#shade').onclick=close;document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});window.addEventListener('resize',()=>{if(narrow())box.classList.remove('wide')});
 const articles=all('article');let cur=null;
 function where(){const a=articles.filter(a=>a.getBoundingClientRect().top<=120).pop()||articles[0];if(!a)return;
 if(cur!==a){cur=a;$('#where').textContent=a.querySelector('h2').textContent;all('nav details a').forEach(x=>x.classList.toggle('sel',x.hash==='#'+a.id))}const r=a.getBoundingClientRect();$('#progress').style.width=Math.max(0,Math.min(100,(100-r.top)*100/r.height))+'%'}
+function revealHash(){
+  if(!narrow()&&location.hash)showEntry(all('nav details a').find(a=>a.hash===location.hash))
+}
+addEventListener('load',revealHash);addEventListener('hashchange',revealHash);
 addEventListener('scroll',where,{passive:true});where()
 </script></body></html>'''
 out = ROOT / '修仙无渡·阅读版.html'

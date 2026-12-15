@@ -9,7 +9,7 @@ import sys
 HERE = Path(__file__).resolve().parent
 OUTPUT = HERE / 'records.js'
 
-CHAPTERS = ['石门无渡', '替人跑腿', '一船人的饭', '谁管这座渡口']
+CHAPTERS = ['石门无渡', '替人跑腿', '一船人的饭', '谁管这座渡口', '一河两县']
 READERS = ['陆槐', '任小满', '田有秧', '田穗', '刘春蚕', '程渡']
 AUTHORS = ['闻秋', '白额', '许青禾']
 ROUTE = ['节', '人物', '月日', '行踪', '证句', '说明']
@@ -23,9 +23,9 @@ NOTES = [
     ('任小满', 0, '开篇三十一岁。'),
     ('田有秧', 0, '开篇十九岁。'),
     ('田穗', 0, '开篇十四岁。'),
-    ('闻秋', 0, '十五岁。前八十节未写她的行踪。'),
+    ('闻秋', 0, '十五岁。前一百节未写她的行踪。'),
     ('闻秋', 4, '十九岁。废渡旧事未定，暂不入图。'),
-    ('闻秋', 5, '二十岁。前四章没有她的修行现场。'),
+    ('闻秋', 5, '二十岁。前五章没有她的修行现场。'),
     ('陆槐', 42, '八十二岁去世，一生是凡人。'),
     ('闻秋', 42, '五十七岁，陆槐在这一年去世。'),
     ('闻秋', 300, '三百一十五岁。倒潮，行踪未详。'),
@@ -105,6 +105,12 @@ def complete(sections, bodies):
         (63, r'雍宁三十一年，正月初一', '第五年换年'),
         (79, r'十一月初一开渡，到明年十月最后一日为止', '一年渡帖'),
         (80, r'雍宁三十一年十一月初一', '复渡年月'),
+        (81, r'家在临砚县', '邻县名'),
+        (82, r'问你娘，我若回来，睡哪儿', '家书交付'),
+        (84, r'十一月初七', '越境日期'),
+        (90, r'十一月廿六，白鹭湾', '勘察日期'),
+        (96, r'雍宁三十二年正月初一', '第六年换年'),
+        (98, r'二月初七晌午，石颈那道沟满了', '试水日期'),
     ]:
         require(re.search(pattern, bodies[n][1]), f'第{n}节 {reason} 表述已改，请核对。')
 
@@ -132,7 +138,7 @@ def locate_table():
 
 
 def manuscript(folder):
-    """新排本优先。只读四章所在的一级子目录，忽略阅读版、旧版存档。"""
+    """新排本优先。只读五章所在的一级子目录，忽略阅读版、旧版存档。"""
     out = {}
     split = folder.parent / '01 正文'
     if split.is_dir():
@@ -177,7 +183,7 @@ def parse(rows, bodies):
         last = start*12 + span[0]
         sections.append(dict(section=n, chapter=1+(n-1)//20, title=bodies[n][0], start=start,
                              year=end, firstMonth=span[0], lastMonth=span[-1], layer='正文'))
-    require(len(sections) == 20 * len(CHAPTERS), '四章各应有二十节')
+    require(len(sections) == 20 * len(CHAPTERS), '五章各应有二十节')
     return sections
 
 
@@ -248,6 +254,11 @@ def tests(data):
     require(not any(e['who']=='田有秧' and e['section'] < 20 for e in events), '有秧提前出现')
     require(not at(66) and at(66, '刘春蚕') and not at(63, '刘春蚕'), '回忆或物品误作到场')
     require(at(79, '田穗') and at(79, '陆槐') and at(80)[-1]['point']=='鱼篓村北埠', '年末漏记')
+    require(at(81) and at(82,'田穗') and at(83,'程渡') and at(100), '第五章交接或章末缺记录')
+    require(at(90,'陆槐') and dates(90,'陆槐') == {(5,11)}, '白鹭湾查勘日期')
+    require(all(e['point'] not in ('石颈','碓头村') for e in events if e['section'] in (81,82,83)),
+            '石工叙说和工地亲见混在一起')
+    require(dates(98)=={(6,1),(6,2)}, '做客和试水须分月')
     for n, want in [(44,{(1,2),(1,3)}),(47,{(1,12),(2,1)}),(49,{(2,3),(2,4)}),
                     (63,{(4,12),(5,1)}),(79,{(5,9),(5,10)})]:
         require(dates(n)==want, f'第{n}节跨月或跨年有误')
@@ -279,7 +290,7 @@ def main():
     else:
         require((args.check or args.self_test) and not (args.complete or args.audit),
                 '全稿核验需要分节正文和行踪底表，请用 --table 指定底表。')
-        print('仅按图册内存档节次和四张行迹表检查，未校书稿。')
+        print('仅按图册内存档节次和五张行迹表检查，未校书稿。')
         raw = OUTPUT.read_text(encoding='utf-8')
         data = build(json.loads(raw.split(' = ',1)[1].rstrip(';\n'))['sections'])
     tests(data)

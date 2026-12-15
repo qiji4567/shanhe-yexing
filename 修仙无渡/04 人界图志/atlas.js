@@ -22,7 +22,7 @@ const txt=(tag,s)=>{let t=document.createElement(tag);t.textContent=s;return t}
 function optionList(key,arr){arr.forEach(([n,v])=>el(key).add(new Option(n,String(v))))}
 for(const key of ['month','toMonth'])optionList(key,[['全年',0],...months.map((m,i)=>[m+'月',i+1])])
 optionList('chapter',RECORDS.sections.map(s=>['第'+s.chapter+'章 · '+two(s.section)+' '+s.title,s.section]))
-const years=[[-18,'旧防拟设'],[-6,'互市拟设'],[0,'出殡'],[1,'河梁'],[2,'共兴'],[3,'还债'],[4,'停渡'],[5,'接渡'],[7,'旧稿拟设'],[18,'转粮推演'],[32,'共议推演'],[42,'陆槐去世'],[300,'倒潮'],[600,'初潮'],[900,'倒潮'],[1200,'再潮'],[1500,'倒潮'],[1800,'渡界']]
+const years=[[-18,'旧防拟设'],[-6,'互市拟设'],[0,'出殡'],[1,'河梁'],[2,'共兴'],[3,'还债'],[4,'停渡'],[5,'接渡'],[6,'试水'],[7,'旧稿拟设'],[18,'转粮推演'],[32,'共议推演'],[42,'陆槐去世'],[300,'倒潮'],[600,'初潮'],[900,'倒潮'],[1200,'再潮'],[1500,'倒潮'],[1800,'渡界']]
 function syncMenu(){
   const people=state.author?RECORDS.people:RECORDS.readers
   const person=el('person')
@@ -33,7 +33,7 @@ function syncMenu(){
     if(people.includes(name))person.value=name
   }
   el('jumpdate').options.length=1
-  optionList('jumpdate',years.filter(([y])=>state.author||y<=5||y===18||y===32).map(([y,t])=>[y+' 年 · '+t,y]))
+  optionList('jumpdate',years.filter(([y])=>state.author||y<=6||y===18||y===32).map(([y,t])=>[y+' 年 · '+t,y]))
 }
 syncMenu()
 const nav=el('tabs')
@@ -91,7 +91,7 @@ function render(reset=false){
   if(model.errors.length)console.warn(model.errors.join('、'))
   el('tracking').hidden=id!==10;el('until').hidden=!state.range
   el('title').textContent='图'+roman[id-1]+'　'+MAPS[id][0]
-  el('stamp').textContent=id===10?(author?'正文 · 作者年鉴':'正文 · 八十节'):MAPS[id][3]==='作者'?'作者规划':'凡土 · 含拟设'
+  el('stamp').textContent=id===10?(author?'正文 · 作者年鉴':'正文 · 一百节'):MAPS[id][3]==='作者'?'作者规划':'凡土 · 含拟设'
   el('author').setAttribute('aria-pressed',String(author))
   el('author').textContent=author?'作者层 · 开':'作者层 · 关'
   el('author').hidden=!([3,4,5,6,7,10].includes(id))
@@ -166,7 +166,13 @@ function show(p,scroll=false,initial=false){
     if([1,9].includes(state.id)&&['洄水县','洄水','渚州','栖梁国'].includes(p.name))targets.push([8,'洄水县'])
     if([3,4,6].includes(state.id)&&['山中工房','钉山矿','沉舟坞','盐镜倒潮','白额与幼兽'].includes(p.name))targets.push([5,state.id===6?'沉舟坞':'山中工房'])
     if(state.id===8)targets.push([10,p.name])
-    for(const [id,n] of targets)el('links').append(btn('看'+MAPS[id][0]+' ›',()=>{go(id);const dest=model.points.find(v=>v.name===n);if(dest)show(dest)}))
+    for(const [id,n] of targets)el('links').append(btn('看'+MAPS[id][0]+' ›',()=>{
+      const keepDate=state.id===8&&id===10, {year,month}=state
+      go(id)
+      if(keepDate){el('year').value=year;el('month').value=month;render()}
+      const dest=model.points.find(v=>v.name===n)
+      if(dest)show(dest)
+    }))
     if(p.goYear!=null)el('links').append(btn('转至第 '+p.goYear+' 年',()=>{el('year').value=p.goYear;el('month').value=0;render()}))
   }
   if(state.id!==10)el('entries').replaceChildren()
@@ -323,7 +329,7 @@ function sheet(k=2){
   word(MAPS[id][0],120,65,40,INK,'left')
   word('修 仙 无 渡　·　人 界 图 志',840,62,24,INK)
   word((id===10?who+'　':'')+(id===10?period:label(year,month)),1637,51,23,INK,'right','',700,460)
-  word(author?'作 者 层　·　含 后 期 规 划':id===10?'正 文　·　前 四 章 八 十 节':'凡 土　·　含 制 图 拟 设',1637,82,16,RUBY,'right')
+  word(author?'作 者 层　·　含 后 期 规 划':id===10?'正 文　·　前 五 章 一 百 节':'凡 土　·　含 制 图 拟 设',1637,82,16,RUBY,'right')
   c.drawImage(source,40,110,1600,900);c.strokeStyle=INK;c.strokeRect(40,110,1600,900)
   let x=50
   for(const [s,col] of model.legend){

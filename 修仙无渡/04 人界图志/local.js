@@ -13,14 +13,25 @@ window.localMap = function localMap(c, env = {}) {
   const borrowed = year===5 && month>=2 && month<=6
   const deciding = year===5 && month>=7 && month<=10
   const resumed = year===5 && month===11
+  // 第五章另画两县小图。查跨年区间时，不能因所选起始年早而丢掉新落点。
+  const border = (!env.section || env.section>=81) &&
+    (year>5 || year===5 && (!month || month>=11) || env.entries?.some(e=>e.section>=81))
+  const trial = (!env.section || env.section>=98) && (
+    year===6 && (!month || month===2) ||
+    env.range && year*12+month<=74 && env.end*12+(env.last||12)>=74)
+  const atRumour = env.section===80 || env.section===81 || env.section===82
   const expired = year>6 || (year===6 && month>=11)
   const uncertain = year<0 || year>5 || (year===5 && month===12)
   const booking = '十月廿四，鱼篓、桑园、柳湾三村立约。田家押三亩田，亏折以田为限，不及家小。渡帖从第五年十一月初一到次年十月末。'
-  const changes = '十一月初三，上游邻县来的石工说后日要凿山改水。此时仅有口信，开工与否未见记载。'
+  const changes = atRumour ? '十一月初三，石工在炉灰上画出改水的路，此时只是口信。' :
+    env.section===83 ? '初五程渡捎来动工的消息，田有秧还没有去过石颈。' :
+    '初三有口信，初五传来动工的消息，初七在石颈亲眼见到工地。凿山还不是通水。'
   function crossing() {
+    if (year===5 && month===12) return ['冬渡与便桥','车马要过河，桥边招揽人手，渡口照旧要留人看守。']
+    if (year===6 && month && month<=3) return ['守渡与试水','渡帖仍在，严双桥掌舵。有秧上山，得另外请人来顶差。']
     if (uncertain) {
       if (expired || year<0) return ['旧渡 · 无记录','这一时期的渡务未记，图留两埠位置。']
-      if (year===6 && !month) return ['渡帖至十月末','年内渡帖到期，未见续帖或实际行船记录。']
+      if (year===6 && !month) return ['渡帖至十月末','春天的渡务尚有记载，十月以后续帖与否未定。']
       return ['渡帖期内','渡帖仍在期限内。此月是否行船，正文未记。']
     }
     if (stopped) return ['旧渡 · 廿七停渡','腊月廿七，严家大渡船被拖进桑园村晒网的荒地，船头朝北，离水二十来丈。']
@@ -455,16 +466,17 @@ window.localMap = function localMap(c, env = {}) {
     // 里数只量沿水脚程，卷上纵向适度展开，避免山川和村镇挤作一处。
     head(31,'甲','洄水五十八里','栖梁国 · 渚州')
     north(1552,68,.95)
-    scale(36,367,192,'十里 · 约尺')
+    if (border) scale(1066,370,192,'十里 · 约尺')
+    else scale(36,367,192,'十里 · 约尺')
     note(466,55,'大车道',16,earth)
     line('M463 68Q459 83 461 106',earth,1.3,[4,3])
     note(186,68,'北折再行十二里',17,earth)
     note(1208,330,'南岸驿道',16,earth)
-    if(resumed) note(1189,365,'上游改水仅闻口信',17,red)
-    if(year===5 && month===1) note(1189,365,'送灶灯绕行柳湾',17,earth)
-    if(year===5 && month===2) note(1189,365,'初七试水，廿一已渡人',17,earth)
-    if(year===5 && month===9) note(1189,365,'下游冬便桥尚在商议',17,earth)
-    if(year===5 && month===10) note(1189,365,'冬便桥与渡船议共路',17,earth)
+
+    if(!border && year===5 && month===1) note(1189,365,'送灶灯绕行柳湾',17,earth)
+    if(!border && year===5 && month===2) note(1189,365,'初七试水，廿一已渡人',17,earth)
+    if(!border && year===5 && month===9) note(1189,365,'下游冬便桥尚在商议',17,earth)
+    if(!border && year===5 && month===10) note(1189,365,'冬便桥与渡船议共路',17,earth)
     if(stopped) note(1189,365,'严家大船已拖上南岸',17,red)
     note(265,266,'上游十八里',18,earth)
     note(651,278,'县城起算',17,earth)
@@ -687,6 +699,35 @@ window.localMap = function localMap(c, env = {}) {
       marker.labelBox=[tx-w/2-2,ty-size/2-2,w+4,size+4]
     }
   }
+  // 两县图在水程尺之外，合水口为旧道的地理下口，不据此推断本次水头到达处。
+  function twoCounties() {
+    const northArm = 'M242 352C261 324 280 315 314 316S407 337 462 319S571 319 611 325Q654 335 679 356'
+    const river = 'M152 346Q192 361 242 352C288 343 321 365 370 354S462 355 530 356S626 365 679 356L718 349'
+    rect(13,289,726,102,'#fff4dbee')
+    line('M16 292H736V388H16Z',earth,1.2)
+    rect(19,295,121,90,'#284c43')
+    note(80,313,'两县分水',20,'#fff6dd','center',700,0)
+    note(80,340,'上临砚 · 下洄水',14,'#fbe5b9','center',550,0)
+    note(80,368,'示意 · 不计里',14,'#fbe5b9','center',550,0)
+    line(river,blue,9);line(river,'#86b9b5',6)
+    line(northArm,'#a66c3b',3,[6,5])
+    if (trial) line('M242 352C261 324 280 315 314 316S407 337 462 319',blue,4)
+    line('M289 297L298 329L292 350L301 386',red,1.2,[3,3])
+    note(506,375,'柳湾 → 县城 → 鱼篓湾',15,blue)
+    note(211,304,'临砚县',14,earth)
+    note(380,305,'洄水县',14,earth)
+    note(538,306,trial?'北汊试水 · 未定常流':atRumour?'石工口述 · 未核':'虚线 · 旧河床',14,red)
+    const rows = [
+    ['碓头村',175,352,177,329,16,'村落','临砚县石颈上游。水碓可舂米，涨水时低屋灶头难保。'],
+    ['石颈',242,352,230,375,16,'水工',atRumour?'临砚县来的石工称初五要凿山。':'临砚县的石坎，旧道上口。掘石、过水和通运大石的船并非同一桩事。'],
+    ['界石滩',295,352,312,335,16,'滩洲','两县交界的浅滩。吃水深的石船走不了，陆上扛石的脚力才有生意。'],
+    ['石窝子',369,354,362,375,16,'石场','柳湾上二里，旧年田守田、黄茂春运石的地方。'],
+    ['白鹭湾',430,326,433,343,16,'河湾',env.section&&env.section<90?'石碾村以东的旧湾，田有秧说打这里挑过猪毛，鞋底不沾泥。':'石碾村以东的旧湾，干河床上有人种地、烧窑。第五年冬，陆槐来勘旧路。'],
+    ['北洼',575,318,576,339,16,'低地','旧道入洄水县境的低洼地，浅水深泥，通水不等于能通船。'],
+    ['合水口',679,356,679,376,16,'河道','鱼篓湾下游约五里，旧道在这里与洄水相接。只作地理标记。']
+    ]
+    annotate(rows, 'border')
+  }
   // 船街浮签和地理分离。相逢水域只出现在有记录的这个月，不将渡名钉在岸上。
   function street() {
     const when=env.year===0&&env.month===2
@@ -711,11 +752,12 @@ window.localMap = function localMap(c, env = {}) {
   line('M0 404H1600','#a39a6e',.8)
   if (env.track) rect(0,0,1600,900,'#f6ecd025')
   annotate(riverNotes,'river'); annotate(cityNotes,'city')
-  street()
+  if(border) twoCounties()
+  else street()
   c.restore()
   return {
     course,points,
     legend:[['水道', '#70a8a6'],['汛枯岸线',blue],['陆路与坡道','#a77140'],['村田','#acb074'],['街坊与船厂',red],['山林',jade]],
-    subtitle:'栖梁国 · 渚州洄水县　上幅按水程，下幅放大城西五里，街巷取约位'
+    subtitle:border?'栖梁国 · 临砚与洄水　左下小图自上游向东，两县界线只示河滩一处。下幅放大城西。':'栖梁国 · 渚州洄水县　上幅按水程，下幅放大城西五里，街巷取约位'
   }
 }
