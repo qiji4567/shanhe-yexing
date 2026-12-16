@@ -84,7 +84,8 @@ def start(state):
 OUTLINES = {"行踪底表.md", "人物底表.md", "总纲与长线年表.md", "四章故事与伏笔.md", "节次与字数.md"}
 
 
-CHAPTERS = ("第一章 石门无渡", "第二章 替人跑腿", "第三章 一船人的饭", "第四章 谁管这座渡口", "第五章 一河两县")
+CHAPTERS = ("第一章 石门无渡", "第二章 替人跑腿", "第三章 一船人的饭", "第四章 谁管这座渡口", "第五章 一河两县",
+            "第六章 城南七井", "第七章 关山两头", "第八章 上陵城下")
 # 附册只能逐项点名。新增条目或更换工具时，同时复核 .gitignore。
 SUPPLEMENTS = {
     "03 人物志": {
@@ -95,6 +96,7 @@ SUPPLEMENTS = {
         "README.md", "index.html", "单页.html", "图目.png", "行踪说明.md",
         *(f"{n:02d}.png" for n in range(1, 11)),
         "石门无渡行迹.md", "替人跑腿行迹.md", "一船人的饭行迹.md", "谁管这座渡口行迹.md",
+        "城南七井行迹.md", "关山两头行迹.md", "上陵城下行迹.md",
         "atlas.js", "earth.js", "local.js", "maps.js", "records.js", "secret.js",
         "校图.js", "地貌.py", "行踪.py",
     },

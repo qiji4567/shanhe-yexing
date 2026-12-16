@@ -6,7 +6,7 @@ import tempfile
 from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parents[1] / '修仙无渡'
-TITLES = ['石门无渡', '替人跑腿', '一船人的饭', '谁管这座渡口', '一河两县']
+TITLES = ['石门无渡', '替人跑腿', '一船人的饭', '谁管这座渡口', '一河两县', '城南七井', '关山两头', '上陵城下']
 DIGITS = '零一二三四五六七八九'
 SUPPLEMENTS = {
     '人物志': '03 人物志/index.html',
@@ -40,6 +40,9 @@ def manuscript():
             raise ValueError(f'请检查分节稿所在章目录 {path.name}')
     for i, title in enumerate(TITLES):
         folder = ROOT / '01 正文' / ('第' + cn(i + 1) + '章 ' + title)
+        # 分章交付，未开始的整章不在本期读本列空页。跨章缺节仍由下方校验拦下。
+        if i >= 5 and not folder.exists() and not folder.is_symlink():
+            continue
         if not folder.is_dir() or folder.resolve() != folder:
             raise ValueError(f'缺失或异常目录 {folder.name}')
         for f in sorted(folder.glob('*.md')):
@@ -58,7 +61,7 @@ def manuscript():
             if not 3300 <= size <= 4000 or body.count('“') != body.count('”') or not body.strip().endswith(('。','”','？','！','…','」','）')):
                 raise ValueError(f'请检查字数、引号或结尾 {f.name}（{size} 字）')
             result[n] = (html.escape(name), [html.escape(s.strip()) for s in body.strip().split('\n\n') if s.strip()], size)
-    if sorted(result) != list(range(1, len(result)+1)) or len(result) < 100:
+    if sorted(result) != list(range(1, len(result)+1)) or len(result) < 100 or len(result) % 20:
         raise ValueError('节次有缺口，请检查原稿。原读本未改动。')
     return result
 
@@ -66,7 +69,7 @@ def manuscript():
 sections = manuscript()
 now = f'{sum(v[2] for v in sections.values()):,} 正文汉字'
 menu,body,parts=[],[],[]
-for i,name in enumerate(TITLES):
+for i,name in enumerate(TITLES[:len(sections)//20]):
     nums=list(range(20*i+1,20*i+21))
     ready=[n for n in nums if n in sections]
     chapter='第'+cn(i+1)+'章'
@@ -93,7 +96,7 @@ for i,name in enumerate(TITLES):
             ps=''.join('<p'+(' class="pause"' if s=='……' else '')+'>'+s+'</p>' for s in paragraphs)
             body.append(f'<article id="s{n}"><h2><small>第{n:02d}节</small>{title}</h2>{ps}<div class="tail"><a href="#s{n}">回到节首</a><i>◆</i><button class="list">目录</button></div></article>')
     parts.append(f'{name} {len(ready)}节')
-status=f'凡界篇 · 前{cn(len(TITLES))}章 · {len(sections)}节'
+status=f'凡界篇 · 前{cn(len(sections)//20)}章 · {len(sections)}节'
 template='''<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>修仙无渡 · 凡界篇</title><style>
