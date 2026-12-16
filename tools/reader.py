@@ -6,7 +6,8 @@ import tempfile
 from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parents[1] / '修仙无渡'
-TITLES = ['石门无渡', '替人跑腿', '一船人的饭', '谁管这座渡口', '一河两县', '城南七井', '关山两头', '上陵城下']
+TITLES = ['石门无渡', '替人跑腿', '一船人的饭', '谁管这座渡口', '一河两县', '城南七井', '关山两头', '上陵城下',
+          '桥下有人', '养虫人家', '谁唱的船歌', '没有回船', '客乡的屋檐']
 DIGITS = '零一二三四五六七八九'
 SUPPLEMENTS = {
     '人物志': '03 人物志/index.html',
