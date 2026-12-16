@@ -23,7 +23,7 @@ const txt=(tag,s)=>{let t=document.createElement(tag);t.textContent=s;return t}
 function optionList(key,arr){arr.forEach(([n,v])=>el(key).add(new Option(n,String(v))))}
 for(const key of ['month','toMonth'])optionList(key,[['全年',0],...months.map((m,i)=>[m+'月',i+1])])
 optionList('chapter',RECORDS.sections.map(s=>['第'+s.chapter+'章 · '+two(s.section)+' '+s.title,s.section]))
-const years=[[-18,'旧防拟设'],[-6,'互市拟设'],[0,'出殡'],[1,'河梁'],[2,'共兴'],[3,'还债'],[4,'停渡'],[5,'接渡'],[6,'试水'],[7,'旧稿拟设'],[18,'转粮推演'],[32,'共议推演'],[42,'陆槐去世'],[300,'倒潮'],[600,'初潮'],[900,'倒潮'],[1200,'再潮'],[1500,'倒潮'],[1800,'渡界']]
+const years=[[-18,'旧防拟设'],[-6,'互市拟设'],[0,'出殡'],[1,'河梁'],[2,'共兴'],[3,'还债'],[4,'停渡'],[5,'接渡'],[6,'试水'],[7,'出关'],[8,'上陵'],[9,'归路'],[18,'转粮推演'],[32,'共议推演'],[42,'陆槐去世'],[300,'倒潮'],[600,'初潮'],[900,'倒潮'],[1200,'再潮'],[1500,'倒潮'],[1800,'渡界']]
 // 地名簿只按读至节次取材。行路月簿仍按人、按月，不能把听来的话当作同行。
 const lastSection=RECORDS.sections.length
 let readTo=1,mode='all',item='',pins=true,view='stories',wanted=null,marks=[],matchesBySite=new Map()
@@ -364,6 +364,8 @@ function areas(){
   if(!reader())return
   const zones=[['上游',270,165],['县城',1130,675],['鱼篓湾',880,188],['河梁',1400,180]]
   if(readTo>=84)zones.push(['两县',365,355])
+  if(readTo>=107)zones.push(['州城',1230,312])
+  if(readTo>=125)zones.push(['北路',1435,312])
   for(const [text,x,y] of zones){
     bar.append(btn(text,()=>{
       stage.classList.add('fine');resize()
@@ -385,7 +387,7 @@ function syncMenu(){
     if(people.includes(name))person.value=name
   }
   el('jumpdate').options.length=1
-  const dates=years.filter(([y])=>state.author||y<=6||y===18||y===32)
+  const dates=years.filter(([y])=>state.author||y<=RECORDS.sections.at(-1).year||y===18||y===32)
   optionList('jumpdate',dates.map(([y,t])=>[reader()?y+' 年':y+' 年 · '+t,y]))
 }
 syncMenu()

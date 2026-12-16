@@ -19,6 +19,8 @@ window.localMap = function localMap(c, env = {}) {
   // 第五章另画两县小图。查跨年区间时，不能因所选起始年早而丢掉新落点。
   const border = limit ? limit >= 84 : (!env.section || env.section>=81) &&
     (year>5 || year===5 && (!month || month>=11) || env.entries?.some(e=>e.section>=81))
+  const roads = limit ? limit >= 107 : year>6 || (year===6 && (!month || month>=3)) ||
+    env.entries?.some(e=>e.section>=107)
   const trial = seen(98) && (!env.section || env.section>=98) && (
     year===6 && (!month || month===2) ||
     env.range && year*12+month<=74 && env.end*12+(env.last||12)>=74)
@@ -32,10 +34,14 @@ window.localMap = function localMap(c, env = {}) {
   function crossing() {
     if (year===5 && month===12) return ['冬渡与便桥','车马要过河，桥边招揽人手，渡口照旧要留人看守。']
     if (year===6 && month && month<=3) return ['守渡与试水','渡帖仍在，严双桥掌舵。有秧上山，得另外请人来顶差。']
+    if (seen(119) && (!env.section || env.section>=119) &&
+        (year===6 && (!month || month>=10) || year===7 && month && month<=10)) {
+      return ['三村续渡','第六年十月晦日新帖，严双桥领头。各家照份分担，田家三亩解押。']
+    }
     if (uncertain) {
       if (expired || year<0) return ['旧渡 · 无记录','这一时期的渡务未记，图留两埠位置。']
-      if (year===6 && !month) return ['渡帖至十月末','春天的渡务尚有记载，十月以后续帖与否未定。']
-      return ['渡帖期内','渡帖仍在期限内。此月是否行船，正文未记。']
+      if (year===6 && !month) return ['渡帖至十月末','当年春天试水，十月末原帖到期。']
+      return ['渡帖期内','渡帖仍在期限内。行船日期另查渡上当事人的行迹。']
     }
     if (stopped) return ['旧渡 · 廿七停渡','腊月廿七，严家大渡船被拖进桑园村晒网的荒地，船头朝北，离水二十来丈。']
     if (year===4 && !month) return ['旧渡 · 腊月停渡','十月还可渡河，腊月廿七渡船已被拉上南岸。']
@@ -469,12 +475,13 @@ window.localMap = function localMap(c, env = {}) {
     // 里数只量沿水脚程，卷上纵向适度展开，避免山川和村镇挤作一处。
     head(31,'甲','洄水五十八里','栖梁国 · 渚州')
     north(1552,68,.95)
-    if (border) scale(1066,370,192,'十里 · 约尺')
+    if (roads) scale(1020,74,192,'十里 · 约尺')
+    else if (border) scale(1066,370,192,'十里 · 约尺')
     else scale(36,367,192,'十里 · 约尺')
     note(466,55,'大车道',16,earth)
     line('M463 68Q459 83 461 106',earth,1.3,[4,3])
     note(186,68,'北折再行十二里',17,earth)
-    note(1208,330,'南岸驿道',16,earth)
+    if (!roads) note(1208,330,'南岸驿道',16,earth)
 
     if(seen(65) && !border && year===5 && month===1) note(1189,365,'送灶灯绕行柳湾',17,earth)
     if(seen(69) && !border && year===5 && month===2) note(1189,365,'初七试水，廿一已渡人',17,earth)
@@ -735,6 +742,45 @@ window.localMap = function localMap(c, env = {}) {
     )
     annotate(rows, 'border')
   }
+  // 与上幅水程分开。不把王都、北驿或铜岭画在五十八里之内。
+  function beyond() {
+    rect(1044,235,540,155,'#fcf1d6fa')
+    line('M1048 239H1580V386H1048Z',earth,1.2)
+    rect(1052,243,101,139,'#284c43')
+    note(1103,268,'水陆别程',19,'#fff6dd','center',700,0)
+    note(1103,309,'北上 · 东下',14,'#fbe5b9','center',550,0)
+    note(1103,357,'不计里',15,'#fbe5b9','center',550,0)
+    line('M1163 367Q1267 358 1290 365T1418 367',blue,6)
+    line('M1163 367Q1267 358 1290 365T1418 367','#95c1b7',3.5)
+    line('M1188 287C1281 285 1211 337 1290 365',blue,4)
+    note(1194,346,'洄水 →',15,blue)
+    const route=[
+    ['渚州城',1188,287,1210,263,18,'州城','州城在洄水县西北。船从洄水转入蒲河，溯流而上。'],
+    ['蒲河',1246,321,1293,311,16,'河道','蒲河入洄水。去州城须走上水。'],
+    ['蒲河口',1290,365,1322,344,16,'河湾','鱼篓湾与河梁之间。临砚石颈下的旧汊另见左边分水图。']
+    ]
+    if(seen(125)){
+      line('M1417 367L1452 345L1415 317L1421 292L1440 261',earth,3,[5,4])
+      line('M1360 286L1392 275L1421 292L1468 286L1507 299L1554 282',jade,1.4,[3,4])
+      route.push(
+    ['上陵城',1452,345,1512,360,19,'王都','栖梁王都。城中各处按场景分列，同用一个图点。'],
+    ['北驿',1415,317,1468,311,16,'驿站','自上陵往北，山路上换骡的所在。'],
+    ['石梁关',1421,292,1375,269,17,'关口','栖梁、丹岫之间的关口。两国商旅在此往还。'],
+    ['铜岭',1440,261,1495,260,17,'山地','丹岫境内。矿户与山道取约位。']
+      )
+      if(seen(132)) route.push(
+    ['老雁滩',1431,276,1540,281,16,'河滩','过关去铜岭，老雁滩在关外。']
+      )
+      if(seen(143)) route.push(
+    ['北庄',1434,335,1532,333,16,'庄子','上陵城北。漫水桥、梨树、留客厂等合用此签。']
+      )
+    }else{
+      note(1461,290,'城南七井',23,red)
+      note(1461,322,'井栏有大小两件',16,earth)
+      note(1475,367,'往河梁',15,blue)
+    }
+    annotate(route.filter(p=>p[0]!=='北驿'||seen(129)),'roads')
+  }
   // 船街浮签和地理分离。相逢水域只出现在有记录的这个月，不将渡名钉在岸上。
   function street() {
     const when=env.year===0&&env.month===2
@@ -762,12 +808,13 @@ window.localMap = function localMap(c, env = {}) {
   if(border&&seen(92))annotate([
     ['冬便桥',919,213,989,195,16,'桥址','鱼篓湾往东二里。只记当时桥址，不能据此判断今日仍可通行。']
   ],'river')
+  if(roads) beyond()
   if(border) twoCounties()
   else if(seen(10)) street()
   c.restore()
   return {
     course,points,
     legend:[['水道', '#70a8a6'],['汛枯岸线',blue],['陆路与坡道','#a77140'],['村田','#acb074'],['街坊与船厂',red],['山林',jade]],
-    subtitle:border?'栖梁国 · 临砚与洄水　左下小图自上游向东，两县界线只示河滩一处。下幅放大城西。':'栖梁国 · 渚州洄水县　上幅按水程，下幅放大城西五里，街巷取约位'
+    subtitle:roads?'左图临砚分水，右图州城与北路。两幅小图不按沿河里尺。下幅放大洄水县城西。':border?'栖梁国 · 临砚与洄水　左下小图自上游向东，两县界线只示河滩一处。下幅放大城西。':'栖梁国 · 渚州洄水县　上幅按水程，下幅放大城西五里，街巷取约位'
   }
 }

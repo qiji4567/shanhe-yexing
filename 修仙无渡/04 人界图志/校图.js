@@ -55,16 +55,16 @@ async function run(){
       capitals.forEach(([n,x,y],i)=>ok(ctx.isPointInPath(polygons[i],x,y,'evenodd'),n+'治所越界'))
       for(let i=0;i<17;i++)ok(ctx.isPointInPath(polygons[0],...channel[i===16?19:i+2],'evenodd'),EARTH.cities[i]+'越界')
       const actual=RECORDS.events.filter(e=>e.section)
-      ok(RECORDS.sections.length===100&&new Set(actual.map(e=>e.section)).size===100,'未覆盖五章')
+      ok(RECORDS.sections.length===160&&new Set(actual.map(e=>e.section)).size===160,'未覆盖八章')
       for(const s of RECORDS.sections){
         const a=actual.filter(e=>e.section===s.section)
         ok(a.length&&a.every(e=>e.ref.includes(s.title)&&e.quote&&e.layer==='正文'&&RECORDS.readers.includes(e.who)),s.title+' 缺证句或节次')
       }
-      const pts=localMap(ctx,{year:0,month:2}).points.concat(localMap(ctx,{year:6,month:2}).points)
+      const pts=localMap(ctx,{year:0,month:2}).points.concat(localMap(ctx,{year:6,month:2,cutoff:160}).points)
       for(const e of actual)ok(pts.some(p=>p.name===e.point),e.place+'缺少对应位置')
       let cases=0
       const backup={...state}
-      for(let who of RECORDS.people)for(let year of [0,1,2,3,4,5,6,7,42,300,600,900,1200,1500,1800])for(let month=0;month<=12;month++)for(let author of [true,false]){
+      for(let who of RECORDS.people)for(let year of [0,1,2,3,4,5,6,7,8,9,42,300,600,900,1200,1500,1800])for(let month=0;month<=12;month++)for(let author of [true,false]){
         Object.assign(state,{who,year,month,author,range:false})
         filterRecords()
         const expected=RECORDS.events.filter(e=>e.who===who&&year===e.year&&(!month||month===e.month)&&(author||e.layer!=='规划'))
@@ -83,8 +83,20 @@ async function run(){
         for(const r of RECORDS.secrets.filter(r=>r.map===id)){
           if(!points.some(p=>p.name===r.site))throw Error('作者图签缺失 '+id+' '+r.site)
         }
-        if(id===10)for(const r of RECORDS.stories){
-          if(!points.some(p=>p.name===r.site))throw Error('正文图签缺失 '+r.site)
+        if(id===10){
+          // 静态月簿取第五年。另以读完八章的底图校验所有后来才开放的地名。
+          const ctx=document.createElement('canvas').getContext('2d')
+          const all=localMap(ctx,{year:9,month:3,cutoff:160,track:true}).points
+          for(const r of RECORDS.stories){
+            if(!(r.n<=100?points:all).some(p=>p.name===r.site))throw Error('正文图签缺失 '+r.site)
+          }
+          const boxes=[]
+          for(const p of all){
+            const [x,y,w,h]=p.labelBox
+            if(x<0||y<0||x+w>1600||y+h>900)throw Error(p.name+' 标记越界')
+            for(const [n,a,b,c,d] of boxes)if(a<x+w&&x<a+c&&b<y+h&&y<b+d)throw Error(n+' 碰到 '+p.name)
+            boxes.push([p.name,x,y,w,h])
+          }
         }
         const labels=[]
         for(const p of points){
@@ -131,7 +143,7 @@ async function run(){
       },cover)
       save(Buffer.from(coverURL.split(',')[1],'base64'),'图目.png')
     }
-    assert.equal(await p.locator('#person option').count(),6)
+    assert.equal(await p.locator('#person option').count(),7)
     await p.selectOption('#chapter','3')
     assert.deepEqual(await p.evaluate(()=>atlas.state.entries.slice(-2).map(e=>[e.point,e.status])),[['鱼篓湾','途中'],['河梁镇','在地']])
     await p.selectOption('#person','任小满')
@@ -148,12 +160,17 @@ async function run(){
     await p.selectOption('#chapter','80')
     assert.equal(await p.evaluate(()=>atlas.state.entries.at(-1).point),'鱼篓村北埠')
     assert.equal(await p.evaluate(()=>atlas.model.points.some(pt=>pt.name==='石颈')),false)
-    for(let n=81;n<=100;n++) {
+    for(let n=81;n<=160;n++) {
       await p.selectOption('#chapter',String(n))
-      assert.equal(await p.evaluate(n=>atlas.state.entries.length>0&&atlas.state.entries.every(e=>e.section===n)&&!atlas.model.errors.length,n),true,'第五章行迹 '+n)
+      assert.equal(await p.evaluate(n=>atlas.state.entries.length>0&&atlas.state.entries.every(e=>e.section===n)&&!atlas.model.errors.length,n),true,'后四章行迹 '+n)
     }
-    await p.selectOption('#person','田有秧')
+    await p.selectOption('#chapter','145')
+    assert.equal(await p.locator('#person option[value="闻秋"]').evaluate(e=>e.hidden),true)
+    await p.selectOption('#chapter','146')
+    await p.selectOption('#person','闻秋')
+    assert.equal(await p.evaluate(()=>atlas.state.entries.every(e=>e.section===146)&&atlas.state.entries.length>0&&!atlas.model.errors.length),true)
     await p.selectOption('#chapter','98')
+    await p.selectOption('#person','田有秧')
     assert.deepEqual(await p.evaluate(()=>[...new Set(atlas.state.entries.map(e=>e.month))]),[1,2])
     await p.evaluate(()=>atlas.goto(8))
     await p.selectOption('#jumpdate','6')
@@ -162,7 +179,9 @@ async function run(){
     await p.locator('#links button').first().click()
     assert.deepEqual(await p.evaluate(()=>[atlas.state.id,atlas.state.year,atlas.state.month,atlas.model.points.some(p=>p.name==='石颈')]),[10,6,2,true])
     await p.click('#author');await p.click('#lock button[value=enter]')
+    await p.waitForFunction(()=>atlas.state.author&&el('person').options.length===RECORDS.people.length)
     await p.selectOption('#person','闻秋')
+    assert.equal(await p.evaluate(()=>atlas.state.who),'闻秋')
     for(const year of ['600','1200']){
       await p.selectOption('#jumpdate',year)
       assert.deepEqual(await p.evaluate(()=>[atlas.state.entries.length,atlas.state.annals.length]),[0,1])
@@ -173,7 +192,7 @@ async function run(){
     assert.equal(await p.evaluate(()=>atlas.state.entries.length),0)
     await p.click('#author')
     assert.equal(await p.evaluate(()=>atlas.state.annals.length+atlas.state.unknown.length),0)
-    assert.equal(await p.locator('#person option').count(),6)
+    assert.equal(await p.locator('#person option').count(),7)
     await p.selectOption('#person','田有秧')
     await p.selectOption('#jumpdate','5')
     await p.selectOption('#month','9')
@@ -267,7 +286,7 @@ async function run(){
       await click('[data-group=heard]')
       assert.equal(await page.evaluate(()=>selectedRows.some(r=>r.kind==='传闻')&&!selectedRows.some(r=>r.kind==='见闻')),true)
       await click('[data-group=tracks]')
-      assert.equal(await page.evaluate(()=>selectedRows.length===517&&selectedRows.every(r=>model.points.some(p=>p.name===r.site))),true)
+      assert.equal(await page.evaluate(()=>selectedRows.length===RECORDS.events.filter(e=>e.section).length&&selectedRows.every(r=>model.points.some(p=>p.name===r.site))),true)
       await click('#pins')
       assert.equal(await page.evaluate(()=>marks.length),0)
       await click('#pins')

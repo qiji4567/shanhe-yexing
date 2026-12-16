@@ -9,8 +9,8 @@ import sys
 HERE = Path(__file__).resolve().parent
 OUTPUT = HERE / 'records.js'
 
-CHAPTERS = ['石门无渡', '替人跑腿', '一船人的饭', '谁管这座渡口', '一河两县']
-READERS = ['陆槐', '任小满', '田有秧', '田穗', '刘春蚕', '程渡']
+CHAPTERS = ['石门无渡', '替人跑腿', '一船人的饭', '谁管这座渡口', '一河两县', '城南七井', '关山两头', '上陵城下']
+READERS = ['陆槐', '任小满', '田有秧', '田穗', '刘春蚕', '程渡', '闻秋']
 AUTHORS = ['闻秋', '白额', '许青禾']
 ROUTE = ['节', '人物', '月日', '行踪', '证句', '说明']
 HEAD = ['节', '年', '月日', '人物', '行踪（先后）', '事件']
@@ -111,6 +111,11 @@ def complete(sections, bodies):
         (90, r'十一月廿六，白鹭湾', '勘察日期'),
         (96, r'雍宁三十二年正月初一', '第六年换年'),
         (98, r'二月初七晌午，石颈那道沟满了', '试水日期'),
+        (119, r'头一个名字，严双桥', '新渡帖'),
+        (123, r'雍宁三十三年，正月十八', '婚期与换年'),
+        (139, r'雍宁三十四年三月', '再走北路'),
+        (140, r'八月廿五，北驿', '北驿邀约'),
+        (160, r'雍宁三十五年三月清明', '西山摆案'),
     ]:
         require(re.search(pattern, bodies[n][1]), f'第{n}节 {reason} 表述已改，请核对。')
 
@@ -138,7 +143,7 @@ def locate_table():
 
 
 def manuscript(folder):
-    """新排本优先。只读五章所在的一级子目录，忽略阅读版、旧版存档。"""
+    """新排本优先。只读八章所在的一级子目录，忽略阅读版、旧版存档。"""
     out = {}
     split = folder.parent / '01 正文'
     if split.is_dir():
@@ -183,7 +188,7 @@ def parse(rows, bodies):
         last = start*12 + span[0]
         sections.append(dict(section=n, chapter=1+(n-1)//20, title=bodies[n][0], start=start,
                              year=end, firstMonth=span[0], lastMonth=span[-1], layer='正文'))
-    require(len(sections) == 20 * len(CHAPTERS), '五章各应有二十节')
+    require(len(sections) == 20 * len(CHAPTERS), '八章各应有二十节')
     return sections
 
 
@@ -280,7 +285,7 @@ def gazette(data, places, rows, bodies):
                 when = saved['stories'][len(stories)]['date']
         else:
             span = data['sections'][n-1]
-            require(re.fullmatch(r'年[0-6] · .+', when) and span['start'] <= int(when[1]) <= span['year'],
+            require(re.fullmatch(r'年[0-9]+ · .+', when) and span['start'] <= int(when.split()[0][1:]) <= span['year'],
                     '地名簿时段不符 ' + title)
         stories.append(dict(n=n, site=site, title=title, people=people, text=text, items=codes(ids),
                             kind=kind, date=when, quote=quote))
@@ -337,7 +342,7 @@ def build(sections, bodies=None, rows=None, audit=False):
         events.append(dict(who=who, year=1800, month=0, date='', section=None, place='潮门', point='潮门',
                            status='途中', ref='长线年表·第三次大潮', layer='规划', desc=desc))
     notes = [dict(who=w, year=y, month=0, desc=d) for w, y, d in NOTES]
-    data = dict(people=READERS+AUTHORS, readers=READERS, sections=sections, events=events, notes=notes)
+    data = dict(people=list(dict.fromkeys(READERS+AUTHORS)), readers=READERS, sections=sections, events=events, notes=notes)
     gazette(data, places, rows, bodies)
     return data
 
@@ -351,7 +356,7 @@ def tests(data):
     events = data['events']
     require({e['section'] for e in events if e['section']} == set(range(1, 1+20*len(CHAPTERS))), '有整节未收')
     for name in READERS:
-        path = [e for e in events if e['who'] == name]
+        path = [e for e in events if e['who'] == name and e['section']]
         seq = [(e['year'], e['month']) for e in path]
         require(seq and seq == sorted(seq) and all(e['layer'] == '正文' and e['month'] for e in path),
                 name+'行迹未按年月排列')
@@ -376,6 +381,14 @@ def tests(data):
     require(dates(47,'田穗') == dates(47) and dates(49,'程渡') == dates(49), '同节人物换年或换月错误')
     require([(e['who'],e['year'],e['month']) for e in events if not e['section']] ==
             [('闻秋',1800,0),('白额',1800,0)], '年鉴擅补了月日或落点')
+    require(dates(139)=={(7,8),(7,9),(7,12),(8,3)} and dates(139,'陆槐')=={(8,3)}, '田家得女及次年托请')
+    require(dates(160,'陆槐')==dates(160,'闻秋')=={(9,3)} and
+            all(at(160,w)[-1]['point']=='西山' for w in ('陆槐','田有秧','闻秋')), '西山亲历与狱中回想须分开')
+    require(len(set(data['people'])) == len(data['people']), '人物重列')
+    require(at(101) and at(102,'任小满') and at(121,'陆槐') and at(141,'陆槐'), '新章交接不全')
+    require(at(146,'闻秋') and dates(146,'闻秋') == {(8,9)} and
+            not any(e['who']=='闻秋' and e['section'] and e['section']<146 for e in events),
+            '闻秋本传与年鉴须分开')
     for bad in ('失载地', '石门渡', '石门渡@', '~', '洄水→'):
         try:
             list(stations(bad, {'石门渡', '洄水'}))
@@ -401,7 +414,7 @@ def main():
     else:
         require((args.check or args.self_test) and not (args.complete or args.audit),
                 '全稿核验需要分节正文和行踪底表，请用 --table 指定底表。')
-        print('仅按图册内存档节次和五张行迹表检查，未校书稿。')
+        print('仅按图册内存档节次和八张行迹表检查，未校书稿。')
         raw = OUTPUT.read_text(encoding='utf-8')
         data = build(json.loads(raw.split(' = ',1)[1].rstrip(';\n'))['sections'])
     tests(data)

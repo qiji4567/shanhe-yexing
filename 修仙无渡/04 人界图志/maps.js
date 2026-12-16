@@ -34,9 +34,9 @@ function era(env) {
   if(y===5&&m>=7&&m<10)return [5,'小驳待还','苏家索回陪嫁小驳，新渡尚未开张。不能据此逐日推算通船。','正文']
   if(y===5&&m===10)return [5,'议定渡帖','廿四日，田家以三亩田作保。渡帖从下月初一起算。','正文']
   if(y===5&&m===11)return [5,'大渡开张','初一开渡，初三石工传话说邻县欲改水。河道尚未据此改绘。','正文']
-  if(y===5&&m===12||y===6&&m&&m<11)return [5,'渡帖期内','渡帖到第六年十月末。此月实际行船状况尚未记载。','正文']
-  if(y===6&&!m)return [5,'渡帖将满','按第五年所立渡帖，十月末到期。续约与否未载。','正文']
-  if(y>5&&y<18)return [5,'渡务待考','原渡帖到期，三村是否续约未载。未由此推演地界变更。','待考']
+  if(y===5&&m===12||y===6&&m&&m<11)return [5,'渡帖期内','渡帖到第六年十月末。具体行船须分月查证。','正文']
+  if(y===6&&!m)return [5,'渡帖将满','按第五年所立渡帖，十月末到期。到期后的去留另查当事人行迹。','正文']
+  if(y>5&&y<18)return [5,'渡帖期后','原渡帖到期，三亩田不再担保，县界未因此改变。','正文']
   return powers.filter(i=>i[0]<=y).at(-1)||[-99,'失考','这一年的路权无记载。','未详']
 }
 const realms=[
@@ -540,9 +540,13 @@ function compose(c,env,art) {
     legend=[['官道与支路',SAND],['水路与河城',SEA],['疆界与关隘','#794333'],['行军旧线或推演',RUBY],['海船航路','#d3a02f']]
   }
   if(id===10){
-    const {entries,annals}=env
+    const {annals}=env
     let course
-    const later=env.author&&!RECORDS.readers.includes(env.who)
+    // 闻秋兼有亲历与年记。区间跨到远期时，年鉴留在右栏，不在城内画出潮门。
+    const localEntries=env.entries.filter(e=>e.section)
+    const later=env.author&&!localEntries.length&&(!RECORDS.readers.includes(env.who)||
+      (env.who==='闻秋'&&env.year>RECORDS.sections.at(-1).year))
+    const entries=later?env.entries:localEntries
     if(later){
       globe(.9);for(const r of realms)atRealm(r)
       if(entries.length)feature('潮门',1249,262,'候潮海域 · 拟设','只取海域示意。渡入灵界的确切坐标、日期和沿途停泊均未载。',{color:INK})
