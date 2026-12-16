@@ -65,18 +65,24 @@ def remote_head():
 
 
 def start(state):
-    if state.exists():
-        require("tip" not in json.loads(state.read_text(encoding="utf-8")),
-                "有待核验的本地提交，请先执行 retry。")
+    session = json.loads(state.read_text(encoding="utf-8")) if state.exists() else {}
+    require("tip" not in session and "release" not in session,
+            "有待核验的本地提交或定稿标签，请先执行 retry。")
     require(not git("status", "--porcelain", "-uall"), "已有未提交的改动，保留原状。")
     git("fetch", "--no-tags", "--no-recurse-submodules", "origin",
         BRANCH + ":refs/remotes/origin/main")
     target = git("rev-parse", "refs/remotes/origin/main")
+    if "series" in session:
+        require(git("rev-parse", "HEAD") == target == session["base"],
+                "分批定稿尚未结束，版本已变化。若已按第 5 步收尾，请核对后执行 finalize。")
     require(git("merge-base", "HEAD", target) == git("rev-parse", "HEAD"),
             "有未推送的提交或历史分叉，不能快进。")
     git("merge", "--ff-only", "--no-overwrite-ignore", target)
     require(git("rev-parse", "HEAD") == target == remote_head()
             and not git("status", "--porcelain", "-uall"), "同步期间版本变化，请重新检查。")
+    if "series" in session:
+        print("继续本次分批定稿，上一批已核验", target)
+        return
     save(state, base=target)
     print("可以开始写作，main 已对齐", target)
 
@@ -192,17 +198,93 @@ def validate_text(name, text):
                 f"{name} 可能含工作表或冲突标记。")
 
 
-def publish(state, base, tip, files, reviewed=None):
-    check_repo()
-    require(git("rev-parse", "HEAD") == tip and
-            git("rev-list", "--parents", "-1", tip) == tip + " " + base,
-            "本地历史变化，不能推送。")
-    changed = git("diff", "--no-renames", "--name-only", "-z", base, tip).rstrip("\0").split("\0")
-    require(set(changed) == set(files), "本次提交文件与指定清单不同。")
+def checked_changes(base, tip):
+    require(git("rev-list", "--parents", "-1", tip) == tip + " " + base,
+            "提交父版本不符，请检查是否有未核验的提交。")
     require(git("show", "-s", "--format=%an%n%ae%n%cn%n%ce", tip).splitlines()
             == [AUTHOR, EMAIL, AUTHOR, EMAIL], "提交署名不符合隐私设置。")
     require(not PRIVATE.search(git("show", "-s", "--format=%B", tip).encode("utf-8")),
             "实际提交说明可能含私人信息。")
+    return git("diff", "--no-renames", "--name-only", "-z", base, tip).rstrip("\0").split("\0")
+
+
+BODY = "修仙无渡/01 正文"
+# 已按第 5 步另行发布的收尾文件。此处不扩充 finish 的提交权限。
+TAIL = ALLOWED | {".gitignore", ".gitattributes", "AGENTS.md", "README.md", "sync.py",
+                  "tools/reader.py", "修仙无渡/04 人界图志/一河两县行迹.md"}
+
+
+def last_section(paths):
+    names = paths.rstrip("\0").split("\0")
+    for name in names:
+        book_name(name)
+    numbers = sorted(int(Path(name).name.split("节", 1)[0][1:]) for name in names)
+    require(numbers == list(range(1, len(numbers) + 1)), "正文节号不连续或有重复。")
+    return numbers[-1]
+
+
+def check_revision(*versions):
+    # 只计分节稿内容的改动，排除改回原文及仅变更文件权限。
+    stats = git("diff", "--no-renames", "--numstat", "--diff-filter=AM", *versions, "--", BODY)
+    require(any(not row.startswith("0\t0\t") for row in stats.splitlines()),
+            "本次没有实际新增或修订的分节稿，不能打定稿标签。")
+
+
+def remote_tag(tip, ref):
+    rows = git("ls-remote", "--refs", "origin", BRANCH, ref).splitlines()
+    refs = {name: oid for oid, name in (row.split() for row in rows)}
+    require(refs.get(BRANCH) == tip, "远端 main 已变化，不能确认定稿。")
+    require(refs.get(ref, tip) == tip, "远端同名标签指向其他版本，禁止覆盖。")
+    return ref in refs
+
+
+def checked_tail(base, release):
+    # 第一项锁定最后一批已核验的书稿，后接逐一审过的维护提交。
+    require(release[0] == base and all(re.fullmatch("[0-9a-f]{40}", s) for s in release),
+            "请从本次最后一批已核验的书稿开始，按顺序列出完整提交号。")
+    tip = release[-1]
+    require(git("rev-parse", "HEAD") == tip and not git("status", "--porcelain", "-uall"),
+            "本地版本或工作区有变化，不能打定稿标签。")
+    for parent, child in zip(release, release[1:]):
+        changed = checked_changes(parent, child)
+        require(set(changed) <= TAIL,
+                "收尾提交包含其他文件，请复查第 5 步清单。")
+        entries = git("ls-tree", "-z", child, "--", *changed).rstrip("\0").split("\0")
+        require(len(entries) == len(changed) and all(e.startswith("100644 blob ") for e in entries),
+                "维护文件缺失或类型变化，请复查末版。")
+    if len(release) > 1:
+        require(remote_head() == tip, "维护提交尚未在远端核实，保留原分批记录。")
+    return tip
+
+
+def finalize(state, base, series, release, tag=None):
+    tip = checked_tail(base, release)
+    check_revision(series, tip)
+    number = last_section(git("ls-tree", "-r", "--name-only", "-z", tip, "--", BODY))
+    name = f"final-s{number:02d}-{tip[:12]}"
+    require(tag in (None, name), "待核验的定稿标签名称已变化。")
+    save(state, base=base, series=series, release=release, tag=name)
+    ref = "refs/tags/" + name
+    present = remote_tag(tip, ref)
+    local = git("for-each-ref", "--format=%(objectname) %(refname)", ref)
+    require(not local or local == tip + " " + ref, "本地同名标签冲突，禁止覆盖。")
+    if not present:
+        git("push", "--no-follow-tags", "--recurse-submodules=no", "origin", tip + ":" + ref)
+    require(remote_tag(tip, ref), "远端定稿标签尚未核实。")
+    if not local:
+        git("update-ref", "--no-deref", ref, tip, "0" * 40)
+    check_repo()
+    require(git("rev-parse", "HEAD") == git("rev-parse", ref) == tip
+            and not git("status", "--porcelain", "-uall"), "本地状态已变化，请核对定稿。")
+    state.unlink()
+    print("定稿已同步并核验 main 和标签", name, tip)
+
+
+def publish(state, base, tip, files, reviewed=None, series=None, final=False):
+    check_repo()
+    require(git("rev-parse", "HEAD") == tip, "本地历史变化，不能推送。")
+    changed = checked_changes(base, tip)
+    require(set(changed) == set(files), "本次提交文件与指定清单不同。")
     # 复查将要发送的版本，避免暂存后文件变化或过滤器替换了内容。
     for name in changed:
         book_name(name)
@@ -210,13 +292,24 @@ def publish(state, base, tip, files, reviewed=None):
                 "只能发布普通书稿文件。")
         digest = validate_data(name, git("cat-file", "blob", tip + ":" + name, binary=True))
         require(reviewed and reviewed.get(name) == digest, "提交与审阅内容不一致，请先人工核对。")
+    if final:
+        require(not git("status", "--porcelain", "-uall"), "还有未交付的改动，不能发布定稿。")
+        check_revision(series, tip)
+        last_section(git("ls-tree", "-r", "--name-only", "-z", tip, "--", BODY))
     current = remote_head()
     if current != tip:
         require(current == base, "另一台电脑已更新 main，本地提交保留，请先人工核对差异。")
         git("push", "--no-follow-tags", "--recurse-submodules=no", "origin", tip + ":" + BRANCH)
     require(remote_head() == tip, "未能核实远端版本。")
-    state.unlink()
-    print("已同步并核验 main", tip)
+    if final:
+        print("已核验远端 main，待核验定稿标签", tip)
+        return finalize(state, tip, series, [tip])
+    if series:
+        save(state, base=tip, series=series)
+        print("本批已核验 main，定稿尚未打标签", tip)
+    else:
+        state.unlink()
+        print("已同步并核验 main", tip)
     if git("status", "--porcelain", "-uall"):
         print("另有本地改动未同步。")
 
@@ -225,10 +318,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="cmd", required=True)
     commands.add_parser("start")
-    finish = commands.add_parser("finish")
+    finish = commands.add_parser("finish", allow_abbrev=False)
+    mode = finish.add_mutually_exclusive_group()
+    mode.add_argument("--part", action="store_true", help="定稿的中间批次，只同步 main")
+    mode.add_argument("--final", action="store_true", help="最后一批，核验 main 并打定稿标签")
     finish.add_argument("-m", "--message", required=True)
     finish.add_argument("files", nargs="+")
     commands.add_parser("retry")
+    for cmd, help_text in (("finalize", "核验分批定稿的末版并打标签"),
+                           ("resume", "中途专门维护后继续分批写作，不打标签")):
+        action = commands.add_parser(cmd, help=help_text)
+        action.add_argument("release", nargs="+", help="最后的 --part 提交号及其后各已审维护提交的完整编号")
     args = parser.parse_args()
     state = check_repo()
     if args.cmd == "start":
@@ -236,16 +336,38 @@ def main():
     require(state.exists(), "没有写作记录，请先执行 start。")
     session = json.loads(state.read_text(encoding="utf-8"))
     if args.cmd == "retry":
+        if "release" in session:
+            return finalize(state, **session)
         require("tip" in session, "本次尚未提交，请检查后执行 finish。")
         return publish(state, **session)
     base = session["base"]
-    require("tip" not in session and git("rev-parse", "HEAD") == base,
-            "本地版本有变化或有待推送提交，请先核实。")
+    require("tip" not in session and "release" not in session, "有待核验的提交或标签，请先执行 retry。")
+    if args.cmd in ("finalize", "resume"):
+        require("series" in session, "没有本次已同步的分批书稿。")
+        if args.cmd == "resume":
+            tip = checked_tail(base, args.release)
+            require(tip != base, "没有后续维护提交，直接继续分批写作。")
+            save(state, base=tip, series=session["series"])
+            print("已核验中途维护，继续分批定稿", tip)
+            return
+        return finalize(state, release=args.release, **session)
+    require(git("rev-parse", "HEAD") == base, "本地版本有变化，请先核实。")
+    require("series" not in session or args.part or args.final, "分批定稿须继续用 --part 或 --final。")
     require(not git("diff", "--cached", "--name-only"), "暂存区已有其他改动，保留原状。")
     require(not PRIVATE.search(args.message.encode("utf-8")), "提交说明可能含私人信息。")
     approved = {name: book_file(name) for name in dict.fromkeys(args.files)}
     files = [name for name in approved
              if git("status", "--porcelain", "-uall", "--", name)]
+    if args.part or args.final:
+        require(files, "指定文件没有变化，未提交或打标签，保留写作记录。")
+        require("series" in session or any(p.startswith(BODY + "/") for p in files),
+                "单批定稿或首批 --part 须有分节稿变动。")
+        session.setdefault("series", base)
+        session["final"] = args.final
+    if args.final:
+        pending = git("status", "--porcelain", "-z", "-uall").rstrip("\0").split("\0")
+        require({s[3:] for s in pending} == set(files), "清单外仍有改动，末批暂不发布。")
+        last_section(git("ls-files", "--cached", "--others", "--exclude-standard", "-z", "--", BODY))
     if not files:
         state.unlink()
         print("指定文件没有变化，未提交或推送。")
@@ -253,6 +375,7 @@ def main():
     git("add", "--", *files)
     staged = git("diff", "--cached", "--no-renames", "--name-only", "-z")
     if not staged:
+        require(not (args.part or args.final), "暂存稿没有变化，保留写作记录。")
         state.unlink()
         print("指定文件没有变化，未提交或推送。")
         return
@@ -262,6 +385,8 @@ def main():
         staged = git("cat-file", "blob", ":" + name, binary=True)
         require(validate_data(name, staged) == approved[name] == book_file(name),
                 "暂存稿和审阅的原文不一致，请核对 Git 过滤器与本地版本。")
+    if args.final:
+        check_revision("--cached", session["series"])
     git("commit", "--only", "-m", args.message, "--", *files)
     session.update(tip=git("rev-parse", "HEAD"), files=files,
                    reviewed={name: approved[name] for name in files})
