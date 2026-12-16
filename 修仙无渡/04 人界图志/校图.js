@@ -55,16 +55,16 @@ async function run(){
       capitals.forEach(([n,x,y],i)=>ok(ctx.isPointInPath(polygons[i],x,y,'evenodd'),n+'治所越界'))
       for(let i=0;i<17;i++)ok(ctx.isPointInPath(polygons[0],...channel[i===16?19:i+2],'evenodd'),EARTH.cities[i]+'越界')
       const actual=RECORDS.events.filter(e=>e.section)
-      ok(RECORDS.sections.length===160&&new Set(actual.map(e=>e.section)).size===160,'未覆盖八章')
+      ok(RECORDS.sections.length===260&&new Set(actual.map(e=>e.section)).size===260,'未覆盖十三章')
       for(const s of RECORDS.sections){
         const a=actual.filter(e=>e.section===s.section)
         ok(a.length&&a.every(e=>e.ref.includes(s.title)&&e.quote&&e.layer==='正文'&&RECORDS.readers.includes(e.who)),s.title+' 缺证句或节次')
       }
-      const pts=localMap(ctx,{year:0,month:2}).points.concat(localMap(ctx,{year:6,month:2,cutoff:160}).points)
+      const pts=localMap(ctx,{year:0,month:2}).points.concat(localMap(ctx,{year:6,month:2,cutoff:260}).points)
       for(const e of actual)ok(pts.some(p=>p.name===e.point),e.place+'缺少对应位置')
       let cases=0
       const backup={...state}
-      for(let who of RECORDS.people)for(let year of [0,1,2,3,4,5,6,7,8,9,42,300,600,900,1200,1500,1800])for(let month=0;month<=12;month++)for(let author of [true,false]){
+      for(let who of RECORDS.people)for(let year of [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,42,300,600,900,1200,1500,1800])for(let month=0;month<=12;month++)for(let author of [true,false]){
         Object.assign(state,{who,year,month,author,range:false})
         filterRecords()
         const expected=RECORDS.events.filter(e=>e.who===who&&year===e.year&&(!month||month===e.month)&&(author||e.layer!=='规划'))
@@ -84,9 +84,9 @@ async function run(){
           if(!points.some(p=>p.name===r.site))throw Error('作者图签缺失 '+id+' '+r.site)
         }
         if(id===10){
-          // 静态月簿取第五年。另以读完八章的底图校验所有后来才开放的地名。
+          // 静态月簿取第五年。另以读完十三章的底图校验所有后来才开放的地名。
           const ctx=document.createElement('canvas').getContext('2d')
-          const all=localMap(ctx,{year:9,month:3,cutoff:160,track:true}).points
+          const all=localMap(ctx,{year:9,month:3,cutoff:260,track:true}).points
           for(const r of RECORDS.stories){
             if(!(r.n<=100?points:all).some(p=>p.name===r.site))throw Error('正文图签缺失 '+r.site)
           }
@@ -143,7 +143,7 @@ async function run(){
       },cover)
       save(Buffer.from(coverURL.split(',')[1],'base64'),'图目.png')
     }
-    assert.equal(await p.locator('#person option').count(),7)
+    assert.equal(await p.locator('#person option').count(),12)
     await p.selectOption('#chapter','3')
     assert.deepEqual(await p.evaluate(()=>atlas.state.entries.slice(-2).map(e=>[e.point,e.status])),[['鱼篓湾','途中'],['河梁镇','在地']])
     await p.selectOption('#person','任小满')
@@ -160,9 +160,9 @@ async function run(){
     await p.selectOption('#chapter','80')
     assert.equal(await p.evaluate(()=>atlas.state.entries.at(-1).point),'鱼篓村北埠')
     assert.equal(await p.evaluate(()=>atlas.model.points.some(pt=>pt.name==='石颈')),false)
-    for(let n=81;n<=160;n++) {
+    for(let n=81;n<=260;n++) {
       await p.selectOption('#chapter',String(n))
-      assert.equal(await p.evaluate(n=>atlas.state.entries.length>0&&atlas.state.entries.every(e=>e.section===n)&&!atlas.model.errors.length,n),true,'后四章行迹 '+n)
+      assert.equal(await p.evaluate(n=>atlas.state.entries.length>0&&atlas.state.entries.every(e=>e.section===n)&&!atlas.model.errors.length,n),true,'续章行迹 '+n)
     }
     await p.selectOption('#chapter','145')
     assert.equal(await p.locator('#person option[value="闻秋"]').evaluate(e=>e.hidden),true)
@@ -192,7 +192,7 @@ async function run(){
     assert.equal(await p.evaluate(()=>atlas.state.entries.length),0)
     await p.click('#author')
     assert.equal(await p.evaluate(()=>atlas.state.annals.length+atlas.state.unknown.length),0)
-    assert.equal(await p.locator('#person option').count(),7)
+    assert.equal(await p.locator('#person option').count(),12)
     await p.selectOption('#person','田有秧')
     await p.selectOption('#jumpdate','5')
     await p.selectOption('#month','9')
@@ -281,6 +281,10 @@ async function run(){
       assert.equal(await page.evaluate(()=>selectedRows.length),0)
       await read(93);await mark('武馆')
       assert.match(await page.locator('#log').innerText(),/旧布样/)
+      await read(233)
+      assert.equal(await page.evaluate(()=>model.points.some(p=>p.name==='烂芋湖')),false)
+      await read(234);await mark('烂芋湖')
+      assert.equal(await page.evaluate(()=>selectedRows.some(r=>r.n===234)),true)
       await click('#readAll')
       assert.equal(await page.evaluate(()=>selectedRows.length===RECORDS.stories.length&&marks.length===matchesBySite.size),true)
       await click('[data-group=heard]')

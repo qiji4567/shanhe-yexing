@@ -82,7 +82,8 @@ for i,name in enumerate(TITLES[:len(sections)//20]):
         else:
             links.append(f'<span class="later"><span>{n:02d}</span>待成稿</span>')
     menu.append(f'<details {"open" if i==0 else ""}><summary>{chapter}　{name}<small>{len(ready)} / 20</small></summary>{"".join(links)}</details>')
-    body.append(f'<header id="c{i+1}"><div class="cap">凡 界 篇　 / 　{chapter}</div><h1>{name}</h1><div class="line"></div></header>')
+    volume = '凡 界 篇' if i < 8 else '修 仙 篇'
+    body.append(f'<header id="c{i+1}"><div class="cap">{volume}　 / 　{chapter}</div><h1>{name}</h1><div class="line"></div></header>')
     gaps=[]
     for n in nums+[None]:
         if n and n not in sections:
@@ -97,10 +98,11 @@ for i,name in enumerate(TITLES[:len(sections)//20]):
             ps=''.join('<p'+(' class="pause"' if s=='……' else '')+'>'+s+'</p>' for s in paragraphs)
             body.append(f'<article id="s{n}"><h2><small>第{n:02d}节</small>{title}</h2>{ps}<div class="tail"><a href="#s{n}">回到节首</a><i>◆</i><button class="list">目录</button></div></article>')
     parts.append(f'{name} {len(ready)}节')
-status=f'凡界篇 · 前{cn(len(sections)//20)}章 · {len(sections)}节'
+volumes = '凡界篇' if len(sections) <= 160 else '凡界篇、修仙篇'
+status = f'全书前{cn(len(sections)//20)}章 · {len(sections)}节'
 template='''<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>修仙无渡 · 凡界篇</title><style>
+<title>修仙无渡 · VOLUMES</title><style>
 :root{--paper:#f8f5ea;--ink:#262e29;--soft:#726b5e;--rule:#dcd6c6;--red:#a03d29;--jade:#244e46;--size:21px;--sans:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color-scheme:light}
 :root.dark{--paper:#18211f;--ink:#e1daca;--soft:#aba995;--rule:#384642;--red:#f49c7a;--jade:#b9d4bc;color-scheme:dark}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.8 "Songti SC","STSong","Noto Serif CJK SC","SimSun",serif}
@@ -129,7 +131,7 @@ main{padding:0 clamp(17px,5vw,38px)}.bar{font-size:14px;gap:0;padding:0 8px}.bra
 </style></head>
 <body><div class="top"><div class="bar"><button class="list" aria-label="开合目录">☰ 目录</button><a class="brand" href="#c1">修仙无渡</a><span id="where"></span><button id="minus" aria-label="减小字号">字−</button><button id="plus" aria-label="放大字号">字＋</button><button id="night">夜读</button></div><div id="progress"></div></div>
 <div class="layout"><div id="shade"></div><nav aria-label="书目"><h3>STATUS<br><small>UPDATED</small></h3>EXTRAS_MENU</nav>
-<main>BODY<footer>修仙无渡　·　凡界篇<br>STATUS　　UPDATED</footer></main></div>
+<main>BODY<footer>修仙无渡　·　VOLUMES<br>STATUS　　UPDATED</footer></main></div>
 <script>
 const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s)),box=$('.layout'),root=document.documentElement;
 const get=k=>{try{return localStorage.getItem('xd-'+k)}catch(e){}},save=(k,v)=>{try{localStorage.setItem('xd-'+k,v)}catch(e){}};
@@ -162,7 +164,7 @@ addEventListener('scroll',where,{passive:true});where()
 out = ROOT / '修仙无渡·阅读版.html'
 if out.resolve() != out:
     raise ValueError('读本路径包含链接')
-content = (template.replace('STATUS', status).replace('UPDATED', now)
+content = (template.replace('VOLUMES', volumes).replace('STATUS', status).replace('UPDATED', now)
            .replace('EXTRAS_MENU', supplements() + ''.join(menu)).replace('BODY', ''.join(body)))
 if not out.exists() or out.read_text(encoding='utf-8') != content:
     with tempfile.NamedTemporaryFile(dir=ROOT, mode='w', encoding='utf-8', delete=False, suffix='.tmp') as tmp:
