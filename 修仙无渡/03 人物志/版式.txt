@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>修仙无渡 · 新版人物志与人脉图</title>
+<style>
+:root{--paper:#f8f5ec;--mist:#f1eee3;--line:#d6d0be;--ink:#212e2d;--dim:#5e675f;--teal:#20594e;--lake:#16443f;--red:#a33b29;--gold:#836634;--serif:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC","SimSun",serif;--sans:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;--fs:17px}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.65 var(--sans);color:var(--ink);background:var(--paper)}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--serif)}button,select,input{color:inherit;font:inherit;min-width:0}
+button,select{cursor:pointer}button{padding:0;background:none;border:0}select,input{background:#fffdf6;border:1px solid var(--line);border-radius:4px;padding:7px}
+button:hover{color:var(--red)}:focus-visible{outline:3px solid #a06531;outline-offset:2px}
+[hidden]{display:none!important}header{background:var(--lake);color:#fff8e4;border-bottom:3px double #9b8359;position:relative;z-index:2}
+.bar,.shelf{max-width:1650px;margin:auto;display:flex;align-items:center}
+.bar{padding:15px 2.5%;gap:18px;min-height:80px}
+.logo{display:flex;align-items:center;gap:13px;white-space:nowrap}
+.logo b{font:600 25px var(--serif);letter-spacing:.12em}
+.seal{display:grid;place-items:center;background:#ab3822;color:#fff1cc;border:1px solid #c7a67c;outline:1px solid #f8deaf;outline-offset:-4px;width:35px;height:44px;font:bold 15px/16px var(--serif);transform:rotate(-3deg);padding-top:1px}
+.sub{font:18px var(--serif);letter-spacing:.13em;color:#e3dac2;border-left:1px solid #68817a;padding-left:18px}
+.spacer{flex:1}.tabs{display:flex;gap:2px;border:1px solid #769087;border-radius:5px;padding:3px}
+.bar button{padding:5px 10px;color:#f1ebdd;white-space:nowrap;border-radius:3px;font-size:14px}
+.bar button:hover{background:#306659}.tabs button.active{color:var(--lake);background:#f2e9d0}
+#chapters{font-size:14px;display:flex;align-items:center;gap:8px;white-space:nowrap}
+#upto{max-width:200px;font-size:14px;color:#ffffeb;background:#25554d;border-color:#68837b}
+#upto option{color:#212e2d;background:var(--paper)}
+.shelf{align-items:stretch;display:grid;grid-template-columns:minmax(240px,18%) minmax(0,1fr) minmax(378px,32%);min-height:calc(100vh - 83px)}
+aside{background:#efede2;border-right:1px solid var(--line);border-left:1px solid #e3dfcf}
+.navInner,.network{position:sticky;top:0;max-height:100vh;max-height:100dvh;overflow:auto;scrollbar-width:thin}
+.navInner{display:flex;flex-direction:column;overflow:hidden}.navtop{padding:22px 17px 12px}
+.flex{display:flex;align-items:center;gap:9px}.spread{justify-content:space-between}
+.small{color:var(--dim);font-size:13px}
+h2{font-size:21px;letter-spacing:.1em}#q{width:100%;margin:15px 0 9px;padding:8px 10px;font-size:15px}
+select{font-size:14px}.filters{display:flex;gap:7px}.filters>*{flex:auto;min-width:0;max-width:100%}
+#reset,#clearRel{font-size:13px;text-decoration:underline;text-underline-offset:4px;color:var(--red)}
+#names{padding:0 10px 14px;overflow:auto;scrollbar-width:thin}
+#names button{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;gap:8px;border-bottom:1px solid #d8d6c9;padding:11px 11px;border-left:3px solid transparent}
+#names button b{font:600 18px/1.45 var(--serif);letter-spacing:.07em;overflow-wrap:anywhere}
+#names button em{font:13px var(--sans);color:var(--dim);white-space:nowrap}
+#names .current{border-left-color:var(--red);background:#faf8ef;color:var(--red)}#names .current em{color:var(--red)}
+#names .empty{padding:15px}.navtop .foot{margin-top:15px;display:flex;justify-content:space-between}
+article{min-width:0}#portrait{overflow:hidden;position:relative;isolation:isolate;border-bottom:1px solid var(--line);background:linear-gradient(#faf4e6,#dfebdf)}
+#portrait svg{width:clamp(510px,100%,576px);height:100%;position:absolute;bottom:0;right:0;z-index:-1;opacity:.89}
+.title{padding:30px 6% 24px;background:linear-gradient(90deg,#f7f3e8 2%,#f7f3e8ce 33%,transparent 76%);min-height:201px}
+.overline{font-size:13px;color:var(--red);letter-spacing:.16em;font-weight:600}
+h1{font-size:clamp(36px,3.4vw,56px);line-height:1.4;letter-spacing:.15em;margin:11px 0 8px;font-weight:600;overflow-wrap:anywhere}
+.role{font:600 17px/1.7 var(--serif);color:var(--lake);max-width:80%;text-shadow:0 0 7px var(--paper),0 0 7px var(--paper)}
+.meta{font-size:14px;line-height:1.9;color:#49534d;border-bottom:1px solid var(--line);padding:14px 6%;background:#f3efe3}
+.meta b{color:var(--teal);margin-right:8px}.body{padding:22px 6% 40px}
+.controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:19px}
+.controls button,.btn,.fileBtn{font-size:14px;color:var(--teal);border:1px solid #b6bfaf;padding:5px 10px;border-radius:4px;cursor:pointer}
+.controls button:hover,.btn:hover,.fileBtn:hover{background:#e7ecdf}
+.line{margin-bottom:24px}.line p{font:var(--fs)/2 var(--serif);letter-spacing:.036em;text-align:justify;overflow-wrap:anywhere}
+.source{display:inline-flex;font:13px/1.6 var(--sans);color:var(--teal);gap:8px;align-items:baseline;margin-bottom:7px}
+.source:before{content:"";width:6px;height:6px;background:currentColor;transform:rotate(45deg);margin:0 2px;flex-shrink:0;align-self:center}
+.source.旧,.source.底{color:#785c2b}.source.补{color:#515d79}.source.密{color:var(--red)}
+.empty{color:var(--dim);font-size:15px;line-height:1.95;padding:16px 0}
+.dim{color:var(--dim)}.tail{border-top:1px solid var(--line);padding:15px 0}
+.rail{border-inline:1px solid var(--line);background:#f5f3eb}
+.network{padding:25px 6% 35px}.network h2{color:var(--lake)}
+#rels{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 10px}#rels select{flex:1;font-size:13px;padding:6px}
+.map{border-block:1px solid var(--line);background-image:radial-gradient(#9d97872e .7px,transparent .9px);background-size:13px 13px;margin:12px 0 10px;padding:16px 0;display:grid;grid-template-columns:minmax(68px,25%) 1fr;align-items:center;position:relative}
+.root{grid-column:1;position:relative;text-align:center;background:var(--lake);color:var(--paper);padding:16px 5px;box-shadow:inset 0 0 0 3px var(--lake),inset 0 0 0 4px #b1a689;font:600 18px/1.4 var(--serif);letter-spacing:.05em;overflow-wrap:anywhere}
+.fan{display:grid;gap:12px}.leaf{display:grid;grid-template-columns:1fr minmax(85px,49%);gap:0;align-items:center;position:relative;text-align:center;min-height:46px}
+.leaf b{display:block;width:100%;padding:9px 3px;background:#fdfaf1;color:var(--ink);border:1px solid #a6b8aa;border-radius:3px;overflow-wrap:anywhere;font:600 16px/1.3 var(--serif)}
+.leaf.active b,.leaf:hover b{border-color:var(--red);color:var(--red);box-shadow:inset 0 0 0 1px var(--red);background:#fff6e7}
+.leaf span{font-size:12px;line-height:1.3;position:relative;color:var(--teal);margin:0 3px;overflow-wrap:anywhere}
+.linklines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.leaf i{font-style:normal;display:inline-block;background:#f5f3eb;padding:2px 3px;max-width:95%}
+.leaf.active i{color:var(--red);font-weight:bold}
+.pager button,.round{border:1px solid #bfbdae;padding:3px 10px;border-radius:4px}
+button:disabled{opacity:.38;cursor:default}.pager{margin-bottom:19px}.pair{border-top:3px double var(--line);padding-top:16px}
+.pair h3{font-size:21px;color:var(--red);overflow-wrap:anywhere}.pair .btn{white-space:nowrap}
+.deal{padding:13px 0;border-bottom:1px solid var(--line)}.deal p{font:calc(var(--fs) - 1px)/1.9 var(--serif);letter-spacing:.025em}
+.deal strong{color:var(--teal);font-size:14px;font-weight:600;display:block;margin-bottom:3px}
+.deal .source{font-size:12px}
+dialog{background:var(--paper);color:var(--ink);padding:26px;border:1px solid #9b997e;max-width:min(500px,94vw);border-radius:6px;box-shadow:0 18px 60px #1b2f2940}
+dialog::backdrop{background:#102c2966}dialog p{margin:12px 0}dialog .btn{padding:8px 14px;margin-top:6px}
+.danger{background:var(--red);border-color:var(--red);color:#fff8ea}.danger:hover{background:#843120;color:white}
+#chapterView{width:530px;max-width:94vw}
+#episode details{border-top:1px solid var(--line);margin-top:14px}#episode summary{cursor:pointer;color:var(--teal);font-weight:600;padding:10px 0}#episode details p{font:17px/1.9 var(--serif)}#episode details b{color:var(--teal)}#where,#upto{min-width:0}#episode .btn{margin:4px;padding:4px 8px}.ht{font:600 16px var(--serif);color:var(--teal);margin:15px 0 7px}
+#file{display:block;width:100%;margin:12px 0}#report{white-space:pre-wrap;font-size:14px;color:var(--red)}
+.mobile,.menu{display:none}
+@media(max-width:1120px){
+.shelf{grid-template-columns:218px minmax(0,1fr) 333px}.bar{gap:10px}.sub{font-size:15px}.navtop{padding-inline:12px}#names button{padding-inline:7px}.network{padding-inline:13px}
+.leaf b{font-size:15px}.root{font-size:15px}.filters{flex-wrap:wrap}.filters select{width:100%}
+}
+@media(max-width:940px){
+.shelf{grid-template-columns:minmax(0,1fr) minmax(326px,42%)}.mobile{display:inline-block}.menu{display:block}
+aside{position:fixed;inset:0 auto 0 0;width:min(360px,88vw);z-index:10;display:none}
+body.open aside{display:block}body.open{overflow:hidden}body.open .scrim{position:fixed;inset:0;z-index:9;background:#193e3d66}.navInner{height:100vh;height:100dvh}
+.bar{gap:10px;flex-wrap:wrap}.bar .menu{border:1px solid #85a69a}.sub{display:none}.bar button{padding-inline:8px}
+.filters{flex-wrap:nowrap}.filters select{width:auto}
+}
+@media(max-width:740px){
+.bar{padding:10px 4%;gap:9px;min-height:unset}.logo{gap:8px}.logo b{font-size:20px}.seal{height:38px;width:31px;font-size:13px;line-height:14px}
+.tabs{margin-left:auto}.tabs button{font-size:13px;padding:4px 8px}.spacer{display:none}
+#chapters{order:5;width:100%;justify-content:space-between}#upto{flex:auto;max-width:none}.bar .end{order:6;margin-left:auto}#chapters:not([hidden])~#guide{order:1;margin-left:0}
+.shelf{display:block}.rail{border-top:3px double var(--line)}.network{position:relative;max-height:none;padding:21px 5% 35px;overflow:visible}
+.title{padding:23px 5% 18px;min-height:162px}.body{padding:18px 5% 12px}.meta{padding:11px 5%}
+#portrait svg{width:460px;right:-10px;opacity:.72}.controls{gap:8px}.controls .spacer{display:block}.role{max-width:95%}.pair .flex{flex-wrap:wrap}
+.leaf b{font-size:17px}.root{font-size:17px}.line p{line-height:1.94}.line{margin-bottom:18px}
+}
+@media(max-width:400px){.bar{gap:7px}.bar button{font-size:13px;padding-inline:6px}.logo b{letter-spacing:.05em}.logo .seal{display:none}.bar .end{padding:4px}.controls select{max-width:44%}}
+@media print{header,aside,.controls,.menu,.pager,.btn,#rels,dialog,.round,.tail{display:none!important}.shelf{display:block}.network{position:static;max-height:none;overflow:visible}.line,.deal,.map{break-inside:avoid}.title{min-height:auto}.rail{background:none}.leaf b,.root{color:black}}
+</style></head>
+<body>
+<header><div class="bar">
+<button class="menu" id="menu" aria-controls="book" aria-expanded="false">名录</button>
+<div class="logo"><span class="seal">無<br>渡</span><b>修仙无渡</b></div><span class="sub">新版人物志</span><div class="spacer"></div>
+<div class="tabs" aria-label="阅读方式"><button id="read" class="active" aria-pressed="true">读者</button><button id="write" aria-pressed="false">作者</button></div>
+<div id="chapters"><label for="upto">读至</label><select id="upto"></select><button id="readerLookup">查节次</button></div>
+<button class="end" id="almanac" hidden>查节次</button><button id="guide" class="end" aria-label="使用说明">凡例</button>
+</div></header>
+<div class="scrim" id="shade"></div>
+<div class="shelf">
+<aside id="book" aria-label="人物名录"><div class="navInner">
+<div class="navtop">
+<div class="flex spread"><h2>人物名录</h2><button class="mobile round" id="close">收起</button></div>
+<input type="search" id="q" placeholder="搜人名、称呼、往事" aria-label="检索人物">
+<div class="filters"><select aria-label="分册" id="vol"></select><select aria-label="人物分层" id="tier" hidden></select></div>
+<div class="foot small"><span id="count" aria-live="polite"></span><button id="reset">清除筛选</button></div>
+</div>
+<nav id="names"></nav>
+</div></aside>
+<article id="page"></article>
+<section id="rail" class="rail" aria-label="人脉图"><div class="network" id="network"></div></section>
+</div>
+<dialog id="chapterView" aria-labelledby="sectionTitle"><div class="flex spread"><h2 id="sectionTitle">按节查人</h2><button data-close class="round">关闭</button></div>
+<p class="small">按当前读至的进度显示人名。列入本节只说明有记载，包含回想、提及、错认与转述，不保证同场。</p>
+<div class="flex"><select id="where" style="width:100%" aria-label="查新版节次"></select></div>
+<div id="episode"></div></dialog>
+<dialog id="warn" aria-labelledby="warnh"><h2 id="warnh">翻到作者卷？</h2><p>此卷可查已写各节，含后文。切回读者卷，会恢复原来的阅读进度。</p><div class="flex spread"><button class="btn" data-close>留在读者卷</button><button id="ok" class="btn danger">展开全部剧透</button></div></dialog>
+<dialog id="help" aria-labelledby="helph"><div class="flex spread"><h2 id="helph">翻阅凡例</h2><button class="round" data-close>关闭</button></div>
+<p>读者卷先选读过的节次。按「查节次」可看该节人物与来往。提起一个人，不等于在场。听到一个名字，不等于认对了人。</p>
+<p>搜名、称呼或物件，可用空格隔开。点图上姓名查看来往，再点「翻到此人」。箭头从发起者指向对方，双向表示两人各有记录。</p>
+<p>作者卷含已写各节的后文，列分册、小传、年岁与行迹。只收本版，未把旧稿或后续推想列入。</p>
+<div id="editor" hidden><hr><h3>离线换稿</h3><p>选取改好的分册 Markdown，可一次选多册。保留原文件名。只在本机核对并生成新副本。替换分册不会直接改动当前页。</p>
+<input type="file" id="file" multiple accept=".md" aria-label="校验并生成离线副本">
+<p id="report" role="status"></p></div></dialog>
+<noscript>离线检索需要启用浏览器脚本。也可直接读同目录的分册稿，分册稿含作者剧透。</noscript>
+<script type="application/json" id="data">%%CARDS%%</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), orig='<!doctype html>\n'+document.documentElement.outerHTML;
+const raw=JSON.parse($('data').textContent), books=Object.keys(raw), chapters=%%CHAPTERS%%;
+const sources={实:'正文'}, ranks=['主脉','对手','群像','乡邻'];
+const masks=%%MASKS%%;
+const calendar=%%CALENDAR%%;
+function parse(files) {
+ const persons=new Map(), edges=[], exact=new Set();
+ for(const [file,md] of Object.entries(files)){
+  let here=null;
+  const lines=md.split(/\r?\n/);
+  for(let i=0;i<lines.length;i++){
+   const l=lines[i].trim(), bad=why=>{throw Error(file+' · 第 '+(i+1)+' 行　'+why)};
+   if(!l||/^#{1,2} /.test(l))continue;
+   if(l.startsWith('### ')){
+    const name=l.slice(4).trim();
+    if(!name||persons.has(name))bad('重名或空名 '+name);
+    here={name,file,notes:[],links:[],meta:[]};persons.set(name,here);continue;
+   }
+   if(!here)continue;
+   if(l.startsWith('> ')){
+    if(here.meta.length)bad('重复人物小传头');
+    here.meta=l.slice(2).split('｜').map(x=>x.trim());
+    if(here.meta.length!==4||!ranks.includes(here.meta[0])||here.meta.some(x=>!x))bad('应有分层、称呼、年岁、营生四栏');
+    continue;
+   }
+   const link=l.startsWith('|');
+   let ref,body,to,kind;
+   if(link){
+    if(l.startsWith('| 去向 |')||/^\|[-:| ]+$/.test(l))continue;
+    const cols=l.slice(1,-1).split('|').map(x=>x.trim());
+    if(!l.endsWith('|')||cols.length!==4||cols.some(x=>!x))bad('人脉表缺栏');
+    [to,kind,ref,body]=cols;
+    if(to===here.name)bad('自己指向自己');
+    if(exact.has(here.name+l))bad('重复人脉');
+    exact.add(here.name+l);
+   }else{[ref,body]=l.split('｜')}
+   if(!body||!/^([实底旧新补密])·.+$/.test(ref)||(!link&&l.split('｜').length!==2))bad('正文段应有来源、竖线和内容');
+   const key=ref[0], mark=ref.slice(2), n=key==='实'||key==='底'?Number(mark):0;
+   if('实底'.includes(key)&&(!Number.isInteger(n)||n<1||n>calendar.length))bad('请标一个确切节号');
+   const row={key,mark,n,body};
+   if(link)edges.push({...row,from:here.name,to,kind});else here.notes.push(row);
+  }
+ }
+ for(const p of persons.values()){
+  if(!p.meta.length||!p.notes.length)throw Error(p.name+' 缺小传');
+  p.start=Math.min(...p.notes.filter(r=>r.key==='实').map(r=>r.n));
+ }
+ for(const e of edges){
+  if(!persons.has(e.to))throw Error(e.from+' → '+e.to+' 未收入名录');
+  if(e.key==='实'&&e.n<Math.max(persons.get(e.from).start,persons.get(e.to).start))throw Error(e.from+' → '+e.to+' 在第 '+e.n+' 节有往来，请先为两方补当时的小传与称呼');
+  persons.get(e.from).links.push(e);persons.get(e.to).links.push(e);
+ }
+ for(const p of persons.values())if(!p.links.length)throw Error(p.name+' 无往来记录');
+ return {persons,edges};
+}
+const {persons,edges}=parse(raw);
+const escaped=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
+const group=n=>chapters[Math.floor((n-1)/20)]||'续篇';
+
+const stops=[...new Set([...persons.values()].flatMap(p=>p.notes.concat(p.links)).filter(r=>r.key==='实').map(r=>r.n))].sort((a,b)=>a-b);
+function options(data,val){return data.map(([v,l])=>'<option value="'+escaped(v)+'"'+(String(val)===String(v)?' selected':'')+'>'+escaped(l)+'</option>').join('')}
+const requestedStop=/^#s=([0-9]+)$/.exec(location.hash);
+const initialStop=requestedStop&&stops.includes(+requestedStop[1]) ? +requestedStop[1] : stops[0];
+$('upto').innerHTML=options(stops.map(n=>[n,'第 '+n+' 节 · '+calendar[n-1][5]]),initialStop);
+let writer=false,upto=initialStop,current='陆槐',scope='',family='',direction='',peer='',page=0,bigger=false,trail=[];
+const show=r=>writer||r.key==='实'&&r.n<=upto;
+function who(n){
+ if(writer)return n;
+ const hide=masks[n];return hide&&upto<hide[0]?hide[1]:n
+}
+function safe(x){
+ if(!writer)for(const [name,[at]] of Object.entries(masks))if(upto<at)x=x.replaceAll(name,who(name));
+ return escaped(x)
+}
+function other(e,n){return e.from===n?e.to:e.from}
+const visible=p=>writer||p.start<=upto;
+const links=p=>p.links.filter(e=>show(e)&&visible(persons.get(other(e,p.name))));
+function attribution(r){
+ return '<span class="source '+r.key+'">'+sources[r.key]+' · '+(r.n?'第 '+r.n+' 节　'+escaped(calendar[r.n-1][5]):escaped(r.mark))+'</span>'
+}
+function filterChoices(){
+ $('tier').hidden=!writer;
+ $('vol').innerHTML=options([['','全书名录'],...(writer?books.map((b,i)=>[i+1,b.slice(b.indexOf('·')+1,-3)]):chapters.map((s,i)=>[i+1,s]).filter((_,i)=>upto>20*i))],'');
+ $('tier').innerHTML=options([['','各层人物'],...ranks.map(x=>[x,x])],'');
+}
+function resetQuery(){ $('q').value='';$('vol').value='';$('tier').value='' }
+function listNames(keep=false){
+ const keywords=$('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean), vol=Number($('vol').value),rank=$('tier').value;
+ const available=[...persons.values()].filter(visible);
+ const result=available.filter(p=>{
+  if(writer&&rank&&p.meta[0]!==rank)return false;
+  const notes=p.notes.filter(show);
+  if(vol&&(writer?p.file!==books[vol-1]:!notes.some(r=>Math.ceil(r.n/20)===vol)))return false;
+  if(!keywords.length)return true;
+  const corpus=[who(p.name),...(writer?p.meta:[]),...notes.map(r=>(writer?r.mark+' ':'')+r.body),...links(p).map(e=>who(other(e,p.name))+' '+e.kind+' '+e.body)];
+  const all=safe(corpus.join(' ')).toLowerCase();
+  return keywords.every(x=>all.includes(escaped(x)));
+ });
+ if(!writer)result.sort((a,b)=>a.start-b.start);
+ if(keywords.length)result.sort((a,b)=>Number(who(b.name).includes(keywords[0]))-Number(who(a.name).includes(keywords[0])));
+ $('count').textContent=result.length+' / '+available.length+' 人';
+ const old=$('names').scrollTop;
+ $('names').innerHTML=result.map(p=>'<button data-id="'+ids.get(p.name)+'"'+(current===p.name?' aria-current="page" class="current"':'')+'><b>'+escaped(who(p.name))+'</b><em>'+(writer?p.meta[0]:'第 '+p.start+' 节')+'</em></button>').join('')||'<p class="empty">名录中没有匹配的人。请试试别的称呼，或清除筛选。</p>';
+ $('names').scrollTop=keep?old:0
+}
+const names=[...persons.keys()],ids=new Map(names.map((n,i)=>[n,i]));
+function mountMenu(open){
+ document.body.classList.toggle('open',open);$('menu').setAttribute('aria-expanded',String(open));
+ if(open)$('q').focus();else if($('book').contains(document.activeElement)&&innerWidth<=940)$('menu').focus()
+}
+function bringToView(){
+ const group=$('names'),pick=group.querySelector('.current');
+ if(!pick)return;
+ const d=pick.getBoundingClientRect(),b=group.getBoundingClientRect();
+ if(d.top<b.top||d.bottom>b.bottom)group.scrollTop+=d.top-b.top-b.height/2
+}
+function select(n,save=true,reset=false){
+ if(!persons.has(n)||!visible(persons.get(n)))return;
+ if(save&&n!==current)trail.push(current);
+ if(reset)resetQuery();current=n;scope='';family='';direction='';peer='';page=0;
+ mountMenu(false);listNames(true);bringToView();renderPage();renderMap();window.scrollTo(0,0)
+}
+function mode(flag){
+ writer=flag;
+ for(const [b,on] of [[$('write'),flag],[$('read'),!flag]]){b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)}
+ $('chapters').hidden=flag;$('almanac').hidden=!flag;$('editor').hidden=!flag;$('report').textContent='';$('file').value='';
+ $('where').replaceChildren();$('episode').replaceChildren();trail=[];filterChoices();select(visible(persons.get(current))?current:names.find(n=>visible(persons.get(n))),false,true)
+}
+const river='<svg viewBox="0 0 640 225" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">'+
+'<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#faf4e6"/><stop offset="1" stop-color="#dfebdf"/></linearGradient><linearGradient id="faint" x2="0" y2="1"><stop stop-color="#729489" stop-opacity=".55"/><stop offset="1" stop-color="#d6dfd2" stop-opacity=".12"/></linearGradient></defs>'+
+'<path fill="url(#sky)" d="M0 0h640v225H0z"/><circle fill="#c96848" opacity=".78" cx="507" cy="55" r="25"/>'+
+'<path fill="url(#faint)" d="M0 140L152 97 173 108 221 82 237 83 268 67 289 75 323 63 339 65 367 39 386 55 398 54 412 63 428 61 447 77 453 74 489 91 510 96 560 72 577 84 610 68 640 80V160H0Z"/>'+
+'<path fill="url(#faint)" d="M80 135L192 107 204 100 260 112 298 101 336 116 376 87 400 92 431 107 463 92 483 103 509 101 536 81 556 69 562 52 581 67 598 58 609 37 620 35 640 14V161H80Z"/>'+
+'<path fill="#557d70" opacity=".56" d="M640 45L624 57 618 63 612 86 604 78 592 84 576 101 558 99 524 117 504 125 454 126 440 132 400 135 365 140 640 139Z"/>'+
+'<g fill="#274f47" opacity=".77"><path d="M640 91l-16 7-22 24-20 6-31 10-33 2-14 5h136Z"/><path d="M584 134v-14h18v14Zm-7-13 11-5 6-5 8 5 10 5Z"/></g>'+
+'<path d="M465 57q6 -4 12 1q2 -6 10 -7M439 45q6 -2 10 2q2 -5 8 -5M449 67q3 -1 6 1q2 -3 5 -4" fill="none" stroke="#445c51" stroke-width="1.6"/>'+
+'<g stroke="#859f90" stroke-width="1" opacity=".6"><path d="M312 152h104m-16 7h32m13-5h45m20-3h102m-52 10h69m-41 6h49m-323 9h65m-105 6h142m-35 17h83m74 9h85m-337 4h113m17 1h85m-15-10h37"/></g>'+
+'<g fill="#294a43"><path d="M426 182q58 7 113-2l-11 10h-88Z"/><path d="M467 183v-10q6-12 15-11h21q8 3 9 20Z" fill="#5b6858"/><path d="M469 182v-8q6-16 15-1v10Z"/><path d="M447 181l1-16 5-3 6 17Z"/><circle cx="449" cy="160" r="3.4"/><path d="M439 161l11-7 12 6Z"/><path d="M420 198l40-36" fill="none" stroke="#294a43" stroke-width="1.7"/><path d="M442 195h78l-5 2h-57z" opacity=".38"/></g></svg>';
+function renderPage(){
+ const p=persons.get(current),m=p.meta,notes=p.notes.filter(r=>show(r)&&(!scope||scope===r.key));
+ const label=writer?p.file.slice(0,-3)+'　/　'+m[0]:'正文所见　/　'+group(p.start);
+ const opts=Object.entries(sources).filter(([k])=>p.notes.some(r=>r.key===k)||p.links.some(r=>r.key===k));
+ const intro=writer?escaped(m[3]):'本志初见 · 第 '+p.start+' 节';
+ const top='<div id="portrait">'+river+'<div class="title"><div class="overline">'+label+'</div><h1>'+escaped(who(current))+'</h1><div class="role">'+intro+'</div></div></div>';
+ const detail=writer?'<div class="meta"><div><b>年岁</b>'+escaped(m[2])+'</div>'+(m[1]==='—'?'':'<div><b>称呼</b>'+escaped(m[1])+'</div>')+'</div>':'';
+ const controls='<div class="controls">'+(writer?'<select id="scope" aria-label="按依据筛选小传及关系">'+options([['','小传与关系 · 全部'],...opts],scope)+'</select>':'')+
+ '<button id="jump">看人脉 ↓</button><span class="spacer"></span><button id="larger">'+(bigger?'原字号':'大字号')+'</button>'+(trail.length?'<button id="prev">上一人</button>':'')+'</div>';
+ const lines=notes.sort((a,b)=>a.key==='实'&&b.key==='实'?a.n-b.n:a.key==='实'?-1:b.key==='实'?1:0).map(r=>'<section class="line">'+attribution(r)+'<p>'+safe(r.body)+'</p></section>').join('')||'<p class="empty">此来源只录有往来。请查看人脉图。</p>';
+ $('page').innerHTML=top+detail+'<div class="body">'+controls+lines+'<div class="tail small">'+(writer?'只录新版稿中已经写到的事。':'本页止于第 '+upto+' 节。其他人所见，不一定传到了本人耳里。')+'</div></div>';
+ if($('scope'))$('scope').onchange=e=>{scope=e.target.value;family=direction=peer='';page=0;renderPage();renderMap();$('scope').focus()};
+ $('jump').onclick=()=>{$('rail').scrollIntoView({block:'start'});$('family').focus({preventScroll:true})};
+ $('larger').onclick=()=>{bigger=!bigger;document.documentElement.style.setProperty('--fs',bigger?'20px':'17px');$('larger').textContent=bigger?'原字号':'大字号'};
+ if($('prev'))$('prev').onclick=()=>select(trail.pop(),false,true)
+}
+
+function category(k){
+ if(/隔代|遗响|身后|遗命|遗赠|冒答|传承|受累|旧声|留声/.test(k))return '隔代遗响';
+ if(/误|疑|待认|待辨|同名|蒙蔽/.test(k))return '误认疑线';
+ if(/护|救|照应|照看|养|避险/.test(k))return '保护相救';
+ if(/债|赔|欠|还账|抵|偿|工钱|酬|船资|垫钱|垫付|还钱|分账|出资|押田/.test(k))return '钱债赔付';
+ if(/师|授|同门|学伴/.test(k))return '师门授业';
+ if(/亲|婚|父|母|子|兄|姊|弟|姐|甥|姑|叔|伯|姻|夫|妻|舅|祖|婿|娘家|家计/.test(k))return '家人亲缘';
+ if(/争|拒|竞|怨|失和|冲突|反目|仇|决裂|出卖|交恶|对垒|对峙|逼|胁|封禁|对质|抗衡|死敌|分歧|翻脸|角力|拦截|绝交|交锋|设局/.test(k))return '竞争交恶';
+ if(/证|查|线索|存|识破|追问|探问/.test(k))return '查问作证';
+ return '往来合作'
+}
+function drawLines(){
+ const map=$('map');if(!map)return;
+ const base=map.getBoundingClientRect(),box=$('root').getBoundingClientRect(),x=box.right-base.left,y=(box.top+box.bottom)/2-base.top-1;
+ const paths=[...map.querySelectorAll('.leaf')].map(leaf=>{
+  const t=leaf.querySelector('b').getBoundingClientRect(),a=t.left-base.left-1,b=(t.top+t.bottom)/2-base.top-1;
+  const color=leaf.classList.contains('active')?'#a33b29':'#799084';
+  return '<path d="M'+x+' '+y+' C'+(x+17)+' '+y+' '+(x+15)+' '+b+' '+(a-3)+' '+b+'" fill="none" stroke="'+color+'" stroke-width="1.4" '+(leaf.dataset.dash?'stroke-dasharray="4 4"':'')+'/>'
+ }).join('');
+ $('lines').innerHTML=paths
+}
+const resize=new ResizeObserver(drawLines);
+function renderMap(restore=false){
+ resize.disconnect();
+ const el=$('network'), p=persons.get(current), all=links(p).filter(e=>!scope||scope===e.key);
+ const keep=restore?el.scrollTop:0, buckets=[...new Set(all.map(e=>category(e.kind)))];
+ const filtered=all.filter(e=>(!family||category(e.kind)===family)&&(!direction||(e.from===current?'out':'in')===direction));
+ const groups=new Map();
+ for(const e of filtered){
+  const n=other(e,current);
+  if(!groups.has(n))groups.set(n,[]);
+  groups.get(n).push(e)
+ }
+ const size=4,total=groups.size,last=Math.max(0,Math.ceil(total/size)-1);
+ page=Math.max(0,Math.min(last,page));
+ const slice=[...groups.entries()].slice(page*size,(page+1)*size);
+ if(!slice.some(([n])=>n===peer))peer=slice.length?slice[0][0]:'';
+ const title='<div class="flex spread"><h2>人脉往来</h2><span class="small">'+total+' 人 · '+filtered.length+' 笔</span></div>';
+ const filters='<div id="rels"><select id="family" aria-label="关系种类">'+options([['','各类关系'],...buckets.map(x=>[x,x])],family)+'</select><select id="direction" aria-label="人脉方向">'+options([['','双向查阅'],['out','由此人出发'],['in','指向此人']],direction)+'</select></div>';
+ const caption='<p class="small">点姓名看往事　→ 去　← 来　↔ 互有往来</p>';
+ const leaves=slice.map(([n,rows])=>{
+  const kinds=[...new Set(rows.map(e=>e.kind))],both=rows.some(e=>e.from===current)&&rows.some(e=>e.to===current);
+  const arrow=both?'↔':rows[0].from===current?'→':'←';
+  return '<button class="leaf '+(n===peer?'active':'')+'" data-peer="'+ids.get(n)+'" data-dash="'+(rows.every(e=>category(e.kind)==='隔代遗响')?'1':'')+'" aria-pressed="'+(n===peer)+'"><span><i>'+arrow+' '+safe(kinds[0])+(kinds.length>1?' 等':'')+'</i></span><b>'+escaped(who(n))+'</b></button>'
+ }).join('');
+ const diagram='<div class="map" id="map"><svg id="lines" class="linklines" aria-hidden="true"></svg><div class="root" id="root">'+escaped(who(current))+'</div><div class="fan">'+leaves+'</div></div>';
+ const turn='<div class="flex spread pager"><button id="before" '+(page?'':'disabled')+'>上一组</button><span class="small">'+(page+1)+' / '+(last+1)+'</span><button id="after" '+(page<last?'':'disabled')+'>下一组</button></div>';
+ const none='<p class="empty">'+(all.length?'这一路暂未记下往来。':'这一范围尚无可见的往来。')+'</p>'+((family||direction||scope)?'<button id="clearRel">清除人脉与出处筛选</button>':'');
+ const pair=peer?'<div class="pair"><div class="flex spread"><h3>'+escaped(who(peer))+'</h3><button class="btn" id="go">翻到此人 →</button></div>'+
+ all.filter(e=>other(e,current)===peer).sort((a,b)=>a.key==='实'&&b.key==='实'?a.n-b.n:a.key==='实'?-1:b.key==='实'?1:0).map(e=>'<div class="deal"><strong>'+escaped(who(e.from))+' → '+escaped(who(e.to))+'　'+safe(e.kind)+'</strong>'+attribution(e)+'<p>'+safe(e.body)+'</p></div>').join('')+'</div>':'';
+ el.innerHTML=title+filters+(total?caption+diagram+(last?turn:'')+(family||direction?'<p class="small">下列并读这两人同一出处范围内的全部往来。</p>':'')+pair:none)+'<p class="tail"><button class="btn" id="up">回到小传 ↑</button></p>';
+ $('family').onchange=e=>{family=e.target.value;page=0;peer='';renderMap();$('family').focus({preventScroll:true})};
+ $('direction').onchange=e=>{direction=e.target.value;page=0;peer='';renderMap();$('direction').focus({preventScroll:true})};
+ if($('clearRel'))$('clearRel').onclick=()=>{family=direction=scope='';renderPage();renderMap()};
+ $('up').onclick=()=>window.scrollTo(0,0);
+ if(last){
+  $('before').onclick=()=>{page--;renderMap()};$('after').onclick=()=>{page++;renderMap()}
+ }
+ if(peer){
+  $('go').onclick=()=>select(peer,true,true);
+  for(const leaf of el.querySelectorAll('.leaf'))leaf.onclick=()=>{peer=names[Number(leaf.dataset.peer)];renderMap(true);el.querySelector('.leaf.active').focus({preventScroll:true})};
+  resize.observe($('map'));drawLines()
+ }
+ el.scrollTop=keep
+}
+$('read').onclick=()=>{if(writer)mode(false)};
+$('write').onclick=()=>{if(!writer)$('warn').showModal()};
+$('ok').onclick=()=>{$('warn').close();mode(true)};
+$('guide').onclick=()=>$('help').showModal();
+for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest('dialog').close();
+$('upto').onchange=e=>{upto=+e.target.value;mode(false)};
+$('menu').onclick=()=>mountMenu(true);$('close').onclick=$('shade').onclick=()=>mountMenu(false);
+$('q').oninput=()=>listNames();
+$('q').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('names').querySelector('button')?.click()}};
+$('vol').onchange=$('tier').onchange=()=>listNames();
+$('reset').onclick=()=>{resetQuery();listNames();bringToView()};
+$('names').onclick=e=>{const node=e.target.closest('[data-id]');if(node)select(names[+node.dataset.id])};
+
+function byDate(n){
+ if(!Number.isInteger(n)||n<1||n>calendar.length||(!writer&&n>upto))return;
+ const [year,day,people,places,what,title]=calendar[n-1],found={实:[],底:[]};
+ for(const p of persons.values())for(const k of ['实','底']){
+  if(p.notes.some(r=>r.key===k&&r.n===n)||p.links.some(e=>e.key===k&&e.n===n))found[k].push(p.name)
+ }
+ const shortcuts=xs=>xs.map(n=>'<button class="btn" data-pick="'+ids.get(n)+'">'+escaped(who(n))+'</button>').join('');
+ const plan=people.split('、').filter(x=>persons.has(x));
+ const info=writer?'<p class="small">本节　'+escaped(what)+'<br>'+escaped(places)+'</p><p class="small">小传列名　'+escaped(people)+'</p><div>'+shortcuts([...new Set([...plan,...found.底])])+'</div>':'';
+ const excerpt=found.实.map(name=>persons.get(name).notes.filter(r=>r.key==='实'&&r.n===n).map(r=>'<p><b>'+escaped(who(name))+'</b>　'+safe(r.body)+'</p>').join('')).join('');
+ const entries=edges.filter(r=>r.key==='实'&&r.n===n).map(e=>'<p><b>'+escaped(who(e.from))+' → '+escaped(who(e.to))+' · '+safe(e.kind)+'</b>　'+safe(e.body)+'</p>').join('');
+ $('episode').innerHTML='<p class="source 实">雍宁'+year+'年'+escaped(day)+'</p><h3>'+escaped(title)+'</h3>'+info+'<div class="ht">实写所涉 · '+found.实.length+' 人</div><div>'+(shortcuts(found.实)||'<p class="small">此节尚无实写条目。</p>')+'</div>'+(excerpt?'<details><summary>本节小传</summary>'+excerpt+'</details>':'')+(entries?'<details><summary>本节往来</summary>'+entries+'</details>':'');
+ $('chapterView').scrollTop=0;
+ for(const btn of $('episode').querySelectorAll('button'))btn.onclick=()=>{$('chapterView').close();select(names[+btn.dataset.pick],true,true)}
+}
+$('readerLookup').onclick=$('almanac').onclick=()=>{
+ $('where').innerHTML=options(calendar.slice(0,writer?calendar.length:upto).map((d,i)=>[i+1,'第 '+(i+1)+' 节　'+group(i+1)+' · '+d[5]]),upto);
+ byDate(upto);$('chapterView').showModal()
+};
+$('where').onchange=e=>byDate(+e.target.value);
+document.addEventListener('keydown',e=>{
+ if(document.querySelector('dialog[open]'))return;
+ if(e.key==='Escape')mountMenu(false);
+ if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&document.activeElement!==$('q')){
+  e.preventDefault();if(innerWidth<=940)mountMenu(true);$('q').focus();$('q').select()
+ }
+});
+window.addEventListener('resize',()=>{if(innerWidth>940)mountMenu(false)});
+$('file').onchange=async e=>{
+ const files=Array.from(e.target.files),updated={...raw};
+ if(!writer||!files.length)return;
+ try{
+  for(const f of files){
+   const name=f.name.normalize('NFC');
+   if(!books.includes(name))throw Error('分册名不在本志中 · '+name);
+   const text=await f.text();
+   if(!text.startsWith('# ')||!text.includes('### ')||text.includes('\ufffd'))throw Error('请检查 UTF-8 与分册标题');
+   if(/(?:\/(?:Users|home|private\/tmp|var\/folders)\/|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|github[_]pat[_]|gh[pousr]_\w{30,}|-{5}BEGIN [^\n]*PRIVATE KEY|(?:api[_-]?key|password|token)\s*[:=]\s*\S{8,})/i.test(text))throw Error('疑有私人资料，未生成副本');
+   updated[name]=text
+  }
+  const check=parse(updated);
+  for(const name of persons.keys())if(!check.persons.has(name))throw Error('旧名未见 · '+name+'。改名或合并请同步核查显示称呼与关系。');
+  const body=JSON.stringify(updated,null,2).replaceAll('<','\\u003c');
+  const html=orig.replace($('data').textContent,()=>body);
+  if(!html.includes(body))throw Error('嵌入稿校验未通过');
+  const blob=new Blob([html],{type:'text/html;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');
+  link.href=url;link.download='index.html';link.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  $('report').textContent=check.persons.size+' 人，'+check.edges.length+' 笔，已请求下载。打开新副本再核对读者揭名时间。'
+ }catch(err){$('report').textContent='未生成 · '+err.message}
+ e.target.value=''
+};
+mode(false);
+</script>
+</body>
+</html>

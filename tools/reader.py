@@ -1,4 +1,5 @@
 """按全书节号核验分节原稿，生成可离线阅读的《修仙无渡》。"""
+import argparse
 import html
 from pathlib import Path
 import re
@@ -6,8 +7,7 @@ import tempfile
 from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parents[1] / '修仙无渡'
-TITLES = ['石门无渡', '替人跑腿', '一船人的饭', '谁管这座渡口', '一河两县', '城南七井', '关山两头', '上陵城下',
-          '桥下有人', '养虫人家', '谁唱的船歌', '没有回船', '客乡的屋檐']
+TITLES = ['石门无渡','淹到谁家田里','借来的兵占了盐镇','亡国人照旧赶庙会','拔掉一根钉，干了两口井','谁来守这座山','走进吃人的山谷','第一船粮到了','驿墙里的泉','找人先找虫','苍岭王的旧账','一潭水许了两家','白水君封江','谁肯收留流兽','替谁守山','界碑不在岸上']
 DIGITS = '零一二三四五六七八九'
 SUPPLEMENTS = {
     '人物志': '03 人物志/index.html',
@@ -24,7 +24,7 @@ def supplements():
             raise ValueError(f'附册入口缺失或含链接 {path}')
         links.append(f'<a href="{quote(path)}" target="_blank" rel="noopener">{label}</a>')
     return ('<section class="extras" aria-label="随书附册"><div>' + ''.join(links) +
-            '</div><small>附册含后文，离线请同带三个文件夹。<br>只读正文可单独携带本页。</small></section>')
+            '</div><small>附册按所读节次查阅。<br>只读正文可单独携带本页。</small></section>')
 
 
 def cn(n):
@@ -32,6 +32,10 @@ def cn(n):
         return DIGITS[n]
     return (DIGITS[n // 10] if n >= 20 else '') + '十' + (DIGITS[n % 10] if n % 10 else '')
 
+
+parser=argparse.ArgumentParser(description='按连续节号重建读本和字数表')
+parser.add_argument('--through',type=int,help='只收录从第一节到指定节，逐节核验')
+through=parser.parse_args().through
 
 def manuscript():
     result = {}
@@ -42,7 +46,7 @@ def manuscript():
     for i, title in enumerate(TITLES):
         folder = ROOT / '01 正文' / ('第' + cn(i + 1) + '章 ' + title)
         # 分章交付，未开始的整章不在本期读本列空页。跨章缺节仍由下方校验拦下。
-        if i >= 5 and not folder.exists() and not folder.is_symlink():
+        if i >= 1 and not folder.exists() and not folder.is_symlink():
             continue
         if not folder.is_dir() or folder.resolve() != folder:
             raise ValueError(f'缺失或异常目录 {folder.name}')
@@ -51,6 +55,8 @@ def manuscript():
             if not match or f.resolve() != f or not f.is_file():
                 raise ValueError(f'节题或路径异常 {f.name}')
             n, name = int(match[1]), match[2]
+            if through is not None and n>through:
+                continue
             if n in result or not i * 20 < n <= (i + 1) * 20 or match[1] != f'{n:02d}':
                 raise ValueError(f'错章或重号 {f.name}')
             heading, blank, body = f.read_text(encoding='utf-8').partition('\n\n')
@@ -62,44 +68,31 @@ def manuscript():
             if not 3300 <= size <= 4000 or body.count('“') != body.count('”') or not body.strip().endswith(('。','”','？','！','…','」','）')):
                 raise ValueError(f'请检查字数、引号或结尾 {f.name}（{size} 字）')
             result[n] = (html.escape(name), [html.escape(s.strip()) for s in body.strip().split('\n\n') if s.strip()], size)
-    if sorted(result) != list(range(1, len(result)+1)) or len(result) < 100 or len(result) % 20:
+    if sorted(result) != list(range(1, len(result)+1)) or not result or (through is not None and len(result)!=through):
         raise ValueError('节次有缺口，请检查原稿。原读本未改动。')
+    if through is None and len(result) != len(TITLES) * 20:
+        raise ValueError('全本应收齐每章二十节，请核对目录。')
     return result
 
 
 sections = manuscript()
 now = f'{sum(v[2] for v in sections.values()):,} 正文汉字'
 menu,body,parts=[],[],[]
-for i,name in enumerate(TITLES[:len(sections)//20]):
+for i,name in enumerate(TITLES[:(len(sections)+19)//20]):
     nums=list(range(20*i+1,20*i+21))
     ready=[n for n in nums if n in sections]
     chapter='第'+cn(i+1)+'章'
-    links=[]
-    for n in nums:
-        if n in sections:
-            title,paragraphs,size=sections[n]
-            links.append(f'<a href="#s{n}"><span>{n:02d}</span>{title}</a>')
-        else:
-            links.append(f'<span class="later"><span>{n:02d}</span>待成稿</span>')
+    links=[f'<a href="#s{n}"><span>{n:02d}</span>{sections[n][0]}</a>' for n in ready]
     menu.append(f'<details {"open" if i==0 else ""}><summary>{chapter}　{name}<small>{len(ready)} / 20</small></summary>{"".join(links)}</details>')
-    volume = '凡 界 篇' if i < 8 else '修 仙 篇'
+    volume = f'第{cn(i // 8 * 8 + 1)}至{cn(min((i // 8 + 1) * 8, len(TITLES)))}章'
     body.append(f'<header id="c{i+1}"><div class="cap">{volume}　 / 　{chapter}</div><h1>{name}</h1><div class="line"></div></header>')
-    gaps=[]
-    for n in nums+[None]:
-        if n and n not in sections:
-            gaps.append(n)
-            continue
-        if gaps:
-            label=str(gaps[0])+((' 至 '+str(gaps[-1])) if len(gaps)>1 else '')
-            body.append(f'<aside>第 {label} 节尚未成稿。<br><small>以下若有其他篇章，情节尚未接续。</small></aside>')
-            gaps=[]
-        if n:
-            title,paragraphs,size=sections[n]
-            ps=''.join('<p'+(' class="pause"' if s=='……' else '')+'>'+s+'</p>' for s in paragraphs)
-            body.append(f'<article id="s{n}"><h2><small>第{n:02d}节</small>{title}</h2>{ps}<div class="tail"><a href="#s{n}">回到节首</a><i>◆</i><button class="list">目录</button></div></article>')
+    for n in ready:
+        title,paragraphs,size=sections[n]
+        ps=''.join('<p'+(' class="pause"' if s=='……' else '')+'>'+s+'</p>' for s in paragraphs)
+        body.append(f'<article id="s{n}"><h2><small>第{n:02d}节</small>{title}</h2>{ps}<div class="tail"><a href="#s{n}">回到节首</a><i>◆</i><button class="list">目录</button></div></article>')
     parts.append(f'{name} {len(ready)}节')
-volumes = '凡界篇' if len(sections) <= 160 else '凡界篇、修仙篇'
-status = f'全书前{cn(len(sections)//20)}章 · {len(sections)}节'
+volumes = f'共 {len(parts)} 章'
+status = f'{volumes} · 第 01 至 {len(sections)} 节'
 template='''<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>修仙无渡 · VOLUMES</title><style>
@@ -134,7 +127,7 @@ main{padding:0 clamp(17px,5vw,38px)}.bar{font-size:14px;gap:0;padding:0 8px}.bra
 <main>BODY<footer>修仙无渡　·　VOLUMES<br>STATUS　　UPDATED</footer></main></div>
 <script>
 const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s)),box=$('.layout'),root=document.documentElement;
-const get=k=>{try{return localStorage.getItem('xd-'+k)}catch(e){}},save=(k,v)=>{try{localStorage.setItem('xd-'+k,v)}catch(e){}};
+const get=k=>{try{return localStorage.getItem('xd-sixteen-'+k)}catch(e){}},save=(k,v)=>{try{localStorage.setItem('xd-sixteen-'+k,v)}catch(e){}};
 const narrow=()=>matchMedia('(max-width:870px)').matches;
 let size=Number(get('font'))||(narrow()?19:21);
 function resize(d){size=Math.max(15,Math.min(34,size+d));root.style.setProperty('--size',size+'px');save('font',size)}
@@ -154,7 +147,7 @@ showEntry($('nav .sel'))});
 all('nav details a').forEach(a=>a.onclick=close);$('#shade').onclick=close;document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});window.addEventListener('resize',()=>{if(narrow())box.classList.remove('wide')});
 const articles=all('article');let cur=null;
 function where(){const a=articles.filter(a=>a.getBoundingClientRect().top<=120).pop()||articles[0];if(!a)return;
-if(cur!==a){cur=a;$('#where').textContent=a.querySelector('h2').textContent;all('nav details a').forEach(x=>x.classList.toggle('sel',x.hash==='#'+a.id))}const r=a.getBoundingClientRect();$('#progress').style.width=Math.max(0,Math.min(100,(100-r.top)*100/r.height))+'%'}
+if(cur!==a){cur=a;const no=a.id.slice(1);all('.extras a').forEach(e=>{e.hash='s='+no});$('#where').textContent=a.querySelector('h2').textContent;all('nav details a').forEach(x=>x.classList.toggle('sel',x.hash==='#'+a.id))}const r=a.getBoundingClientRect();$('#progress').style.width=Math.max(0,Math.min(100,(100-r.top)*100/r.height))+'%'}
 function revealHash(){
   if(!narrow()&&location.hash)showEntry(all('nav details a').find(a=>a.hash===location.hash))
 }
@@ -171,3 +164,11 @@ if not out.exists() or out.read_text(encoding='utf-8') != content:
         tmp.write(content)
     Path(tmp.name).replace(out)
 print(out.name, '、'.join(parts), now)
+
+summary=['# 《修仙无渡》 · 节次与字数','',f'实写 {len(sections)} 节，{now}。题头、标点和数字不计。','','| 节次 | 节题 | 正文汉字 |','|---:|---|---:|']
+for n,(title,paras,size) in sorted(sections.items()):
+    if (n-1)%20==0:
+        summary.append(f'| **第{cn((n+19)//20)}章** | **{TITLES[(n-1)//20]}** | **{sum(v[2] for k,v in sections.items() if (k-1)//20==(n-1)//20):,}** |')
+    f,=(ROOT/'01 正文').glob(f'*/第{n:02d}节 *.md')
+    summary.append(f'| {n:02d} | [{title}](../{f.relative_to(ROOT).as_posix().replace(" ","%20")}) | {size:,} |')
+(ROOT/'02 大纲与年表'/'节次与字数.md').write_text('\n'.join(summary)+'\n', encoding='utf-8')
