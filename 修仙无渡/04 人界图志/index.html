@@ -2,217 +2,234 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>修仙无渡 · 人界图志 | 十幅互动舆图</title>
-<meta name="description" content="《修仙无渡》人界图志。十幅离线舆图，七洲四十八国，循洄水查前十三章二百六十节人物行踪。">
-<meta name="theme-color" content="#163b39">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123733">
+<title>修仙无渡 · 人界图志 · 洄水两岸</title>
 <style>
 :root{--paper:#f4eedf;--text:#1b3835;--red:#903829;--line:#b7ac8c;--mute:#625f4e;--gold:#d2b166;--song:"Songti SC","STSong","Noto Serif CJK SC",SimSun,serif}
-*{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--text);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Microsoft YaHei",sans-serif}
-header{background:#123733;color:#f9f0d0;border-bottom:3px solid var(--gold)}
-main,.mast{width:min(100%,1980px);margin:auto;padding:0 clamp(14px,2.8vw,62px)}
-.mast,.row,nav,.bar,.controls,.tools,#months,#legend,#names{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.mast{padding-top:18px;padding-bottom:18px;justify-content:space-between}
-h1,h2,h3,p{margin:0}
-h1,h2,h3,.shelf,label{font-family:var(--song);font-weight:700}
-h1{display:flex;align-items:center;gap:16px;letter-spacing:.12em;font-size:clamp(24px,2.3vw,38px);line-height:1.25}
-h1 small{font-size:17px;color:#e9d7a9;letter-spacing:.19em;font-weight:500}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--text);font:15px/1.6 -apple-system,BlinkMacSystemFont,sans-serif}
+header{background:#123733;color:#f9f0d0;border-bottom:3px solid var(--gold)}main,.mast{width:min(100%,1780px);margin:auto;padding:0 clamp(14px,3vw,56px)}
+.mast,.row,.tools,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.mast,.row,.tools{justify-content:space-between}.mast{padding-block:17px}
+h1,h2,h3,p{margin:0}h1,h2,h3,.shelf,label,summary{font-family:var(--song);font-weight:700}
+h1{display:flex;align-items:center;gap:14px;letter-spacing:.12em;font-size:clamp(24px,2.3vw,38px);line-height:1.25}
+h1 small{font-size:16px;color:#e9d7a9;letter-spacing:.16em;font-weight:500}
 .seal{display:inline-grid;place-items:center;background:#9b3925;border:3px double #f5d9ac;width:43px;height:43px;font-size:16px;line-height:1.08;letter-spacing:0}
-.shelf{display:flex;gap:20px;align-items:center;font-size:15px}
-a{color:inherit;text-underline-offset:4px}
-button,select,input{background:#fbf7ec;border:1px solid var(--line);border-radius:3px;color:var(--text);font:inherit;padding:6px 11px;min-height:38px}
-button,select{cursor:pointer}
-button:hover,button:focus-visible,select:hover,input:focus{background:#e7deca;border-color:#7e5a40}
-button[aria-pressed=true],.solid{color:#fff5d6;background:#194a45;border-color:#194a45}
-.solid:hover,.solid:focus-visible{background:#2f6158}
-:focus-visible{outline:3px solid #b48640;outline-offset:2px}
-nav{display:grid;grid-template-columns:repeat(10,1fr);gap:0;border-bottom:1px solid var(--line)}
-nav button{font-family:var(--song);font-weight:700;position:relative;white-space:nowrap;font-size:clamp(14px,1.15vw,18px);background:none;border:0;border-radius:0;padding:11px 1px}
-nav button small{display:block;font-size:12px;color:#756743;letter-spacing:.15em}
-nav button[aria-pressed=true]{color:var(--red);background:#e5dcc4;box-shadow:inset 0 -3px var(--red)}
-nav button[aria-pressed=true] small{color:inherit}
-.bar{justify-content:space-between;padding:14px 0 11px;column-gap:18px}
-h2{font-size:clamp(23px,2.1vw,34px);letter-spacing:.08em;line-height:1.4}
-#stamp{color:var(--red);font-size:12px;border:1px solid;padding:3px 7px;margin-left:8px}
-label{letter-spacing:.05em}
-#year,#toYear{width:90px;font-variant-numeric:tabular-nums}
-#timebar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-#range{margin:0;width:17px;min-height:20px}
-#tracking{padding:0 0 14px}
-#months{margin-top:10px;gap:4px}
-#months button{flex:1;padding:3px;font-size:14px}
-#months button i{font-size:12px;font-style:normal;display:block}
-#months button:disabled{opacity:.6}
-.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(275px,21%);gap:20px;align-items:start}
-figure{margin:0;min-width:0}
-#window{position:relative;aspect-ratio:16/9;overflow:hidden;touch-action:none;background:#245255;cursor:grab;outline:1px solid #49605a;outline-offset:-1px}
-#window:focus-visible{outline:3px solid var(--gold)}
-#window.dragging{cursor:grabbing}
-#canvas{display:block;width:100%;height:100%}
-#window:fullscreen{width:100vw;height:100vh}
-#window #floating{display:none}#window:fullscreen #floating{display:flex;position:absolute;bottom:12px;left:12px;gap:5px}#window:fullscreen #popup{display:block;position:absolute;top:10px;right:10px;max-width:min(320px,60%);background:#f5eddbeb;padding:8px 14px;font-size:14px;pointer-events:none}#popup{display:none}
-#legend{padding:12px 0;border-bottom:1px solid var(--line);font-size:13px;gap:7px 20px}
-#legend span{display:flex;align-items:center;gap:8px}
-#legend i{display:inline-block;border-radius:50%;width:11px;height:11px;box-shadow:0 0 0 1px #533c2130}
-figcaption{color:#635338;font-family:var(--song);font-size:16px;padding:11px 0}
-.tools{justify-content:space-between;margin-top:5px}
-.tools #scale{font:14px Georgia,serif;width:51px;text-align:center}
-.tools button{min-width:39px}
-aside{min-width:0;background:#fcf8eec9;border-top:4px solid var(--text);padding:15px 15px 20px;max-height:max(590px,calc(100vh - 232px));overflow-y:auto;scrollbar-width:thin}
-aside input{width:100%}
-#detail{padding:12px 0 15px;border-bottom:1px solid var(--line)}
-#kind,.minor{font-size:13px;color:var(--red);letter-spacing:.03em}
-h3{font-size:25px;line-height:1.7}
-#description{font-size:15px;color:#374744;white-space:pre-line;line-height:1.8}
-#links:not(:empty){margin-top:10px}
-#links button,#names button,#jump button{font-size:13px;padding:4px 8px;min-height:34px}
-#names{gap:5px;padding-top:8px}
-#count{font-size:13px;color:var(--mute);margin-top:12px}
-#entries:empty{display:none}
-#entries{padding-top:8px}
-#entries button{display:block;text-align:left;width:100%;margin:6px 0;font-size:14px;border-left:3px solid var(--red)}
-#chapter{max-width:16em}
-#entries article{padding:12px 0;border-bottom:1px solid var(--line)}
-#entries article button{display:inline-block;width:auto;margin:4px 3px 3px 0;padding:3px 7px;min-height:33px;vertical-align:middle;line-height:1.45}
-#entries article button.pass{border-left-color:#135e8d}
-#entries article p{font:15px/1.65 var(--song);color:#774326;margin-top:4px}
-#entries span,#entries small{display:block}
-#entries small{color:#855333;font-size:12px}
-#entries span{color:#374744;font-size:13px}
-#entries p{font-size:14px;color:var(--mute)}
-details{margin-top:16px;border-top:1px solid var(--line);padding:11px 0 16px}
-summary{font-weight:600;cursor:pointer;color:#655437}
-details p,footer{color:var(--mute);font-size:14px;line-height:1.85}
-footer{margin:10px 0 36px}
-[hidden]{display:none!important}
-@media(max-width:1100px){nav{grid-template-columns:repeat(5,1fr)}nav button{padding:8px 0}nav button small{display:inline;margin-right:4px}.layout{grid-template-columns:1fr;gap:12px}aside{max-height:none}#window{max-height:74vh}.bar{gap:10px}.mast{padding-top:12px;padding-bottom:12px}}
-@media(max-width:650px){body{font-size:14px}.mast{gap:0}h1{gap:10px}h1 small{font-size:14px}.shelf{display:none}nav button{font-size:13px;padding:6px 0;min-height:43px}nav button small{display:block;font:11px Georgia;margin:0 0 2px}.controls{gap:5px}button,select,input{padding:6px 8px;min-height:41px}#window{aspect-ratio:16/9}#months{display:grid;grid-template-columns:repeat(6,1fr)}.tools{gap:5px}.tools .row{gap:4px}figcaption{font-size:14px}.tools button{font-size:13px;min-width:36px}#legend{gap:5px 12px}#names button{min-height:40px}aside{padding:12px}.tools #scale{width:38px}.bar{padding:10px 0}#timebar{gap:5px}}
-/* 沿河查事。窄屏时在图下读条，地图仍可双指缩放。 */
-#tabs button[data-private] small::after{content:" · 稿";color:var(--red);letter-spacing:0;font:11px var(--song)}
-#guide{color:#ffefbd;border-color:#c1a267;background:#204b44;font-weight:600;letter-spacing:.05em}
-#guide:hover{background:#305c54}
-#sieve{margin:0 0 12px;border-block:1px solid var(--line);padding:8px 0;gap:9px 14px}
-#sieve button,#sieve select{font-size:14px;min-height:36px}
-#sieve button{border-radius:4px;padding:4px 10px}
-#sieve .key,#groupKey{display:inline-flex;align-items:center;gap:6px}
-.key:before,#groupKey:before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;box-shadow:0 0 0 1px #efe2bb;background:var(--pin)}
-#groupKey:before{background:#a0742d;border-radius:1px;transform:rotate(45deg);margin-right:2px}
-#sieve .minor{margin-left:auto;color:#624827}
-#groupKey{font-size:13px;color:#775120}
-#progressBlock{gap:6px}
-#progressBlock label{font-size:15px}
-#sieve #readAll{border:0;background:none;color:#89402b;padding:0 4px;text-decoration:underline;text-underline-offset:4px}
-#pins[aria-pressed=true]{background:none;color:var(--text);border:1px dashed #927852}
-#log:not(:empty){padding-top:12px}
-#log h4{margin:5px 0 6px;font:700 19px/1.45 var(--song)}
-#log .folio{border-left:1px solid #bfaa78;margin:0 0 0 4px;padding:0 0 18px 15px;position:relative}
-.folio:before{content:"";position:absolute;left:-5px;top:.48em;width:9px;height:9px;border-radius:50%;background:var(--pin);outline:2px solid #fcf8ee}
-.folio small{color:#7f422e;font-size:12px}
-.folio p{font:16px/1.75 var(--song);margin:6px 0}
-.folio .who,.via{color:#48635a;font-size:13px;line-height:1.7}
-.folio blockquote{font:15px/1.7 var(--song);background:#eae4d0;color:#493711;margin:8px 0;padding:6px 9px}
-#log button{font-size:13px;padding:4px 8px;min-height:34px;line-height:1.4}
-#log .objects{display:flex;gap:5px;flex-wrap:wrap}
-#log .objects button{background:#f7e9c8;border-color:#cfad70;color:#764127}
-#log .objects button:hover{background:#f0d296}
-#log a{color:#8c3523;font-size:13px;display:inline-block;padding-top:5px}
-#trail{display:flex;flex-wrap:wrap;gap:5px}
-#trail:not(:empty){padding-top:10px}
-#trail button{font-size:13px;padding:4px 7px;min-height:34px}
-#trail .clear{background:#e6dac0}
-#storyMode{margin-bottom:12px;gap:8px}
-#detail{padding:9px 0 11px}
-#place{line-height:1.46}
-#hint{margin-top:6px}
-#hint:empty{display:none}
-#names button{display:flex;align-items:center;gap:5px}
-#names i{background:var(--pin);color:white;font:12px Georgia,serif;min-width:20px;padding:3px;border-radius:10px}
-#stamp{letter-spacing:.04em}
-dialog{padding:22px;background:#f8f1de;color:var(--text);border:1px solid var(--line);width:min(370px,90vw)}
-dialog::backdrop{background:#0e2521aa}
-dialog h3{font-size:21px}dialog p{margin:9px 0 19px}
-#lock .row{justify-content:end}
-@media(min-width:1101px){.layout{grid-template-columns:minmax(0,1fr) clamp(314px,25%,405px);gap:17px}
-aside{max-height:max(540px,calc(100vh - 266px))}}
-@media(max-width:1100px){#sidebar{display:flex;flex-direction:column}#log:not(:empty){max-height:70vh;overflow-y:auto}#sieve .minor{flex:1 0 215px}}
-@media(max-width:650px){#guide{font-size:13px;padding:6px;min-height:36px}.mast{gap:8px}h1{font-size:21px;gap:7px}h1 small{font-size:13px;letter-spacing:.04em}
-#sieve{gap:6px 9px}#sieve button,#sieve select{padding:4px 7px;min-height:36px;font-size:13px}
-#sieve .minor{flex:auto;margin:0;font-size:12px}#filters{gap:5px}#log button,#trail button{min-height:39px}#log a{padding-block:8px}
-#groupKey{font-size:12px}#stamp{margin:0}#tabs button[data-private] small::after{font-size:10px}
-#detail{scroll-margin-top:8px}#months button i{font-size:11px}#month,#jumpdate,#chapter{max-width:100%}
-#window:has(#canvas){aspect-ratio:16/10}}
-@media(max-width:360px){h1 .seal{display:none}#guide{font-size:12px}#filters{gap:4px}}
-#examples:not(:empty){margin-top:11px;gap:5px 8px}
-#examples button{font-size:13px;border:1px solid #bcb18d;background:#ede5d1;color:#523821;min-height:34px;padding:4px 8px}
-#examples button:hover{background:#dfd1ac}
-#trail{max-height:135px;overflow:auto}
-#storyMode button{font-size:14px;min-height:34px}
-@media(max-width:650px){#examples button{min-height:37px}#legend{padding:7px 0}figcaption{font-size:13px;padding:6px 0}}
-#areas{display:none}
-@media(max-width:720px){
- #areas:not(:empty){display:flex;margin:0 0 9px;gap:5px}
- #areas button{font-size:13px;min-height:36px;padding:4px 9px;flex:auto}
- #window.fine{aspect-ratio:1.22}
- #window:fullscreen{aspect-ratio:auto}
- #window.fine:fullscreen{height:100vh}
- #window.fine+#examples button{font-size:12px}
- #tools{margin:9px 0}
-}
-#guide{margin-left:auto;margin-right:14px}
-@media(max-width:650px){#guide{margin-right:0}}
-
+.shelf{font-size:16px;letter-spacing:.14em;color:#f4ddaa}
+.row{padding:16px 0 12px}h2{font-size:clamp(24px,2.3vw,32px);letter-spacing:.08em}
+label{display:flex;align-items:center;gap:8px}
+button,select{background:#fbf7ec;color:var(--text);border:1px solid var(--line);border-radius:3px;font:inherit;padding:6px 11px;min-height:39px;cursor:pointer}
+button:hover,button:focus-visible,select:hover{background:#e7deca}button.active{background:#194a45;color:#fff5d6;border-color:#194a45}
+button:disabled{opacity:.54;cursor:default}button:focus-visible,select:focus-visible{outline:3px solid #b48640;outline-offset:2px}
+#months{gap:4px;margin:0 0 14px}#months button{flex:1;font-family:var(--song);font-size:16px;padding:4px;white-space:nowrap}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,24%);gap:18px;align-items:start}
+figure{margin:0;min-width:0}.viewport{overflow:auto;border:1px solid #877f5c;background:#e9e1ca;overscroll-behavior-x:contain}
+svg{width:100%;display:block;height:auto;min-width:815px;font-family:var(--song)}
+.place{cursor:pointer;outline:none}.place:hover text,.place:focus text{fill:#a12918;text-decoration:underline}.place:focus circle{stroke:#a12918;stroke-width:4px}
+figcaption{color:#635338;font-family:var(--song);font-size:16px;padding:12px 0} .tools{padding:9px 0;border-bottom:1px solid var(--line)}
+aside{min-width:0;background:#fcf8eec9;border-top:4px solid var(--text);padding:14px;max-height:76vh;overflow-y:auto}
+h3{font-size:22px}.minor,#count{font-size:13px;color:var(--red)}#entries article{padding:12px 0;border-top:1px solid var(--line);margin-top:8px}
+#entries p{margin:4px 0}blockquote{font:16px/1.6 var(--song);color:#774326;border-left:2px solid #bf9565;margin:8px 0 0;padding-left:10px}
+#entries button{display:inline-block;margin:2px 1px;padding:2px 7px;min-height:31px;font-size:14px}
+details{border-top:1px solid var(--line);padding:12px 0 32px;margin-top:8px}summary{cursor:pointer}details p{color:var(--mute);margin-top:8px}#story{font:18px/1.7 var(--song);min-height:32px}#z{font-variant-numeric:tabular-nums}
+@media(max-width:960px){.layout{grid-template-columns:1fr}aside{max-height:none}.mast{gap:6px}.shelf{font-size:14px}#months{display:grid;grid-template-columns:repeat(6,1fr)}#months button:first-child{grid-column:1/-1}#months button{min-height:34px}nav{gap:6px}button,select{padding:4px 9px}.row{padding-block:9px}svg{min-width:760px}h1 small{font-size:14px}#story{font-size:16px}}
+#archive summary{color:var(--red)}#archive strong{font:600 19px/1.75 var(--song)}
+#archive small{margin-left:.6em;font-size:14px}#sheetlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:16px;margin:18px 0}
+#sheetlist a{color:var(--text);text-decoration:none;display:block;border:1px solid var(--line);background:#fcf7e9;padding:10px}
+#sheetlist a:hover,#sheetlist a:focus-visible{outline:2px solid var(--red)}
+#sheetlist img{display:block;width:100%;height:auto;border:1px solid var(--line);margin-bottom:6px}
+#sheetlist b{display:block;font:600 18px/1.55 var(--song)}#sheetlist span{display:block;font:14px/1.55 var(--song)}
 </style>
 </head>
 <body>
-<header><div class="mast"><h1><span class="seal" aria-hidden="true">山河<br>图记</span><small>修仙无渡</small>人界图志</h1><button id="guide">沿河查事 ›</button><div class="shelf">七洲　四十八国　十图 <a href="README.md">图目与凡例</a></div></div></header>
+<header><div class="mast"><h1><span aria-hidden="true" class="seal">人界<br>图志</span>修仙无渡 <small>人界图志</small></h1><span class="shelf">逐节行迹　·　修仙无渡</span></div></header>
 <main>
-<nav aria-label="十幅舆图" id="tabs"></nav>
-<div class="bar"><div class="row"><h2 id="title">人界全境</h2><span id="stamp"></span></div>
-<div class="controls"><div id="timebar">
-<label for="year">纪年</label><input type="number" id="year" min="-10000" max="30000" value="0" step="1">
-<select id="month" aria-label="月份"></select>
-<select id="jumpdate" aria-label="跳到关键年份"><option value="">纪年速查</option></select>
-</div>
-<button id="author" aria-pressed="false">作者层</button></div></div>
-<section id="tracking" hidden><div class="controls">
-<label for="person">人物</label><select id="person"></select>
-<select id="chapter" aria-label="按节查行踪"><option value="">全部节次</option></select>
-<input type="checkbox" id="range"><label for="range">查区间</label>
-<div id="until" class="row" hidden><label for="toYear">至</label><input id="toYear" type="number" min="-10000" max="30000" value="0"><select id="toMonth" aria-label="截止月份"></select></div>
-<span class="minor" id="tracknote"></span>
-</div><div id="months" aria-label="本年每月行踪"></div></section>
-<section id="sieve" class="row" aria-label="按地点查事与旧物" hidden>
-  <div id="progressBlock" class="row"><label for="readTo">读至</label><select id="readTo" aria-label="只看已读到的节次"></select>
-    <button id="readAll">读完十三章</button></div>
-  <div id="filters" class="row" aria-label="查阅类别"></div>
-  <span id="groupKey">有关联旧物</span>
-  <button id="pins" aria-pressed="true">隐去图钉</button>
-  <span id="summary" class="minor" aria-live="polite"></span>
-</section>
-<dialog id="lock" aria-labelledby="warning"><form method="dialog">
-<h3 id="warning">打开作者层？</h3><p>这里有后期人物、洞天与宝物的拟案，可能透露后文。返回洄水可按原进度继续看。</p>
-<div class="row"><button value="back" autofocus>留在读者层</button><button class="solid" value="enter">查看作者拟案</button></div></form></dialog>
+<div class="row"><h2 id="mapname">洄水两岸</h2><nav aria-label="查行踪"><label>读至<select id="cutoff"></select></label><label>章图<select id="chapter"></select></label><label>纪年<select id="yr"></select></label><label>人物<select id="who"></select></label><button id="reset">清除筛选</button></nav></div>
+<nav id="months" aria-label="雍宁二十六年月表"></nav>
 <div class="layout">
-<figure><div id="areas" class="row" aria-label="放大一带"></div>
-<div id="window" role="group" tabindex="0" aria-label="舆图。用方向键平移，加减键缩放，零键复位。"><canvas id="canvas">请启用脚本，或查看目录下对应的 PNG 预览。</canvas><div id="floating"><button id="less" aria-label="缩小">−</button><button id="more" aria-label="放大">＋</button><button id="exit">退出全屏</button></div><div id="popup"></div></div>
-<div id="examples" class="row"></div><div id="legend"></div><figcaption id="caption"></figcaption>
-<div class="tools" id="tools"><div class="row"><button id="minus" aria-label="缩小">−</button><span id="scale"></span><button id="plus" aria-label="放大">＋</button><button id="home">复位</button><button id="full">全屏</button></div>
-<div class="row"><button id="focus">定位</button><button id="export" class="solid">导出整图</button></div></div>
+<figure><div class="viewport" id="window">
+<svg id="map" viewBox="0 0 1540 695" role="group" aria-label="洄水沿岸各处，可点按地名查证句">
+<defs>
+<pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r=".85" fill="#847d54" opacity=".26"/></pattern>
+<pattern id="waves" width="37" height="14" patternUnits="userSpaceOnUse"><path d="M0,8Q9,1 18,8T37,8" stroke="#f8f3dd" stroke-width="1.4" fill="none" opacity=".38"/></pattern>
+<path id="flow" d="M-45 401C131 392 199 430 335 448S540 391 695 459S852 503 953 485S1145 543 1301 553S1476 607 1585 631"/>
+<path id="arm" d="M104 408C116 308 222 289 337 280S624 324 735 470"/>
+<g id="peak" stroke-linejoin="round"><path fill="#9ba988" d="M0 102Q26 54 54 13Q59 8 67 24L81 41 88 34 133 99" stroke="#56745f" stroke-width="2"/><path d="M3 103L56 16 44 65 65 49 57 74 84 58 64 98" fill="#67866a"/><path d="M17 90L36 61 39 62 27 90 M63 32L79 51 85 42 113 84" stroke="#d6d4a7" stroke-width="3" fill="none"/></g>
+<g id="ridge"><use href="#peak" transform="translate(52 -39) scale(1.35)"/><use href="#peak"/><use href="#peak" transform="translate(171 32) scale(.68)"/></g>
+</defs>
+<rect width="1540" height="695" fill="#e9e1ca"/><rect width="1540" height="695" fill="url(#dots)"/>
+<g opacity=".5"><use href="#ridge" transform="translate(175 80) scale(.85)"/><use href="#ridge" transform="translate(503 83) scale(.78)"/><use href="#ridge" transform="translate(765 112) scale(.58)"/><use href="#ridge" transform="translate(1036 69) scale(.61)"/><use href="#ridge" transform="translate(1268 91) scale(.68)"/><use href="#ridge" transform="translate(35 527)"/><use href="#ridge" transform="translate(275 574) scale(.8)"/><use href="#ridge" transform="translate(811 574) scale(.95)"/><use href="#ridge" transform="translate(1166 600) scale(.72)"/></g>
+<g id="first"><g fill="none"><use href="#flow" stroke="#688778" stroke-width="80"/><use href="#flow" stroke="#78a19a" stroke-width="70"/><use href="#flow" stroke="url(#waves)" stroke-width="68"/>
+<g id="branch" visibility="hidden"><use href="#arm" stroke="#688778" stroke-width="22"/><use href="#arm" stroke="#8aad9f" stroke-width="17"/></g></g>
+</g>
+<g id="second" visibility="hidden">
+<path d="M-10 469Q134 452 340 501T741 489Q946 431 1116 494T1570 522" fill="none" stroke="#78a19a" stroke-width="67"/>
+<path d="M-10 469Q134 452 340 501T741 489Q946 431 1116 494T1570 522" fill="none" stroke="url(#waves)" stroke-width="65"/>
+<path id="northwater" d="M110 462C168 324 415 395 569 378S829 372 959 456" stroke="#78a19a" stroke-width="19" fill="none"/>
+<g id="oldbranch" visibility="hidden">
+<path d="M490 377Q355 333 271 153T556 148M661 381Q677 238 572 146" fill="none" stroke="#467d78" stroke-dasharray="9 5" stroke-width="6"/>
+<path d="M433 109Q552 73 640 121T518 219T433 109" fill="#527561" opacity=".2"/>
+</g><g transform="translate(1145 95)" font-size="24" fill="#4e4934"><text>北汊沿堤　·　近图</text><text y="45" id="ditch"></text></g>
+</g>
+<g id="third" visibility="hidden">
+<g stroke-linejoin="round" fill="none">
+<path id="saltwater" d="M-10 411Q161 386 333 441T686 469Q918 410 1187 478T1559 518" stroke="#638578" stroke-width="82"/>
+<use href="#saltwater" stroke="#78a19a" stroke-width="73"/><use href="#saltwater" stroke="url(#waves)" stroke-width="72"/>
+</g>
+<g id="capital" visibility="hidden">
+<rect x="36" y="39" width="381" height="229" rx="5" fill="#eee7d4" stroke="#7b6e4f" stroke-width="2" stroke-dasharray="8 5"/>
+<text x="217" y="80" text-anchor="middle" fill="#5f503b" font-size="22">上陵另图</text>
+</g>
+<g id="chain" visibility="hidden"><path d="M1393 429L1379 571" stroke="#523f2d" stroke-width="5" stroke-dasharray="6 3"/><circle cx="1393" cy="429" r="7" fill="#523f2d"/><circle cx="1379" cy="571" r="7" fill="#523f2d"/></g>
+</g>
+<g id="fourth" visibility="hidden">
+<g fill="none" stroke-linecap="round">
+<path id="bigwater" d="M-10 459Q271 420 492 518T872 577Q1054 580 1209 560T1568 612" stroke="#628674" stroke-width="60"/>
+<use href="#bigwater" stroke="#78a19a" stroke-width="54"/><use href="#bigwater" stroke="url(#waves)" stroke-width="50"/>
+<path id="greywater" d="M461 132Q352 239 420 342T402 486" stroke="#78a19a" stroke-width="25"/>
+<path id="road" d="M801 551L802 386Q902 309 959 167L886 80" stroke="#887547" stroke-dasharray="7 5" stroke-width="4"/>
+</g>
+<g id="northcapital" visibility="hidden">
+<rect x="22" y="33" width="370" height="256" rx="7" fill="#eee7d4" stroke="#776a47" stroke-width="2" stroke-dasharray="8 5"/>
+<text x="73" y="91" fill="#463f2e" font-size="22">上陵</text>
+</g>
+<text x="283" y="370" id="greyname" font-size="23" fill="#305751"></text>
+<text x="1151" y="198" id="diary" font-size="24" fill="#5f503b"></text>
+</g>
+<g id="fifth" visibility="hidden">
+<rect x="37" y="32" width="1424" height="418" fill="none" stroke="#958864" stroke-dasharray="9 5"/>
+<text x="1190" y="119" fill="#614d3b" font-size="23">山场与村镇近图</text>
+<text x="1190" y="157" fill="#614d3b" font-size="21">井上井下分记</text>
+<path d="M321 248L567 143Q661 233 754 131Q833 142 875 176L915 231L969 295Q1062 333 1167 361L1213 451" stroke="#90724f" stroke-width="4" stroke-dasharray="5 9" fill="none"/>
+<g id="southstrip" visibility="hidden">
+<rect x="36" y="461" width="1466" height="202" fill="#ebe2ca" stroke="#867852" stroke-width="2"/>
+<path id="downstream" d="M841 615Q964 632 1053 604T1396 613" fill="none" stroke="#6d978d" stroke-width="40"/>
+<use href="#downstream" fill="none" stroke="url(#waves)" stroke-width="38"/>
+<path d="M464 465L464 658" stroke="#978863" stroke-dasharray="6 4"/>
+</g>
+</g>
+<g id="sixth" visibility="hidden">
+<path d="M381 244Q560 322 635 264T737 387Q921 442 1382 405" stroke="#8c7158" stroke-width="4" stroke-dasharray="6 8" fill="none"/>
+<path id="shallow" d="M111 359Q194 326 269 302T586 352T809 382" fill="none" stroke="#769f93" stroke-width="18"/>
+<use href="#shallow" fill="none" stroke="url(#waves)" stroke-width="15"/>
+<path d="M37 31H1434V480H37Z M648 31V242L489 480" stroke="#73684f" stroke-dasharray="10 6" fill="none"/>
+<text x="1000" y="447" fill="#67553a" font-size="24">大衣岭距镇约三十二里</text>
+<g id="distant" visibility="hidden">
+<rect x="784" y="488" width="680" height="170" fill="#ebe2ca" stroke="#867852" stroke-width="2"/>
+<path d="M786 637L1206 567Q1325 561 1460 618" fill="none" stroke="#6b8f86" stroke-width="25"/>
+</g>
+</g>
+<g id="seventh" visibility="hidden">
+<path d="M284 202Q490 234 612 101M935 112Q824 154 778 276Q725 348 645 335Q779 404 893 419T1304 335" stroke="#8c7158" stroke-width="5" stroke-dasharray="6 8" fill="none"/>
+<path d="M647 334Q425 455 221 395" stroke="#887153" stroke-width="3" stroke-dasharray="4 8" fill="none"/>
+<path id="gulch" d="M457 125Q511 127 520 219T795 286T948 336Q997 337 1055 231" fill="none" stroke="#72978a" stroke-width="15"/>
+<use href="#gulch" fill="none" stroke="url(#waves)" stroke-width="14"/>
+<path d="M36 36H1453V485H36Z" stroke="#75694c" stroke-width="2" fill="none"/>
+<g id="homeward" visibility="hidden">
+<rect x="779" y="491" width="685" height="176" fill="#ebe2ca" stroke="#867852" stroke-width="2"/>
+<path d="M782 665Q951 599 1188 625T1430 638" fill="none" stroke="#76958c" stroke-width="34"/>
+</g></g>
+<g id="eighth" visibility="hidden">
+<path d="M38 71H1438V465H38Z" fill="none" stroke="#726342" stroke-width="2"/>
+<path d="M103 219Q150 112 235 152T507 272Q691 361 825 299T1080 265L1424 273" fill="none" stroke="#817046" stroke-width="5" stroke-dasharray="8 6"/>
+<path id="deer" d="M32 323Q145 292 280 362T509 303Q657 241 706 364T829 298Q893 235 948 311T1112 349Q1223 326 1286 376T1517 437" fill="none" stroke="#6d9487" stroke-width="32"/>
+<use href="#deer" fill="none" stroke="url(#waves)" stroke-width="31"/>
+<path d="M290 369C367 267 401 175 483 206S535 303 631 302" fill="none" stroke="#78a096" stroke-width="18"/>
+<path d="M1045 85H1436V422H1045Z" fill="none" stroke="#86694b" stroke-width="4"/>
+<g id="oldpier" visibility="hidden"><path d="M45 495H344V664H45Z" fill="#ebe2ca" stroke="#867852" stroke-width="2"/><path d="M46 565Q109 644 330 611" fill="none" stroke="#76958c" stroke-width="34"/></g>
+<g id="backwest" visibility="hidden"><rect x="814" y="491" width="650" height="176" fill="#ebe2ca" stroke="#867852" stroke-width="2"/><path d="M817 663Q1021 606 1188 621T1450 543" fill="none" stroke="#76958c" stroke-width="30"/></g>
+</g>
+<g id="ninth" visibility="hidden">
+<path d="M109 154L343 285Q492 313 732 332L965 366T1210 392" stroke="#8b6741" stroke-width="8" stroke-dasharray="5 8" fill="none"/>
+<path d="M340 166V391H735V170Z M345 290H735" fill="none" stroke="#876b55" stroke-width="5"/>
+<path id="spur" d="M60 66Q149 61 234 113T459 94Q584 67 724 107Q891 152 950 250T1023 367" stroke="#649385" stroke-width="19" fill="none"/>
+<use href="#spur" fill="none" stroke="url(#waves)" stroke-width="17"/>
+<path d="M554 252L581 169T454 93" fill="none" stroke="#6c9184" stroke-width="7"/>
+<path d="M742 332Q833 282 905 234L960 142" fill="none" stroke="#916948" stroke-width="5" stroke-dasharray="6 8"/>
+<g id="snow" visibility="hidden">
+<rect x="1062" y="45" width="378" height="238" rx="2" stroke="#74644b" fill="#e2e1cb" stroke-width="2"/>
+<path d="M1076 241L1160 84L1251 226L1322 120L1423 239Z" fill="#ebe7d6" stroke="#939381" stroke-width="3"/>
+</g>
+<g id="seat" visibility="hidden">
+<path d="M794 476H1457V668H794Z" fill="#eee2c9" stroke="#76623d" stroke-width="2"/>
+<path d="M804 555Q1000 587 1211 533T1433 518M1252 495V650M874 594H1402" stroke="#8e7650" stroke-width="3" fill="none"/></g></g>
+<g id="tenth" visibility="hidden">
+<path d="M91 132L290 150L537 176Q656 183 676 219" stroke="#906d4b" fill="none" stroke-width="6" stroke-dasharray="7 6"/>
+<path id="harbour" d="M398 45Q459 190 578 195T774 336Q880 474 998 510T1170 616L1257 700" fill="none" stroke="#6b9589" stroke-width="32"/>
+<use href="#harbour" fill="none" stroke="url(#waves)" stroke-width="29"/>
+<g id="farport" visibility="hidden">
+<rect x="1014" y="86" width="453" height="363" fill="#ece2cc" stroke="#8d734b" stroke-width="3"/>
+<path d="M1021 170Q1137 212 1149 290T1211 444" stroke="#6d9588" fill="none" stroke-width="24"/>
+<path d="M1110 231L1275 417L1351 344L1379 225" fill="none" stroke="#94704b" stroke-width="5"/>
+<path d="M1200 684Q1249 542 1462 532" stroke="#76998e" stroke-width="21" fill="none"/>
+</g></g>
+<g id="eleventh" visibility="hidden">
+<path d="M86 442L215 245L331 272L445 106L530 206L667 84L835 435" fill="#d6d4b4" stroke="#a6a27a" stroke-width="4"/>
+<path d="M255 127Q311 262 450 348Q509 414 685 456" fill="none" stroke="#72998f" stroke-width="17"/>
+<path d="M163 357L318 274Q404 390 538 412T715 261L958 403L1018 57" fill="none" stroke="#976847" stroke-width="7" stroke-dasharray="7 7"/>
+<path d="M1089 125H1434V501H1089Z M843 532H1435V667H843Z" stroke="#9b8254" stroke-width="3" fill="#ece0c5"/>
+<path d="M867 647L1092 594L1329 618" fill="none" stroke="#63978b" stroke-width="21"/>
+</g>
+<g id="twelfth" visibility="hidden">
+<ellipse cx="182" cy="236" rx="110" ry="168" fill="#7b9f91" stroke="#597e71" stroke-width="3"/>
+<path id="dragon" d="M240 218Q415 160 656 246T964 292Q1094 356 1324 349" stroke="#72998f" fill="none" stroke-width="36"/>
+<use href="#dragon" fill="none" stroke="url(#waves)" stroke-width="32"/>
+<path d="M1240 56Q1370 223 1322 355L1243 462" fill="none" stroke="#6b8f82" stroke-width="31"/>
+<path d="M314 175V311 M377 157V281" stroke="#746345" stroke-width="8" fill="none"/>
+<path d="M350 213Q512 317 642 307T865 378" stroke="#75998a" fill="none" stroke-width="10"/>
+<path d="M818 483H1472V668H818Z" stroke="#846d4c" stroke-width="3" fill="#ece2c7"/>
+</g>
+<g id="thirteenth" visibility="hidden">
+<path d="M 55,298 Q 307,321 413,294 Q 672,166 747,338 Q 872,418 1026,403 T 1557,437" stroke="#92bbbe" stroke-width="78" fill="none" opacity=".56"/>
+<path d="M 55,298 Q 307,321 413,294 Q 672,166 747,338 Q 872,418 1026,403 T 1557,437" stroke="url(#waves)" stroke-width="78" fill="none" opacity=".56"/>
+<path d="M 67,271 Q 318,291 439,244 Q 691,135 777,313 Q 878,361 1044,350 T 1566,385 M 42,329 Q 313,390 406,350 T 737,386 Q 840,461 1062,450 T 1565,481" stroke="#669998" stroke-width="4" fill="none"/>
+<path d="M 45,528 H 943 M 275,623 Q 460,492 800,552 L 1260,655 M 618,166 L 881,160 L 1129,231 L 1369,164" fill="none" stroke="#866635" stroke-dasharray="12 9" stroke-width="3" opacity=".55"/>
+</g>
+<g id="fourteenth" visibility="hidden">
+<path d="M 65,193 L 129,85 L 274,173 L 403,114 L 619,77 L 645,102 L 698,69 L 726,140 L 901,103 L 987,250 L 881,239 L 775,156 L 488,215 L 425,152 L 331,214 L 216,167 L 131,212Z" fill="#89a397" opacity=".35"/>
+<path d="M 397,165 Q 605,34 916,217 M 308,439 L 472,376 Q 833,312 939,472 L 1123,423 L 1239,446 M 452,292 Q 585,363 763,311 T 922,246" stroke="#749177" stroke-width="5" fill="none"/>
+<path d="M 429,341 Q 516,445 664,347 T 876,340 Q 994,383 1064,583" stroke="#7baaaa" stroke-width="26" fill="none" opacity=".6"/>
+<path d="M 429,341 Q 516,445 664,347 T 876,340 Q 994,383 1064,583" stroke="url(#waves)" stroke-width="26" fill="none" opacity=".6"/>
+<path d="M 326,408 Q 303,355 329,268 L 619,237 Q 964,239 999,349 T 1175,479 L 1298,632" stroke="#856139" stroke-dasharray="9 8" stroke-width="4" fill="none" opacity=".55"/>
+</g>
+<g id="fifteenth" visibility="hidden">
+<path d="M 35,177 L 150,92 L 228,104 L 307,78 L 482,153 L 570,106 L 697,152 L 825,92 L 1000,161 L 1114,123 L 1109,206 L 919,228 L 760,169 L 695,224 L 580,178 L 466,204 L 190,147 L 67,223Z" fill="#8fa49c" opacity=".4"/>
+<path d="M 84,286 C 474,163 472,352 881,245 Q 1139,216 1428,403" stroke="#7baaaa" stroke-width="28" fill="none" opacity=".5"/>
+<path d="M 84,286 C 474,163 472,352 881,245 Q 1139,216 1428,403" stroke="url(#waves)" stroke-width="28" fill="none" opacity=".5"/>
+<path d="M 72,381 L 289,159 L 533,209 L 839,172 L 943,361 L 1158,418 L 1401,258 M 145,627 Q 227,587 397,654 L 891,657 L 1329,657" stroke="#856139" stroke-dasharray="9 8" stroke-width="4" fill="none"/><path d="M 40,520 H 1497" stroke="#b09a78" stroke-width="3" opacity=".6"/>
+</g>
+<g id="sixteenth" visibility="hidden">
+<path d="M 60,326 Q 208,125 351,249 L 412,141 L 495,73 L 660,170 L 708,126 L 776,161 L 845,122 L 947,63 L 823,234 L 653,218 L 534,156 L 383,265 L 241,214 L 149,301Z" fill="#839884" opacity=".28"/>
+<path d="M 435,39 Q 618,189 545,260 Q 476,339 589,383 T 802,510 M 926,116 Q 1092,149 1010,300 T 962,480" stroke="#82afae" stroke-width="22" fill="none" opacity=".56"/>
+<path d="M 65,364 L 263,275 Q 498,300 773,329 L 913,282 L 1023,295 L 1290,302 L 1450,386 M 337,343 Q 613,540 848,470 T 1313,300 M 870,589 L 994,591 Q 1045,608 1347,613" stroke="#8b6f4f" stroke-dasharray="12 7" stroke-width="4" fill="none"/><path d="M 1092,151 L 1413,152 L 1416,444 L 1103,444Z" stroke="#80573d" fill="#fdf2d4" stroke-width="6" opacity=".55"/><path d="M 53,515 H 1480" stroke="#b09a78" stroke-width="3" opacity=".6"/>
+<path d="M 823,615 Q 1050,631 1160,627 T 1487,650" stroke="#82afae" stroke-width="14" fill="none" opacity=".53"/>
+<path d="M 55,659 Q 201,628 472,648" fill="none" stroke="#8dafb4" stroke-width="25" opacity=".6"/>
+<path d="M 1162,248 Q 1170,192 1126,151 L 997,92" fill="none" stroke="#6c9184" stroke-width="8" opacity=".8"/>
+</g>
+<g fill="#365f54" font-size="25"><text id="flowname" x="62" y="536">洄 水　→</text><text id="year" x="525" y="600" font-size="34">雍宁二十六年</text><text x="525" y="642" font-size="23">据当节见闻　·　不计比例</text><text x="1483" y="61" text-anchor="middle">北</text><path d="M1483 72l-13 48 13-9 13 9Z"/></g>
+<rect x="14" y="14" width="1512" height="667" fill="none" stroke="#796c49" stroke-width="1.5"/>
+<g id="tracks"></g><g id="labels"></g>
+</svg></div>
+<div class="tools"><div id="story"></div><nav aria-label="地图缩放"><button id="less" aria-label="缩小">－</button><span id="z">100%</span><button id="more" aria-label="放大">＋</button><button id="home">归位</button></nav></div>
+<figcaption>朱点记亲历，青圈记经过。点地名读原句，点行迹旁的「循迹」按先后连点。连线只辨次序，不作实测道路。小屏可横向移图。</figcaption>
 </figure>
-<aside id="sidebar"><input type="search" id="find" placeholder="检索本图地点、人物、物件" aria-label="检索本图">
-<div id="trail"></div><div id="detail" aria-live="polite"><div id="kind"></div><h3 id="place"></h3><p id="description"></p><div id="hint" class="minor"></div><div id="links" class="row"></div></div>
-<div class="row" id="storyMode" hidden></div><div id="log"></div><div id="entries"></div><div id="count"></div><div id="names"></div>
-</aside></div>
-<details id="notes"><summary>读图凡例与纪年</summary>
-<p>年零为雍宁二十六年。以正月换年，二月初七开篇。第八、十图按阅读进度切换，其余地图先显示典型年月。凡土诸图只述地理、人事，三至七图含后期设定，第一次进入前会询问。关闭作者层可回到凡土。未在正文和现行总纲写定的范围、国名、纪年均为制图拟设。</p>
-<p>滚轮、双指或加减键缩放。拖动或用方向键平移。点图上标记或下方地名查详情，点「定位」放大。导出保留所选年月与行踪，重排为高清整图。手机横屏更便于读长幅。</p>
-<p>「沿河查事」从第 1 节开始。数字签记各地所选类别的条数，金菱标出重点旧物或多次出现的物号。点物名可追查同条相关事件，不能凭同类物件认定物主。芦洲的记号是当夜泊船的水域。地点簿按已读范围汇总，底图水情按上方年月显示。</p>
-<p>第十图的「此人行程」按当前人物与年月筛选。「此地往事」合列各人至所读节次的见闻。按节跳转会把进度调到所选节。切换到作者层可读后期拟案，未写明的事不算实录。</p>
-<p>第十图收前十三章二百六十节。可按节跳转查看证句。第五章另绘两县小图。自第六章起，右侧小图标出州城与关外去路。第九章起，两洲的水路另按进度展开。虚线仅示同段先后，细小场景借附近图签定位。区间按首尾月份计，月不详另记入年鉴。空月不沿用上月位置。作者层另列三人的远期年记，选择全年可读年鉴。</p>
-</details>
-<footer>《修仙无渡》　·　人界图志　　<a href="README.md">图目与国名索引</a>　　<a id="still" href="01.png">本图静态预览</a></footer>
-<noscript>浏览器没有运行脚本。请打开目录内 01.png 至 10.png 查看全部图页。</noscript>
+<aside id="panel"><h3 id="where">行迹与证句</h3><p id="count" aria-live="polite"></p><div id="entries"></div></aside>
+</div>
+<details><summary>读图凡例</summary><p>章内地名随阅读节次开放。月表按当场人物和发生时日筛选，没有记载的月份留空。章图、纪年与人物以读到的节次为界。年月不详的记录只在当年「全年」下列出。地名只作方位示意，同一地方的楼、船、岸可能共用图点。证句只摘一处，整段来去可循节题回读。</p><p id="notes"></p></details>
+<details id="archive"><summary><strong>作者参照 · 旧十图</strong><small>内含后文，仅原设，非新稿事实。展开后不受阅读进度限制。</small></summary>
+<p>十张静态原图与上方分节行迹分开保存。点图可在新页查看大图。若单带本页，另将 01.png 至 10.png 放到同一目录即可查看原图。</p>
+<div id="sheetlist">
+<a href="01.png" target="_blank" rel="noopener"><img width="2520" height="1674" alt="第1幅旧图 · 人界全境"><b>01 · 人界全境</b><span>七洲诸海、三片大地的山脉与分水岭。</span></a>
+<a href="02.png" target="_blank" rel="noopener"><img width="2520" height="1674" alt="第2幅旧图 · 列国行商图"><b>02 · 列国行商图</b><span>旧图四十八国疆界、治所、商道与季风航路。</span></a>
+<a href="03.png" target="_blank" rel="noopener"><img width="2520" height="1674" alt="第3幅旧图 · 群兽归途"><b>03 · 群兽归途</b><span>旧设六群生灵的栖地、迁徙与矿村围栏。</span></a>
+<a href="04.png" target="_blank" rel="noopener"><img width="2520" height="1674" alt="第4幅旧图 · 山门与洞天"><b>04 · 山门与洞天</b><span>山门、洞天和路亭遗物的原设。</span></a>
+<a href="05.png" target="_blank" rel="noopener"><img width="2520" height="1674" alt="第5幅旧图 · 遗府传灯"><b>05 · 遗府传灯</b><span>旧工房、暗渠、海另一端的井道与船坞。</span></a>
+<a href="06.png" target="_blank" rel="noopener"><img width="2520" height="1674" alt="第6幅旧图 · 异海灾历"><b>06 · 异海灾历</b><span>荒漠与海潮灾区、天穹裂口。</span></a>
+<a href="07.png" target="_blank" rel="noopener"><img width="2520" height="1674" alt="第7幅旧图 · 古阵与潮门"><b>07 · 古阵与潮门</b><span>古阵、新阵与候潮路口。</span></a>
+<a href="08.png" target="_blank" rel="noopener"><img width="2520" height="1674" alt="第8幅旧图 · 洄水两岸"><b>08 · 洄水两岸</b><span>旧版两岸地貌与陆路。路亭位置须另查新版第84节。</span></a>
+<a href="09.png" target="_blank" rel="noopener"><img width="2520" height="1674" alt="第9幅旧图 · 十七城水陆程图"><b>09 · 十七城水陆程图</b><span>旧十七城的水陆驿路、州县和港口。</span></a>
+<a href="10.png" target="_blank" rel="noopener"><img width="2520" height="1995" alt="第10幅旧图 · 行路月簿"><b>10 · 行路月簿</b><span>旧稿按月记述行路的图例。</span></a>
+</div></details>
 </main>
-<script src="earth.js"></script><script src="records.js"></script><script src="local.js"></script><script src="secret.js"></script><script src="maps.js"></script><script src="atlas.js"></script>
+<script src="records.js"></script>
+<script src="atlas.js"></script>
 </body></html>
