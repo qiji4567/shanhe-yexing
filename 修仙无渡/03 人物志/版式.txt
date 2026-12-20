@@ -387,7 +387,7 @@ function byDate(n){
  const info=writer?'<p class="small">本节　'+escaped(what)+'<br>'+escaped(places)+'</p><p class="small">小传列名　'+escaped(people)+'</p><div>'+shortcuts([...new Set([...plan,...found.底])])+'</div>':'';
  const excerpt=found.实.map(name=>persons.get(name).notes.filter(r=>r.key==='实'&&r.n===n).map(r=>'<p><b>'+escaped(who(name))+'</b>　'+safe(r.body)+'</p>').join('')).join('');
  const entries=edges.filter(r=>r.key==='实'&&r.n===n).map(e=>'<p><b>'+escaped(who(e.from))+' → '+escaped(who(e.to))+' · '+safe(e.kind)+'</b>　'+safe(e.body)+'</p>').join('');
- $('episode').innerHTML='<p class="source 实">雍宁'+year+'年'+escaped(day)+'</p><h3>'+escaped(title)+'</h3>'+info+'<div class="ht">实写所涉 · '+found.实.length+' 人</div><div>'+(shortcuts(found.实)||'<p class="small">此节尚无实写条目。</p>')+'</div>'+(excerpt?'<details><summary>本节小传</summary>'+excerpt+'</details>':'')+(entries?'<details><summary>本节往来</summary>'+entries+'</details>':'');
+ $('episode').innerHTML='<p class="source 实">'+escaped(year)+'年'+escaped(day)+'</p><h3>'+escaped(title)+'</h3>'+info+'<div class="ht">实写所涉 · '+found.实.length+' 人</div><div>'+(shortcuts(found.实)||'<p class="small">此节尚无实写条目。</p>')+'</div>'+(excerpt?'<details><summary>本节小传</summary>'+excerpt+'</details>':'')+(entries?'<details><summary>本节往来</summary>'+entries+'</details>':'');
  $('chapterView').scrollTop=0;
  for(const btn of $('episode').querySelectorAll('button'))btn.onclick=()=>{$('chapterView').close();select(names[+btn.dataset.pick],true,true)}
 }

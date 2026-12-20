@@ -27,7 +27,7 @@ const n=Number(process.argv[2])
  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true)
  const last=await p.locator('article').last().locator('p').last().innerText()
  assert.equal(await p.locator('nav details').count(),Math.ceil(n/20))
- if (n===320)assert.equal(last,'“叫你们爹也瞧瞧。”')
+ if (n===320)assert.equal(last,'陆槐蹲了下去，等那两只脚从胸前垂下来，一手一只，替他把鞋跟提好。')
  const links=await p.evaluate(()=>Array.from(document.querySelectorAll('nav details a'),(a,i)=>{
     const article=document.querySelector('#s'+(i+1))
     return a.hash==='#s'+(i+1)&&a.textContent.slice(a.querySelector('span').textContent.length)===article.querySelector('h2').lastChild.textContent
@@ -48,7 +48,7 @@ const n=Number(process.argv[2])
    if(i===2)assert(await t.locator('#safe').isChecked())
    await select.selectOption({index:0})
    assert.equal(Number(await select.inputValue()),1)
-   assert(!(await t.locator('body').innerText()).includes('苏绣春'))
+   assert(!(await t.locator('body').innerText()).includes('池问樵'))
  }
  assert(t.url().startsWith('file:')&&(await t.title()).includes('修仙无渡'),t.url()+' '+await t.title())
  await t.close()

@@ -36,7 +36,8 @@ const {join}=require('node:path');
        if(i===124)ok(!document.body.innerText.includes('庞兴儿'),'提前得知瘸腿人名姓');
        if(i===125)ok(!document.body.innerText.includes('驮娘娘'),'提前透露称呼');
        if(i===131)ok(!document.body.innerText.includes('沅沅'),'孩子尚未得名');
-       if(i===147)ok(!document.body.innerText.includes('邵万里'),'提前报米行东家姓名');
+       if(i===146)ok(!document.body.innerText.includes('邵万里'),'提前报米行东家姓名');
+       if(i===147)ok(document.body.innerText.includes('邵万里'),'漏列初次具名的米行东家');
        if(i===148)ok(!document.body.innerText.includes('笋筒口'),'提前报水道');
        if(i===165)ok(!document.body.innerText.includes('贺仲儿'),'提前知道套索下的人');
        if(i===186)ok(!document.body.innerText.includes('秦小缸'),'铜环来路提前');
@@ -44,14 +45,15 @@ const {join}=require('node:path');
        if(i===121)ok(!document.body.innerText.includes('裴五斤'),'五斤姓氏');
        if(i===201)ok(!document.body.innerText.includes('杜崧'),'老杜本名提前');
        if(i===241)ok(!$('notes').textContent.includes('西湾'),'提前显示湾名');
-       if(i===262)ok(!document.body.innerText.includes('连二娘'),'母狼称呼过早');
+       if(i===259)ok(!document.body.innerText.includes('连二娘'),'母狼称呼过早');
        if(i===281)ok(!$('notes').textContent.includes('南下归程'),'透出南行');
        if(i===159)ok($('labels').textContent.includes('老松林')&&$('labels').textContent.includes('饮马泉'),'驿墙前的山路');
        if(i===167)ok($('labels').textContent.includes('北墙')&&$('labels').textContent.includes('饮马泉'),'漏记墙内泉');
        if(i===303)ok(!$('labels').textContent.includes('旧界碑'),'东门断碑误作西沟路碑');
        if(i===304)ok(['旧界碑','东门粥铺'].every(v=>$('labels').textContent.includes(v)),'两处碑须分列');
        if(i===318)ok(!$('labels').textContent.includes('五味巷'),'提前标归乡路线');
-       if(i===320)ok(['西山','渡口','上陵西门'].every(v=>$('labels').textContent.includes(v)),'末章图标不全');
+       if(i===319)ok(['上陵西门','石颈路亭','西水巷'].every(v=>$('labels').textContent.includes(v)),'未显去年冬月路亭与回乡路径');
+       if(i===320)ok(['西山','渡口'].every(v=>$('labels').textContent.includes(v))&&!$('labels').textContent.includes('上陵西门'),'西山渡口不全或误入上年西门');
        if(i===301)ok(!$('labels').textContent.includes('时雨涧'),'早标涧名');
        if(i===307)ok(!$('labels').textContent.includes('旧栈道'),'提前标栈道');
        ok(!$('year').textContent.includes('undefined'),'年号未配');
@@ -113,18 +115,18 @@ const {join}=require('node:path');
      assert(await p.locator('article').count()>0);
    }
    if(report[0]>=266){
-     await p.selectOption('#chapter','14');await p.selectOption('#yr','15');
+     await p.selectOption('#chapter','14');await p.selectOption('#yr','37');
      await p.selectOption('#who','陆槐');await p.getByRole('button',{name:'三月',exact:true}).click();
      assert(await p.locator('article').count()>0);
    }
    if(report[0]>=286){
-     await p.selectOption('#chapter','15');await p.selectOption('#yr','16');
-     await p.selectOption('#who','陆槐');await p.getByRole('button',{name:'八月',exact:true}).click();
+     await p.selectOption('#chapter','15');await p.selectOption('#yr','44');
+     await p.selectOption('#who','陆槐');await p.getByRole('button',{name:'二月',exact:true}).click();
      assert(await p.locator('article').count()>0);
    }
    if(report[0]>=308){
-     await p.selectOption('#chapter','16');await p.selectOption('#yr','18');
-     await p.selectOption('#who','陆槐');await p.getByRole('button',{name:'五月',exact:true}).click();
+     await p.selectOption('#chapter','16');await p.selectOption('#yr','60');
+     await p.selectOption('#who','陆槐');await p.getByRole('button',{name:'正月',exact:true}).click();
      assert(await p.locator('article').count()>0);
    }
    if(report[0]>=191){

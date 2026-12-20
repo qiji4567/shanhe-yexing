@@ -22,12 +22,12 @@ function person(e,p){
   if(p==='张家妇人'&&cutoff<68)return '红裤妇人';
   if(p==='铁桂生'&&cutoff<86)return '铁大哥';
   if(p==='庞兴儿'&&cutoff<125)return '齐风带来的瘸腿人';
-  if(p==='邵万里'&&cutoff<150)return '大浸米行东家';
+  if(p==='邵万里'&&cutoff<147)return '大浸米行东家';
   if(p==='蒲生' && cutoff<18)return '冯家孩子';
   if(p==='高大嫂'&&cutoff<87)return '持铁铲的妇人';
   if(p==='裴五斤'&&cutoff<123)return '五斤';
   if(p==='杜崧'&&cutoff<202)return '老杜';
-  if(p==='连二娘'&&cutoff<265)return '连家二娘';
+  if(p==='连二娘'&&cutoff<260)return '连家二娘';
   if(p==='连老大'&&cutoff<265)return '卖酒的连大哥';
   return p;
 }
@@ -77,11 +77,11 @@ function render(){
   const current=visible.filter(e=>e.chapter===chapter);
   const years=[...new Set(current.map(e=>e.year))];
   if(!years.includes(year))year=years.at(-1);
-  $('yr').replaceChildren(...years.map(i=>new Option('雍宁'+['二十六','二十七','二十八','二十九','三十','三十一','三十二','三十三','三十四','三十五','三十六','三十七','三十八','三十九','四十','四十一','四十二','四十三','四十四'][i]+'年',i)));
+  $('yr').replaceChildren(...years.map(i=>new Option(ATLAS.years[i]+'年',i)));
   $('yr').value=year;
   $('year').textContent=$('yr').selectedOptions[0].text;
   $('months').setAttribute('aria-label',$('year').textContent+'月表');
-  $('mapname').textContent=['洄水两岸','柳湾与北汊','白沙上下游','北关与百灯镇','百灯镇与石颈','大衣岭山路','双藤口与黑羊沟','上陵西郊','斜石驿内外','港口与内河','大衣岭西坡','潭堰与三县','冰封回青潭','平谷与流兽','北院与旧矿','白鹿隘与斜石驿'][chapter-1];
+  $('mapname').textContent=['洄水两岸','柳湾与北汊','白沙上下游','北关与百灯镇','百灯镇与石颈','大衣岭山路','双藤口与黑羊沟','上陵西郊','斜石驿内外','港口与内河','大衣岭西坡','潭堰与三县','冰封回青潭','北地与海路','北院与旧矿','白鹿隘与斜石驿'][chapter-1];
   document.title='修仙无渡 · 人界图志 · '+$('mapname').textContent;
   $('map').setAttribute('aria-label',$('mapname').textContent+'，可点按地名查证句');
   $('first').setAttribute('visibility',chapter===1?'visible':'hidden');
@@ -149,7 +149,7 @@ function render(){
   $('fourteenth').setAttribute('visibility',chapter===14?'visible':'hidden');
   $('fifteenth').setAttribute('visibility',chapter===15?'visible':'hidden');
   $('sixteenth').setAttribute('visibility',chapter===16?'visible':'hidden');
-  $('notes').textContent=chapter===16?'斜石驿在白鹿隘东二里。'+(cutoff>=304?'驿东断碑下的粥铺与西沟的界碑分开绘出。':'')+(cutoff>=308?'南侧坡道与北壁栈道分开。':'')+(cutoff>=318?'下栏另画上陵。':'')+(cutoff>=319?'右边另列洄水归程。':''):chapter===15?'上栏画出北院、百灯与矿区。'+(cutoff>=284?'下栏列南下经过的地方。':'')+(cutoff>=300?'清源至上陵换乘车船。':''):chapter===14?'山路随雨雪与负重另算脚程。'+(cutoff>=269?'平谷到石腰晴日约一日。':'')+(cutoff>=270?'老酱棚在东口。':'')+(cutoff>=280?'洄水县另标。':''):chapter===13?'东堰一带近处放大。'+(cutoff>=256?'谷雨后几日未载确月。':'')+(cutoff>=260?'下栏另画归家旧道。':''):chapter===12?"龙须水西来东去。"+(cutoff>=230?"右下另列归家路程。":""):chapter===11?"山路就近铺开，南边另列来路。"+(cutoff>=216?"镇中马市与外头各家分列。":""):chapter===10?(cutoff>=182?'上陵向东南九十里到大浦。':'上陵城内外。')+(cutoff>=184?'归亭以下，港内分栏放大。':''):chapter===9?'驿墙向北，东面过松林可接驮道。'+(cutoff>=162?'右上另绘雪岭。':''):chapter===8?'城内各处就近放大。'+(cutoff>=146?'鹿溪自西来。':'')+(cutoff>=152?'下栏另绘河梁一带。':''):chapter===7?'从双藤口向北至黑羊沟。左右分绘山道与村镇。'+(cutoff>=125?'下栏另列洄水。':''):chapter===6?'北院、药舍与石桥就近放大。'+(cutoff>=114?'南边婚宴与木器铺分栏列出。':''):chapter===5?(cutoff>=84?'百灯镇往西北，上石颈。山口路亭至石沟仅十来步，此处放大。':'图上分绘山场与井下。')+(cutoff>=93?'下栏另列上陵与洄水一带。':''):chapter===4?'同一地名的庙、巷与石屋依人物所在分别记。'+(cutoff>=65?'北关西去铁渡六十里。':''):chapter===3?'柳塘在白沙西北，青麂山与镇子隔水。'+(cutoff>=51?'上陵另图只记城中、庙前与近郊。':''):chapter===2?'北汊与洄水分开标示。旧沟的去处只随亲见补录。':'北关失守的消息由丁百顺带来。'+(cutoff>=10?'三岔驿见于回述，当前行程不添该处。':'')+(cutoff>=18?'三月初四过旧河埠，四人留在船上。':'');
+  $('notes').textContent=chapter===16?'斜石驿在白鹿隘东二里。'+(cutoff>=304?'驿东断碑下的粥铺与西沟的界碑分开绘出。':'')+(cutoff>=308?'南侧坡道与北壁栈道分开。':'')+(cutoff>=318?'下栏另画上陵。':'')+(cutoff>=319?'右边另列洄水归程。':''):chapter===15?'上栏画出北院、百灯与矿区。'+(cutoff>=284?'下栏列南下经过的地方。':'')+(cutoff>=300?'清源至上陵换乘车船。':''):chapter===14?'左列北地。'+(cutoff>=270?'东越海门以外另绘水路，航路不可按山路换算。':'')+(cutoff>=273?'老潮门以北四十里见浮石。':''):chapter===13?'东堰一带近处放大。'+(cutoff>=256?'谷雨后几日未载确月。':'')+(cutoff>=260?'下栏另画归家旧道。':''):chapter===12?"龙须水西来东去。"+(cutoff>=230?"右下另列归家路程。":""):chapter===11?"山路就近铺开，南边另列来路。"+(cutoff>=216?"镇中马市与外头各家分列。":""):chapter===10?(cutoff>=182?'上陵向东南九十里到大浦。':'上陵城内外。')+(cutoff>=184?'归亭以下，港内分栏放大。':''):chapter===9?'驿墙向北，东面过松林可接驮道。'+(cutoff>=162?'右上另绘雪岭。':''):chapter===8?'城内各处就近放大。'+(cutoff>=146?'鹿溪自西来。':'')+(cutoff>=152?'下栏另绘河梁一带。':''):chapter===7?'从双藤口向北至黑羊沟。左右分绘山道与村镇。'+(cutoff>=125?'下栏另列洄水。':''):chapter===6?'北院、药舍与石桥就近放大。'+(cutoff>=114?'南边婚宴与木器铺分栏列出。':''):chapter===5?(cutoff>=84?'百灯镇往西北，上石颈。山口路亭至石沟仅十来步，此处放大。':'图上分绘山场与井下。')+(cutoff>=93?'下栏另列上陵与洄水一带。':''):chapter===4?'同一地名的庙、巷与石屋依人物所在分别记。'+(cutoff>=65?'北关西去铁渡六十里。':''):chapter===3?'柳塘在白沙西北，青麂山与镇子隔水。'+(cutoff>=51?'上陵另图只记城中、庙前与近郊。':''):chapter===2?'北汊与洄水分开标示。旧沟的去处只随亲见补录。':'北关失守的消息由丁百顺带来。'+(cutoff>=10?'三岔驿见于回述，当前行程不添该处。':'')+(cutoff>=18?'三月初四过旧河埠，四人留在船上。':'');
 }
 function reset(){who='';month=0;clearFocus();render();$('panel').scrollTop=0;}
 $('cutoff').onchange=()=>{cutoff=Number($('cutoff').value);chapter=Math.ceil(cutoff/20);year=all.filter(e=>e.n<=cutoff).at(-1).year;location.hash='s='+cutoff;reset();};

@@ -52,7 +52,7 @@ for i,line in enumerate(dates,1):
     day,route,event=line.split('｜')
     at=[k for k,v in people.items() if any(n==i for n,row in v[4])]
     assert at, i
-    year,day=day.split('/',1) if '/' in day else ('二十六',day)
+    year,day=day.split('/',1) if '/' in day else ('雍宁二十六',day)
     cal.append([year,day,'、'.join(at),route,event,titles[i]])
 rows=['# 新版人物底表','',f'第 01–{len(cal)} 节。{len(people)} 张人物卡，{len(edges)} 笔有向往来。首见含回忆与转述，读者见名以当时叙述为准。点击卡名可对照分册。','', '|首见|名字|当时称呼与后续揭名|年岁|身份与所管的事|最初所见|','|---:|---|---|---|---|---|']
 for name,(first,alias,age,role,notes,file) in sorted(people.items(),key=lambda x:x[1][0]):
@@ -60,7 +60,7 @@ for name,(first,alias,age,role,notes,file) in sorted(people.items(),key=lambda x
     rows.append(f'|{first:02d}|[{name}](../03%20人物志/{file}#{name})|{hint}{alias}|{age}|{role}|{notes[0][1]}|')
 rows+=['','## 逐节辨人','']
 for i,(year,day,at,route,event,title) in enumerate(cal,1):
-    rows+= [f'### 第{i:02d}节 {title}', '',f'雍宁{year}年{day}　{route}　{event}','']
+    rows+= [f'### 第{i:02d}节 {title}', '',f'{year}年{day}　{route}　{event}','']
     for name,v in people.items():
         for j,t in v[4]:
             if i==j:
